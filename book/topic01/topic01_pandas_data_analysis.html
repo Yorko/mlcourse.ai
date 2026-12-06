@@ -1,0 +1,3883 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Exploratory data analysis with Pandas &#8212; mlcourse.ai</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-CN7ZN59CQB"></script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'book/topic01/topic01_pandas_data_analysis';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://c6.patreon.com/becomePatronButton.bundle.js"></script>
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Video Lecture 1. Pandas &amp; Data Analysis" href="videolecture01.html" />
+    <link rel="prev" title="Topic 1. Exploratory data analysis with Pandas" href="topic01_intro.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-light" alt="mlcourse.ai - Home"/>
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-dark pst-js-only" alt="mlcourse.ai - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    mlcourse.ai — Open Machine Learning Course
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Prerequisites</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/python.html">Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/math.html">Math</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/software_devops.html">Software &amp; DevOps</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 1</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topic01_intro.html">Topic 1 Intro</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Exploratory data analysis with Pandas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="videolecture01.html">Videolecture 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment01_pandas_uci_adult.html">Demo Assignment 1 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment01_pandas_uci_adult_solution.html">Demo Assignment 1 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bonus_assignment01_pandas_olympics.html">Bonus Assignment 1</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 2</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_intro.html">Topic 2 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_visual_data_analysis.html">Visual Data Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_additional_seaborn_matplotlib_plotly.html">Seaborn, Matplotlib, Plotly</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/videolecture02.html">Videolecture 2</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data.html">Demo Assignment 2 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data_solution.html">Demo Assignment 2 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/bonus_assignment02_visual_analysis.html">Bonus Assignment 2</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 3</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic03/topic03_intro.html">Topic 3 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/topic03_decision_trees_kNN.html">Classification, Decision Trees &amp; k Nearest Neighbors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/videolecture03.html">Videolecture 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/assignment03_decision_trees.html">Demo Assignment 3 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/assignment03_decision_trees_solution.html">Demo Assignment 3 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/bonus_assignment03_decision_trees.html">Bonus Assignment 3</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 4</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic04_intro.html">Topic 4 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html">Ordinary Least Squares</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part2_logit_likelihood_learning.html">Linear classification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part3_regul_example.html">An illustrative example of logistic regression regularization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part4_good_bad_logit_movie_reviews_XOR.html">When logistic regression is good and when it is not</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part5_valid_learning_curves.html">Validation and learning curves</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/videolecture04.html">Videolecture 4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine.html">Demo Assignment 4 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine_solution.html">Demo Assignment 4 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/bonus_assignment04_alice_baselines.html">Bonus Assignment 4</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 5</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic05_intro.html">Topic 5 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part1_bagging.html">Bagging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part2_random_forest.html">Random Forest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part3_feature_importance.html">Feature importance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/videolecture05.html">Videolecture 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring.html">Demo Assignment 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring_solution.html">Demo Assignment 5 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/bonus_assignment05_logreg_rf.html">Bonus Assignment 5</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 6</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic06/topic06_intro.html">Topic 6 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/topic6_feature_engineering_feature_selection.html">Feature engineering &amp; feature selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/demo_assignment06.html">Demo Assignment 6 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/bonus_assignment06.html">Bonus Assignment 6</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 7</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic07_intro.html">Topic 7 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic7_pca_clustering.html">Unsupervised learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/videolecture07.html">Videolecture 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning.html">Demo Assignment 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning_solution.html">Demo Assignment 7 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/bonus_assignment07.html">Bonus Assignment 7</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 8</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic08/topic08_intro.html">Topic 8 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/topic08_sgd_hashing_vowpal_wabbit.html">Vowpal Wabbit: Learning with Gigabytes of Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/videolecture08.html">Videolecture 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/assignment08_implement_sgd_regressor.html">Demo Assignment 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/assignment08_implement_sgd_regressor_solution.html">Demo Assignment 8 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/bonus_assignment08.html">Bonus Assignment 8</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 9</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic09_intro.html">Topic 9 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part1_time_series_python.html">Topic 9. Part 1. Time series analysis in Python</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part2_facebook_prophet.html">Predicting the future with Facebook Prophet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/videolecture09.html">Videolecture 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series.html">Demo Assignment 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series_solution.html">Demo Assignment 9 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/bonus_assignment09.html">Bonus Assignment 9</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 10</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic10/topic10_intro.html">Topic 10 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/topic10_gradient_boosting.html">Gradient boosting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/videolecture10.html">Videolecture 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/assignment10_flight_delays_kaggle.html">Demo Assignment 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/bonus_assignment10.html">Bonus Assignment 10</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">About the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../extra/tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/rating.html">Rating</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/resources.html">Resources</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/contributors.html">Contributors</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/edit/main/mlcourse_ai_jupyter_book/book/topic01/topic01_pandas_data_analysis.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/issues/new?title=Issue%20on%20page%20%2Fbook/topic01/topic01_pandas_data_analysis.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/book/topic01/topic01_pandas_data_analysis.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Exploratory data analysis with Pandas</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demonstration-of-the-main-pandas-methods">1. Demonstration of the main Pandas methods</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sorting">Sorting</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#indexing-and-retrieving-data">Indexing and retrieving data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#applying-functions-to-cells-columns-and-rows">Applying Functions to Cells, Columns and Rows</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grouping">Grouping</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-tables">Summary tables</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-transformations">DataFrame transformations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-attempt-at-predicting-telecom-churn">2. First attempt at predicting telecom churn</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-resources">3. Useful resources</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="exploratory-data-analysis-with-pandas">
+<span id="topic01"></span><h1><a class="toc-backref" href="#id1" role="doc-backlink">Exploratory data analysis with Pandas</a><a class="headerlink" href="#exploratory-data-analysis-with-pandas" title="Link to this heading">#</a></h1>
+<figure class="align-default" id="ods-stickers">
+<img alt="../../_images/ods_stickers.jpg" src="../../_images/ods_stickers.jpg" />
+</figure>
+<p style="text-align: center;"><strong><a href="https://mlcourse.ai">mlcourse.ai</a> – Open Machine Learning Course</strong></p>
+<p>Author: <a class="reference external" href="https://yorko.github.io">Yury Kashnitsky</a>. Translated and edited by <a class="reference external" href="https://www.linkedin.com/in/christinabutsko/">Christina Butsko</a>, <a class="reference external" href="https://www.linkedin.com/in/yuanyuanpao/">Yuanyuan Pao</a>, <a class="reference external" href="https://www.linkedin.com/in/anastasiamanokhina/">Anastasia Manokhina</a>, <a class="reference external" href="https://www.linkedin.com/in/isvforall/">Sergey Isaev</a>, and <a class="reference external" href="https://www.linkedin.com/in/datamove/">Artem Trunov</a>. This material is subject to the terms and conditions of the <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons CC BY-NC-SA 4.0</a> license. Free use is permitted for any non-commercial purpose.</p>
+<figure class="align-default" id="pandas">
+<img alt="../../_images/pandas.jpg" src="../../_images/pandas.jpg" />
+</figure>
+<p><em>Source: Getty Images</em></p>
+<section id="article-outline">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Article outline</a><a class="headerlink" href="#article-outline" title="Link to this heading">#</a></h2>
+<nav class="contents" id="contents">
+<p class="topic-title">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#exploratory-data-analysis-with-pandas" id="id1">Exploratory data analysis with Pandas</a></p>
+<ul>
+<li><p><a class="reference internal" href="#article-outline" id="id2">Article outline</a></p></li>
+<li><p><a class="reference internal" href="#demonstration-of-the-main-pandas-methods" id="id3">1. Demonstration of the main Pandas methods</a></p>
+<ul>
+<li><p><a class="reference internal" href="#sorting" id="id4">Sorting</a></p></li>
+<li><p><a class="reference internal" href="#indexing-and-retrieving-data" id="id5">Indexing and retrieving data</a></p></li>
+<li><p><a class="reference internal" href="#applying-functions-to-cells-columns-and-rows" id="id6">Applying Functions to Cells, Columns and Rows</a></p></li>
+<li><p><a class="reference internal" href="#grouping" id="id7">Grouping</a></p></li>
+<li><p><a class="reference internal" href="#summary-tables" id="id8">Summary tables</a></p></li>
+<li><p><a class="reference internal" href="#dataframe-transformations" id="id9">DataFrame transformations</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#first-attempt-at-predicting-telecom-churn" id="id10">2. First attempt at predicting telecom churn</a></p></li>
+<li><p><a class="reference internal" href="#useful-resources" id="id11">3. Useful resources</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+</section>
+<section id="demonstration-of-the-main-pandas-methods">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">1. Demonstration of the main Pandas methods</a><a class="headerlink" href="#demonstration-of-the-main-pandas-methods" title="Link to this heading">#</a></h2>
+<p>There are many excellent tutorials available on <code class="docutils literal notranslate"><span class="pre">Pandas</span></code> and visual data analysis. If you already have a good understanding of these topics, you can move on to <a class="reference internal" href="../topic03/topic03_decision_trees_kNN.html#topic03"><span class="std std-ref">the third article</span></a> in the series, which focuses on machine learning.</p>
+<p><strong><a class="reference external" href="https://pandas.pydata.org">Pandas</a></strong> is a powerful Python library that makes it easy to analyze data. It is especially useful for working with data stored in table formats such as <code class="docutils literal notranslate"><span class="pre">.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">.tsv</span></code>, or <code class="docutils literal notranslate"><span class="pre">.xlsx</span></code>. With <code class="docutils literal notranslate"><span class="pre">Pandas</span></code>, you can easily load, process, and analyze data using SQL-like commands. When used in conjunction with <code class="docutils literal notranslate"><span class="pre">Matplotlib</span></code> and <code class="docutils literal notranslate"><span class="pre">Seaborn</span></code>, <code class="docutils literal notranslate"><span class="pre">Pandas</span></code> provides a wealth of opportunities for visualizing and analyzing tabular data.</p>
+<p>The core data structures in Pandas are <strong>Series</strong> and <strong>DataFrames</strong>. A <code class="docutils literal notranslate"><span class="pre">Series</span></code> is a one-dimensional indexed array of a single data type, while a <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code> is a two-dimensional table where each column contains data of the same type. Think of a <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code> as a collection of <code class="docutils literal notranslate"><span class="pre">Series</span></code> objects. DataFrames are ideal for representing real-world data, with each row representing an instance (such as an observation) and each column representing a feature of that instance.</p>
+<figure class="align-default" id="df-and-series">
+<img alt="../../_images/df_and_series.png" src="../../_images/df_and_series.png" />
+</figure>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.precision"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"future.no_silent_downcasting"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>We demonstrate the main methods in action by analyzing a dataset on the churn rate of telecom operator clients. Let’s read the data (using the <code class="docutils literal notranslate"><span class="pre">read_csv</span></code> method), and take a look at the first 5 lines using the <code class="docutils literal notranslate"><span class="pre">head</span></code> method:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># for Jupyter-book, we copy data from GitHub. Locally, to save Internet traffic,</span>
+<span class="c1"># you can specify the data/ folder from the root of your cloned</span>
+<span class="c1"># https://github.com/Yorko/mlcourse.ai repo</span>
+<span class="n">DATA_URL</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">DATA_URL</span> <span class="o">+</span> <span class="s2">"telecom_churn.csv"</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>KS</td>
+      <td>128</td>
+      <td>415</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>25</td>
+      <td>265.1</td>
+      <td>110</td>
+      <td>45.07</td>
+      <td>197.4</td>
+      <td>99</td>
+      <td>16.78</td>
+      <td>244.7</td>
+      <td>91</td>
+      <td>11.01</td>
+      <td>10.0</td>
+      <td>3</td>
+      <td>2.70</td>
+      <td>1</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OH</td>
+      <td>107</td>
+      <td>415</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>26</td>
+      <td>161.6</td>
+      <td>123</td>
+      <td>27.47</td>
+      <td>195.5</td>
+      <td>103</td>
+      <td>16.62</td>
+      <td>254.4</td>
+      <td>103</td>
+      <td>11.45</td>
+      <td>13.7</td>
+      <td>3</td>
+      <td>3.70</td>
+      <td>1</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NJ</td>
+      <td>137</td>
+      <td>415</td>
+      <td>No</td>
+      <td>No</td>
+      <td>0</td>
+      <td>243.4</td>
+      <td>114</td>
+      <td>41.38</td>
+      <td>121.2</td>
+      <td>110</td>
+      <td>10.30</td>
+      <td>162.6</td>
+      <td>104</td>
+      <td>7.32</td>
+      <td>12.2</td>
+      <td>5</td>
+      <td>3.29</td>
+      <td>0</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OH</td>
+      <td>84</td>
+      <td>408</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>0</td>
+      <td>299.4</td>
+      <td>71</td>
+      <td>50.90</td>
+      <td>61.9</td>
+      <td>88</td>
+      <td>5.26</td>
+      <td>196.9</td>
+      <td>89</td>
+      <td>8.86</td>
+      <td>6.6</td>
+      <td>7</td>
+      <td>1.78</td>
+      <td>2</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>OK</td>
+      <td>75</td>
+      <td>415</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>0</td>
+      <td>166.7</td>
+      <td>113</td>
+      <td>28.34</td>
+      <td>148.3</td>
+      <td>122</td>
+      <td>12.61</td>
+      <td>186.9</td>
+      <td>121</td>
+      <td>8.41</td>
+      <td>10.1</td>
+      <td>3</td>
+      <td>2.73</td>
+      <td>3</td>
+      <td>False</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<details>
+<summary>Printing DataFrames in Jupyter notebooks</summary>
+<p>In Jupyter notebooks, Pandas DataFrames are printed as these pretty tables seen above, while <code class="docutils literal notranslate"><span class="pre">print(df.head())</span></code> is less nicely formatted.
+By default in Jupyter, Pandas displays 20 columns and 60 rows, so if your DataFrame is bigger, use the <code class="docutils literal notranslate"><span class="pre">set_option</span></code> function as shown in the example below:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_rows"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+</details>
+<p>Recall that each row corresponds to one client, an <strong>instance</strong>, and columns are <strong>features</strong> of this instance.</p>
+<p>Let’s have a look at data dimensionality, feature names, and feature types.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(3333, 20)
+</pre></div>
+</div>
+</div>
+</div>
+<p>From the output, we can see that the table contains 3333 rows and 20 columns.</p>
+<p>Now let’s try printing out column names using <code class="docutils literal notranslate"><span class="pre">columns</span></code>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Index(['State', 'Account length', 'Area code', 'International plan',
+       'Voice mail plan', 'Number vmail messages', 'Total day minutes',
+       'Total day calls', 'Total day charge', 'Total eve minutes',
+       'Total eve calls', 'Total eve charge', 'Total night minutes',
+       'Total night calls', 'Total night charge', 'Total intl minutes',
+       'Total intl calls', 'Total intl charge', 'Customer service calls',
+       'Churn'],
+      dtype='object')
+</pre></div>
+</div>
+</div>
+</div>
+<p>We can use the <code class="docutils literal notranslate"><span class="pre">info()</span></code> method to output some general information about the dataframe:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;class 'pandas.core.frame.DataFrame'&gt;
+RangeIndex: 3333 entries, 0 to 3332
+Data columns (total 20 columns):
+ #   Column                  Non-Null Count  Dtype  
+---  ------                  --------------  -----  
+ 0   State                   3333 non-null   object 
+ 1   Account length          3333 non-null   int64  
+ 2   Area code               3333 non-null   int64  
+ 3   International plan      3333 non-null   object 
+ 4   Voice mail plan         3333 non-null   object 
+ 5   Number vmail messages   3333 non-null   int64  
+ 6   Total day minutes       3333 non-null   float64
+ 7   Total day calls         3333 non-null   int64  
+ 8   Total day charge        3333 non-null   float64
+ 9   Total eve minutes       3333 non-null   float64
+ 10  Total eve calls         3333 non-null   int64  
+ 11  Total eve charge        3333 non-null   float64
+ 12  Total night minutes     3333 non-null   float64
+ 13  Total night calls       3333 non-null   int64  
+ 14  Total night charge      3333 non-null   float64
+ 15  Total intl minutes      3333 non-null   float64
+ 16  Total intl calls        3333 non-null   int64  
+ 17  Total intl charge       3333 non-null   float64
+ 18  Customer service calls  3333 non-null   int64  
+ 19  Churn                   3333 non-null   bool   
+dtypes: bool(1), float64(8), int64(8), object(3)
+memory usage: 498.1+ KB
+</pre></div>
+</div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">int64</span></code>, <code class="docutils literal notranslate"><span class="pre">float64</span></code> and <code class="docutils literal notranslate"><span class="pre">object</span></code> are the data types of our features. We see that one feature is logical (<code class="docutils literal notranslate"><span class="pre">bool</span></code>), 3 features are of type <code class="docutils literal notranslate"><span class="pre">object</span></code>, and 16 features are numeric. With this same method, we can easily see if there are any missing values. Here, there are none because each column contains 3333 observations, the same number of rows we saw before with <code class="docutils literal notranslate"><span class="pre">shape</span></code>. <em>(In practice, you can also count missing values per column with <code class="docutils literal notranslate"><span class="pre">df.isna().sum()</span></code>, and handle placeholder strings like <code class="docutils literal notranslate"><span class="pre">&quot;?&quot;</span></code> when loading data via <code class="docutils literal notranslate"><span class="pre">pd.read_csv(...,</span> <span class="pre">na_values=&quot;?&quot;)</span></code> — useful to keep in mind for Assignment 1.)</em></p>
+<p>We can <strong>change the column type</strong> with the <code class="docutils literal notranslate"><span class="pre">astype</span></code> method. Let’s apply this method to the <code class="docutils literal notranslate"><span class="pre">Churn</span></code> feature to convert it into <code class="docutils literal notranslate"><span class="pre">int64</span></code>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"int64"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">describe</span></code> method shows basic statistical characteristics of each numerical feature (<code class="docutils literal notranslate"><span class="pre">int64</span></code> and <code class="docutils literal notranslate"><span class="pre">float64</span></code> types): number of non-missing values, mean, standard deviation, range, median, 0.25 and 0.75 quartiles.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>count</th>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+      <td>3333.00</td>
+    </tr>
+    <tr>
+      <th>mean</th>
+      <td>101.06</td>
+      <td>437.18</td>
+      <td>8.10</td>
+      <td>179.78</td>
+      <td>100.44</td>
+      <td>30.56</td>
+      <td>200.98</td>
+      <td>100.11</td>
+      <td>17.08</td>
+      <td>200.87</td>
+      <td>100.11</td>
+      <td>9.04</td>
+      <td>10.24</td>
+      <td>4.48</td>
+      <td>2.76</td>
+      <td>1.56</td>
+      <td>0.14</td>
+    </tr>
+    <tr>
+      <th>std</th>
+      <td>39.82</td>
+      <td>42.37</td>
+      <td>13.69</td>
+      <td>54.47</td>
+      <td>20.07</td>
+      <td>9.26</td>
+      <td>50.71</td>
+      <td>19.92</td>
+      <td>4.31</td>
+      <td>50.57</td>
+      <td>19.57</td>
+      <td>2.28</td>
+      <td>2.79</td>
+      <td>2.46</td>
+      <td>0.75</td>
+      <td>1.32</td>
+      <td>0.35</td>
+    </tr>
+    <tr>
+      <th>min</th>
+      <td>1.00</td>
+      <td>408.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>23.20</td>
+      <td>33.00</td>
+      <td>1.04</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>25%</th>
+      <td>74.00</td>
+      <td>408.00</td>
+      <td>0.00</td>
+      <td>143.70</td>
+      <td>87.00</td>
+      <td>24.43</td>
+      <td>166.60</td>
+      <td>87.00</td>
+      <td>14.16</td>
+      <td>167.00</td>
+      <td>87.00</td>
+      <td>7.52</td>
+      <td>8.50</td>
+      <td>3.00</td>
+      <td>2.30</td>
+      <td>1.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>50%</th>
+      <td>101.00</td>
+      <td>415.00</td>
+      <td>0.00</td>
+      <td>179.40</td>
+      <td>101.00</td>
+      <td>30.50</td>
+      <td>201.40</td>
+      <td>100.00</td>
+      <td>17.12</td>
+      <td>201.20</td>
+      <td>100.00</td>
+      <td>9.05</td>
+      <td>10.30</td>
+      <td>4.00</td>
+      <td>2.78</td>
+      <td>1.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>75%</th>
+      <td>127.00</td>
+      <td>510.00</td>
+      <td>20.00</td>
+      <td>216.40</td>
+      <td>114.00</td>
+      <td>36.79</td>
+      <td>235.30</td>
+      <td>114.00</td>
+      <td>20.00</td>
+      <td>235.30</td>
+      <td>113.00</td>
+      <td>10.59</td>
+      <td>12.10</td>
+      <td>6.00</td>
+      <td>3.27</td>
+      <td>2.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>max</th>
+      <td>243.00</td>
+      <td>510.00</td>
+      <td>51.00</td>
+      <td>350.80</td>
+      <td>165.00</td>
+      <td>59.64</td>
+      <td>363.70</td>
+      <td>170.00</td>
+      <td>30.91</td>
+      <td>395.00</td>
+      <td>175.00</td>
+      <td>17.77</td>
+      <td>20.00</td>
+      <td>20.00</td>
+      <td>5.40</td>
+      <td>9.00</td>
+      <td>1.00</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>In order to see statistics on non-numerical features, one has to explicitly indicate data types of interest in the <code class="docutils literal notranslate"><span class="pre">include</span></code> parameter (or use <code class="docutils literal notranslate"><span class="pre">exclude=&quot;number&quot;</span></code>). Since we just converted <code class="docutils literal notranslate"><span class="pre">Churn</span></code> to <code class="docutils literal notranslate"><span class="pre">int64</span></code>, only the three <code class="docutils literal notranslate"><span class="pre">object</span></code> columns remain below:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">"object"</span><span class="p">,</span> <span class="s2">"bool"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>count</th>
+      <td>3333</td>
+      <td>3333</td>
+      <td>3333</td>
+    </tr>
+    <tr>
+      <th>unique</th>
+      <td>51</td>
+      <td>2</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>top</th>
+      <td>WV</td>
+      <td>No</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <th>freq</th>
+      <td>106</td>
+      <td>3010</td>
+      <td>2411</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>For categorical (type <code class="docutils literal notranslate"><span class="pre">object</span></code>), boolean (type <code class="docutils literal notranslate"><span class="pre">bool</span></code>), and discrete numeric features we can use the <code class="docutils literal notranslate"><span class="pre">value_counts</span></code> method. Let’s take a look at the distribution of <code class="docutils literal notranslate"><span class="pre">Churn</span></code>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Churn
+0    2850
+1     483
+Name: count, dtype: int64
+</pre></div>
+</div>
+</div>
+</div>
+<p>2850 users out of 3333 are <em>loyal</em>; their <code class="docutils literal notranslate"><span class="pre">Churn</span></code> value is 0. To calculate fractions, pass <code class="docutils literal notranslate"><span class="pre">normalize=True</span></code> to the <code class="docutils literal notranslate"><span class="pre">value_counts</span></code> function <em>(displayed rounded to two decimal places because of <code class="docutils literal notranslate"><span class="pre">display.precision</span> <span class="pre">=</span> <span class="pre">2</span></code> above; the exact shares are 85.5% and 14.5%)</em>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Churn
+0    0.86
+1    0.14
+Name: proportion, dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<section id="sorting">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">Sorting</a><a class="headerlink" href="#sorting" title="Link to this heading">#</a></h3>
+<p>A <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code> can be sorted by the value of one of the variables (i.e columns). For example, we can sort by <em>Total day charge</em> (use <code class="docutils literal notranslate"><span class="pre">ascending=False</span></code> to sort in descending order):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="s2">"Total day charge"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>365</th>
+      <td>CO</td>
+      <td>154</td>
+      <td>415</td>
+      <td>No</td>
+      <td>No</td>
+      <td>0</td>
+      <td>350.8</td>
+      <td>75</td>
+      <td>59.64</td>
+      <td>216.5</td>
+      <td>94</td>
+      <td>18.40</td>
+      <td>253.9</td>
+      <td>100</td>
+      <td>11.43</td>
+      <td>10.1</td>
+      <td>9</td>
+      <td>2.73</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>985</th>
+      <td>NY</td>
+      <td>64</td>
+      <td>415</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>0</td>
+      <td>346.8</td>
+      <td>55</td>
+      <td>58.96</td>
+      <td>249.5</td>
+      <td>79</td>
+      <td>21.21</td>
+      <td>275.4</td>
+      <td>102</td>
+      <td>12.39</td>
+      <td>13.3</td>
+      <td>9</td>
+      <td>3.59</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2594</th>
+      <td>OH</td>
+      <td>115</td>
+      <td>510</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>0</td>
+      <td>345.3</td>
+      <td>81</td>
+      <td>58.70</td>
+      <td>203.4</td>
+      <td>106</td>
+      <td>17.29</td>
+      <td>217.5</td>
+      <td>107</td>
+      <td>9.79</td>
+      <td>11.8</td>
+      <td>8</td>
+      <td>3.19</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>156</th>
+      <td>OH</td>
+      <td>83</td>
+      <td>415</td>
+      <td>No</td>
+      <td>No</td>
+      <td>0</td>
+      <td>337.4</td>
+      <td>120</td>
+      <td>57.36</td>
+      <td>227.4</td>
+      <td>116</td>
+      <td>19.33</td>
+      <td>153.9</td>
+      <td>114</td>
+      <td>6.93</td>
+      <td>15.8</td>
+      <td>7</td>
+      <td>4.27</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>605</th>
+      <td>MO</td>
+      <td>112</td>
+      <td>415</td>
+      <td>No</td>
+      <td>No</td>
+      <td>0</td>
+      <td>335.5</td>
+      <td>77</td>
+      <td>57.04</td>
+      <td>212.5</td>
+      <td>109</td>
+      <td>18.06</td>
+      <td>265.0</td>
+      <td>132</td>
+      <td>11.93</td>
+      <td>12.7</td>
+      <td>8</td>
+      <td>3.43</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>We can also sort by multiple columns:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">,</span> <span class="s2">"Total day charge"</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>688</th>
+      <td>MN</td>
+      <td>13</td>
+      <td>510</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>21</td>
+      <td>315.6</td>
+      <td>105</td>
+      <td>53.65</td>
+      <td>208.9</td>
+      <td>71</td>
+      <td>17.76</td>
+      <td>260.1</td>
+      <td>123</td>
+      <td>11.70</td>
+      <td>12.1</td>
+      <td>3</td>
+      <td>3.27</td>
+      <td>3</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2259</th>
+      <td>NC</td>
+      <td>210</td>
+      <td>415</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>31</td>
+      <td>313.8</td>
+      <td>87</td>
+      <td>53.35</td>
+      <td>147.7</td>
+      <td>103</td>
+      <td>12.55</td>
+      <td>192.7</td>
+      <td>97</td>
+      <td>8.67</td>
+      <td>10.1</td>
+      <td>7</td>
+      <td>2.73</td>
+      <td>3</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>534</th>
+      <td>LA</td>
+      <td>67</td>
+      <td>510</td>
+      <td>No</td>
+      <td>No</td>
+      <td>0</td>
+      <td>310.4</td>
+      <td>97</td>
+      <td>52.77</td>
+      <td>66.5</td>
+      <td>123</td>
+      <td>5.65</td>
+      <td>246.5</td>
+      <td>99</td>
+      <td>11.09</td>
+      <td>9.2</td>
+      <td>10</td>
+      <td>2.48</td>
+      <td>4</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>575</th>
+      <td>SD</td>
+      <td>114</td>
+      <td>415</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>36</td>
+      <td>309.9</td>
+      <td>90</td>
+      <td>52.68</td>
+      <td>200.3</td>
+      <td>89</td>
+      <td>17.03</td>
+      <td>183.5</td>
+      <td>105</td>
+      <td>8.26</td>
+      <td>14.2</td>
+      <td>2</td>
+      <td>3.83</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2858</th>
+      <td>AL</td>
+      <td>141</td>
+      <td>510</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>28</td>
+      <td>308.0</td>
+      <td>123</td>
+      <td>52.36</td>
+      <td>247.8</td>
+      <td>128</td>
+      <td>21.06</td>
+      <td>152.9</td>
+      <td>103</td>
+      <td>6.88</td>
+      <td>7.4</td>
+      <td>3</td>
+      <td>2.00</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="indexing-and-retrieving-data">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">Indexing and retrieving data</a><a class="headerlink" href="#indexing-and-retrieving-data" title="Link to this heading">#</a></h3>
+<p>A <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code> can be indexed in a few different ways.</p>
+<p>To get a single column, you can use a <code class="docutils literal notranslate"><span class="pre">DataFrame['Name']</span></code> construction. Let’s use this to answer a question about that column alone: <strong>what is the proportion of churned users in our dataframe?</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(0.14491449144914492)
+</pre></div>
+</div>
+</div>
+</div>
+<p>14.5% is actually quite bad for a company; such a churn rate can make the company go bankrupt.</p>
+<p><strong>Boolean indexing</strong> with one column is also very convenient. The syntax is <code class="docutils literal notranslate"><span class="pre">df[P(df['Name'])]</span></code>, where <code class="docutils literal notranslate"><span class="pre">P</span></code> is some logical condition that is checked for each element of the <code class="docutils literal notranslate"><span class="pre">Name</span></code> column. The result of such indexing is the <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code> consisting only of the rows that satisfy the <code class="docutils literal notranslate"><span class="pre">P</span></code> condition on the <code class="docutils literal notranslate"><span class="pre">Name</span></code> column.</p>
+<p>Let’s use it to answer the question:</p>
+<p><strong>What are the average values of numerical features for churned users?</strong></p>
+<p>Here we pass <code class="docutils literal notranslate"><span class="pre">numeric_only=True</span></code> to compute the mean across numerical columns only (equivalently, you can first select numeric columns with <code class="docutils literal notranslate"><span class="pre">select_dtypes(include=np.number)</span></code>).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">numeric_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Account length            102.66
+Area code                 437.82
+Number vmail messages       5.12
+Total day minutes         206.91
+Total day calls           101.34
+Total day charge           35.18
+Total eve minutes         212.41
+Total eve calls           100.56
+Total eve charge           18.05
+Total night minutes       205.23
+Total night calls         100.40
+Total night charge          9.24
+Total intl minutes         10.70
+Total intl calls            4.16
+Total intl charge           2.89
+Customer service calls      2.23
+Churn                       1.00
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>How much time (on average) do churned users spend on the phone during daytime?</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">][</span><span class="s2">"Total day minutes"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(206.91407867494823)
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>What is the maximum length of international calls among loyal users (<code class="docutils literal notranslate"><span class="pre">Churn</span> <span class="pre">==</span> <span class="pre">0</span></code>) who do not have an international plan?</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"International plan"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"No"</span><span class="p">)][</span><span class="s2">"Total intl minutes"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(18.9)
+</pre></div>
+</div>
+</div>
+</div>
+<p>DataFrames can be indexed by column name (label) or row name (index) or by the serial number of a row. The <code class="docutils literal notranslate"><span class="pre">loc</span></code> indexer is used for <strong>indexing by name (label)</strong>, while <code class="docutils literal notranslate"><span class="pre">iloc</span></code> is used for <strong>indexing by position (integer index)</strong> (both use square brackets, not parentheses). Note that when combining row filtering and column selection (like the examples above), single-step indexing such as <code class="docutils literal notranslate"><span class="pre">df.loc[df[&quot;Churn&quot;]</span> <span class="pre">==</span> <span class="pre">1,</span> <span class="pre">&quot;Total</span> <span class="pre">day</span> <span class="pre">minutes&quot;].mean()</span></code> is generally preferred over chained indexing (<code class="docutils literal notranslate"><span class="pre">df[...][...]</span></code>).</p>
+<p>In the first case below, we say <em>“give us the values of the rows with index from 0 to 5 (inclusive) and columns labeled from State to Area code (inclusive)”</em>. In the second case, we say <em>“give us the values of the first five rows in the first three columns”</em> (as in a typical Python slice: the maximal value is not included).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"State"</span><span class="p">:</span><span class="s2">"Area code"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>KS</td>
+      <td>128</td>
+      <td>415</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OH</td>
+      <td>107</td>
+      <td>415</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NJ</td>
+      <td>137</td>
+      <td>415</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OH</td>
+      <td>84</td>
+      <td>408</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>OK</td>
+      <td>75</td>
+      <td>415</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>AL</td>
+      <td>118</td>
+      <td>510</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>KS</td>
+      <td>128</td>
+      <td>415</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OH</td>
+      <td>107</td>
+      <td>415</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NJ</td>
+      <td>137</td>
+      <td>415</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OH</td>
+      <td>84</td>
+      <td>408</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>OK</td>
+      <td>75</td>
+      <td>415</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>If we need the first or the last line of the data frame, we can use the <code class="docutils literal notranslate"><span class="pre">df[:1]</span></code> or <code class="docutils literal notranslate"><span class="pre">df[-1:]</span></code> construction:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>3332</th>
+      <td>TN</td>
+      <td>74</td>
+      <td>415</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>25</td>
+      <td>234.4</td>
+      <td>113</td>
+      <td>39.85</td>
+      <td>265.9</td>
+      <td>82</td>
+      <td>22.6</td>
+      <td>241.4</td>
+      <td>77</td>
+      <td>10.86</td>
+      <td>13.7</td>
+      <td>4</td>
+      <td>3.7</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="applying-functions-to-cells-columns-and-rows">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">Applying Functions to Cells, Columns and Rows</a><a class="headerlink" href="#applying-functions-to-cells-columns-and-rows" title="Link to this heading">#</a></h3>
+<p><strong>To apply functions to each column, use <code class="docutils literal notranslate"><span class="pre">apply()</span></code>:</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>State                        WY
+Account length              243
+Area code                   510
+International plan          Yes
+Voice mail plan             Yes
+Number vmail messages        51
+Total day minutes         350.8
+Total day calls             165
+Total day charge          59.64
+Total eve minutes         363.7
+Total eve calls             170
+Total eve charge          30.91
+Total night minutes       395.0
+Total night calls           175
+Total night charge        17.77
+Total intl minutes         20.0
+Total intl calls             20
+Total intl charge           5.4
+Customer service calls        9
+Churn                         1
+dtype: object
+</pre></div>
+</div>
+</div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">apply</span></code> method can also be used to apply a function to each row of a <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code> (by passing <code class="docutils literal notranslate"><span class="pre">axis=1</span></code>), or to each element of a single <code class="docutils literal notranslate"><span class="pre">Series</span></code> (column). Lambda functions are very convenient in such scenarios. For example, if we need to select all states starting with <code class="docutils literal notranslate"><span class="pre">'W'</span></code>, we can do it like this:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"State"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">state</span><span class="p">:</span> <span class="n">state</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"W"</span><span class="p">)]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>9</th>
+      <td>WV</td>
+      <td>141</td>
+      <td>415</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>37</td>
+      <td>258.6</td>
+      <td>84</td>
+      <td>43.96</td>
+      <td>222.0</td>
+      <td>111</td>
+      <td>18.87</td>
+      <td>326.4</td>
+      <td>97</td>
+      <td>14.69</td>
+      <td>11.2</td>
+      <td>5</td>
+      <td>3.02</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>26</th>
+      <td>WY</td>
+      <td>57</td>
+      <td>408</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>39</td>
+      <td>213.0</td>
+      <td>115</td>
+      <td>36.21</td>
+      <td>191.1</td>
+      <td>112</td>
+      <td>16.24</td>
+      <td>182.7</td>
+      <td>115</td>
+      <td>8.22</td>
+      <td>9.5</td>
+      <td>3</td>
+      <td>2.57</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>44</th>
+      <td>WI</td>
+      <td>64</td>
+      <td>510</td>
+      <td>No</td>
+      <td>No</td>
+      <td>0</td>
+      <td>154.0</td>
+      <td>67</td>
+      <td>26.18</td>
+      <td>225.8</td>
+      <td>118</td>
+      <td>19.19</td>
+      <td>265.3</td>
+      <td>86</td>
+      <td>11.94</td>
+      <td>3.5</td>
+      <td>3</td>
+      <td>0.95</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>49</th>
+      <td>WY</td>
+      <td>97</td>
+      <td>415</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>24</td>
+      <td>133.2</td>
+      <td>135</td>
+      <td>22.64</td>
+      <td>217.2</td>
+      <td>58</td>
+      <td>18.46</td>
+      <td>70.6</td>
+      <td>79</td>
+      <td>3.18</td>
+      <td>11.0</td>
+      <td>3</td>
+      <td>2.97</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>54</th>
+      <td>WY</td>
+      <td>87</td>
+      <td>415</td>
+      <td>No</td>
+      <td>No</td>
+      <td>0</td>
+      <td>151.0</td>
+      <td>83</td>
+      <td>25.67</td>
+      <td>219.7</td>
+      <td>116</td>
+      <td>18.67</td>
+      <td>203.9</td>
+      <td>127</td>
+      <td>9.18</td>
+      <td>9.7</td>
+      <td>3</td>
+      <td>2.62</td>
+      <td>5</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>For string operations specifically, Pandas also provides faster, vectorized <code class="docutils literal notranslate"><span class="pre">.str</span></code> methods — here, <code class="docutils literal notranslate"><span class="pre">df[df[&quot;State&quot;].str.startswith(&quot;W&quot;)].head()</span></code> returns the exact same result (and will come in handy in Assignment 1).</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">map</span></code> method can be used to <strong>replace values in a column</strong> by passing a dictionary of the form <code class="docutils literal notranslate"><span class="pre">{old_value:</span> <span class="pre">new_value}</span></code> as its argument:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"No"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"Yes"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"International plan"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"International plan"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>KS</td>
+      <td>128</td>
+      <td>415</td>
+      <td>False</td>
+      <td>Yes</td>
+      <td>25</td>
+      <td>265.1</td>
+      <td>110</td>
+      <td>45.07</td>
+      <td>197.4</td>
+      <td>99</td>
+      <td>16.78</td>
+      <td>244.7</td>
+      <td>91</td>
+      <td>11.01</td>
+      <td>10.0</td>
+      <td>3</td>
+      <td>2.70</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OH</td>
+      <td>107</td>
+      <td>415</td>
+      <td>False</td>
+      <td>Yes</td>
+      <td>26</td>
+      <td>161.6</td>
+      <td>123</td>
+      <td>27.47</td>
+      <td>195.5</td>
+      <td>103</td>
+      <td>16.62</td>
+      <td>254.4</td>
+      <td>103</td>
+      <td>11.45</td>
+      <td>13.7</td>
+      <td>3</td>
+      <td>3.70</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NJ</td>
+      <td>137</td>
+      <td>415</td>
+      <td>False</td>
+      <td>No</td>
+      <td>0</td>
+      <td>243.4</td>
+      <td>114</td>
+      <td>41.38</td>
+      <td>121.2</td>
+      <td>110</td>
+      <td>10.30</td>
+      <td>162.6</td>
+      <td>104</td>
+      <td>7.32</td>
+      <td>12.2</td>
+      <td>5</td>
+      <td>3.29</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OH</td>
+      <td>84</td>
+      <td>408</td>
+      <td>True</td>
+      <td>No</td>
+      <td>0</td>
+      <td>299.4</td>
+      <td>71</td>
+      <td>50.90</td>
+      <td>61.9</td>
+      <td>88</td>
+      <td>5.26</td>
+      <td>196.9</td>
+      <td>89</td>
+      <td>8.86</td>
+      <td>6.6</td>
+      <td>7</td>
+      <td>1.78</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>OK</td>
+      <td>75</td>
+      <td>415</td>
+      <td>True</td>
+      <td>No</td>
+      <td>0</td>
+      <td>166.7</td>
+      <td>113</td>
+      <td>28.34</td>
+      <td>148.3</td>
+      <td>122</td>
+      <td>12.61</td>
+      <td>186.9</td>
+      <td>121</td>
+      <td>8.41</td>
+      <td>10.1</td>
+      <td>3</td>
+      <td>2.73</td>
+      <td>3</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Almost the same thing can be done with the <code class="docutils literal notranslate"><span class="pre">replace</span></code> method.</p>
+<details>
+<summary>Difference in treating values that are absent in the mapping dictionary</summary>
+<p>There’s a slight difference. The <code class="docutils literal notranslate"><span class="pre">replace</span></code> method will not do anything with values not found in the mapping dictionary, while <code class="docutils literal notranslate"><span class="pre">map</span></code> will change them to <code class="docutils literal notranslate"><span class="pre">NaN</span></code> (which also promotes integer values to <code class="docutils literal notranslate"><span class="pre">float64</span></code>).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">a_series</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"replace:</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">a_series</span><span class="o">.</span><span class="n">replace</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}),</span> <span class="n">sep</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">map:</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">a_series</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}),</span> <span class="n">sep</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>replace:
+0    1
+1    2
+2    c
+dtype: object
+
+map:
+0    1.0
+1    2.0
+2    NaN
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+</details><div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># With future.no_silent_downcasting=True, replace() preserves object dtype unless</span>
+<span class="c1"># we call infer_objects(copy=False), which converts the column to bool like map() above.</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">replace</span><span class="p">({</span><span class="s2">"Voice mail plan"</span><span class="p">:</span> <span class="n">d</span><span class="p">})</span><span class="o">.</span><span class="n">infer_objects</span><span class="p">(</span><span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>KS</td>
+      <td>128</td>
+      <td>415</td>
+      <td>False</td>
+      <td>True</td>
+      <td>25</td>
+      <td>265.1</td>
+      <td>110</td>
+      <td>45.07</td>
+      <td>197.4</td>
+      <td>99</td>
+      <td>16.78</td>
+      <td>244.7</td>
+      <td>91</td>
+      <td>11.01</td>
+      <td>10.0</td>
+      <td>3</td>
+      <td>2.70</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OH</td>
+      <td>107</td>
+      <td>415</td>
+      <td>False</td>
+      <td>True</td>
+      <td>26</td>
+      <td>161.6</td>
+      <td>123</td>
+      <td>27.47</td>
+      <td>195.5</td>
+      <td>103</td>
+      <td>16.62</td>
+      <td>254.4</td>
+      <td>103</td>
+      <td>11.45</td>
+      <td>13.7</td>
+      <td>3</td>
+      <td>3.70</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NJ</td>
+      <td>137</td>
+      <td>415</td>
+      <td>False</td>
+      <td>False</td>
+      <td>0</td>
+      <td>243.4</td>
+      <td>114</td>
+      <td>41.38</td>
+      <td>121.2</td>
+      <td>110</td>
+      <td>10.30</td>
+      <td>162.6</td>
+      <td>104</td>
+      <td>7.32</td>
+      <td>12.2</td>
+      <td>5</td>
+      <td>3.29</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OH</td>
+      <td>84</td>
+      <td>408</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>299.4</td>
+      <td>71</td>
+      <td>50.90</td>
+      <td>61.9</td>
+      <td>88</td>
+      <td>5.26</td>
+      <td>196.9</td>
+      <td>89</td>
+      <td>8.86</td>
+      <td>6.6</td>
+      <td>7</td>
+      <td>1.78</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>OK</td>
+      <td>75</td>
+      <td>415</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>166.7</td>
+      <td>113</td>
+      <td>28.34</td>
+      <td>148.3</td>
+      <td>122</td>
+      <td>12.61</td>
+      <td>186.9</td>
+      <td>121</td>
+      <td>8.41</td>
+      <td>10.1</td>
+      <td>3</td>
+      <td>2.73</td>
+      <td>3</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="grouping">
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">Grouping</a><a class="headerlink" href="#grouping" title="Link to this heading">#</a></h3>
+<p>In general, grouping data in Pandas works as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="n">grouping_columns</span><span class="p">)[</span><span class="n">columns_to_show</span><span class="p">]</span><span class="o">.</span><span class="n">function</span><span class="p">()</span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>First, the <code class="docutils literal notranslate"><span class="pre">groupby</span></code> method divides the <code class="docutils literal notranslate"><span class="pre">grouping_columns</span></code> by their values. They become a new index in the resulting dataframe.</p></li>
+<li><p>Then, columns of interest are selected (<code class="docutils literal notranslate"><span class="pre">columns_to_show</span></code>). If <code class="docutils literal notranslate"><span class="pre">columns_to_show</span></code> is not included, all non-grouping columns will be included.</p></li>
+<li><p>Finally, one or several functions are applied to the obtained groups per selected columns.</p></li>
+</ol>
+<p>Here is an example where we group the data according to the values of the <code class="docutils literal notranslate"><span class="pre">Churn</span></code> variable and display statistics of three columns in each group <em>(note that <code class="docutils literal notranslate"><span class="pre">describe(percentiles=[])</span></code> always retains the <code class="docutils literal notranslate"><span class="pre">50%</span></code> median)</em>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">columns_to_show</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Total day minutes"</span><span class="p">,</span> <span class="s2">"Total eve minutes"</span><span class="p">,</span> <span class="s2">"Total night minutes"</span><span class="p">]</span>
+
+<span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"Churn"</span><span class="p">])[</span><span class="n">columns_to_show</span><span class="p">]</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">percentiles</span><span class="o">=</span><span class="p">[])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead tr th {
+        text-align: left;
+    }
+
+    .dataframe thead tr:last-of-type th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr>
+      <th></th>
+      <th colspan="6" halign="left">Total day minutes</th>
+      <th colspan="6" halign="left">Total eve minutes</th>
+      <th colspan="6" halign="left">Total night minutes</th>
+    </tr>
+    <tr>
+      <th></th>
+      <th>count</th>
+      <th>mean</th>
+      <th>std</th>
+      <th>min</th>
+      <th>50%</th>
+      <th>max</th>
+      <th>count</th>
+      <th>mean</th>
+      <th>std</th>
+      <th>min</th>
+      <th>50%</th>
+      <th>max</th>
+      <th>count</th>
+      <th>mean</th>
+      <th>std</th>
+      <th>min</th>
+      <th>50%</th>
+      <th>max</th>
+    </tr>
+    <tr>
+      <th>Churn</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2850.0</td>
+      <td>175.18</td>
+      <td>50.18</td>
+      <td>0.0</td>
+      <td>177.2</td>
+      <td>315.6</td>
+      <td>2850.0</td>
+      <td>199.04</td>
+      <td>50.29</td>
+      <td>0.0</td>
+      <td>199.6</td>
+      <td>361.8</td>
+      <td>2850.0</td>
+      <td>200.13</td>
+      <td>51.11</td>
+      <td>23.2</td>
+      <td>200.25</td>
+      <td>395.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>483.0</td>
+      <td>206.91</td>
+      <td>69.00</td>
+      <td>0.0</td>
+      <td>217.6</td>
+      <td>350.8</td>
+      <td>483.0</td>
+      <td>212.41</td>
+      <td>51.73</td>
+      <td>70.9</td>
+      <td>211.3</td>
+      <td>363.7</td>
+      <td>483.0</td>
+      <td>205.23</td>
+      <td>47.13</td>
+      <td>47.4</td>
+      <td>204.80</td>
+      <td>354.9</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Let’s do the same thing, but slightly differently by passing a list of functions to <code class="docutils literal notranslate"><span class="pre">agg()</span></code>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">columns_to_show</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Total day minutes"</span><span class="p">,</span> <span class="s2">"Total eve minutes"</span><span class="p">,</span> <span class="s2">"Total night minutes"</span><span class="p">]</span>
+
+<span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"Churn"</span><span class="p">])[</span><span class="n">columns_to_show</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead tr th {
+        text-align: left;
+    }
+
+    .dataframe thead tr:last-of-type th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr>
+      <th></th>
+      <th colspan="4" halign="left">Total day minutes</th>
+      <th colspan="4" halign="left">Total eve minutes</th>
+      <th colspan="4" halign="left">Total night minutes</th>
+    </tr>
+    <tr>
+      <th></th>
+      <th>mean</th>
+      <th>std</th>
+      <th>min</th>
+      <th>max</th>
+      <th>mean</th>
+      <th>std</th>
+      <th>min</th>
+      <th>max</th>
+      <th>mean</th>
+      <th>std</th>
+      <th>min</th>
+      <th>max</th>
+    </tr>
+    <tr>
+      <th>Churn</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>175.18</td>
+      <td>50.18</td>
+      <td>0.0</td>
+      <td>315.6</td>
+      <td>199.04</td>
+      <td>50.29</td>
+      <td>0.0</td>
+      <td>361.8</td>
+      <td>200.13</td>
+      <td>51.11</td>
+      <td>23.2</td>
+      <td>395.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>206.91</td>
+      <td>69.00</td>
+      <td>0.0</td>
+      <td>350.8</td>
+      <td>212.41</td>
+      <td>51.73</td>
+      <td>70.9</td>
+      <td>363.7</td>
+      <td>205.23</td>
+      <td>47.13</td>
+      <td>47.4</td>
+      <td>354.9</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="summary-tables">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">Summary tables</a><a class="headerlink" href="#summary-tables" title="Link to this heading">#</a></h3>
+<p>Suppose we want to see how the observations in our dataset are distributed in the context of two variables – <code class="docutils literal notranslate"><span class="pre">Churn</span></code> and <code class="docutils literal notranslate"><span class="pre">International</span> <span class="pre">plan</span></code>. To do so, we can build a <strong>contingency table</strong> using the <code class="docutils literal notranslate"><span class="pre">crosstab</span></code> method:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"International plan"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>International plan</th>
+      <th>False</th>
+      <th>True</th>
+    </tr>
+    <tr>
+      <th>Churn</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2664</td>
+      <td>186</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>346</td>
+      <td>137</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Voice mail plan"</span><span class="p">],</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Voice mail plan</th>
+      <th>False</th>
+      <th>True</th>
+    </tr>
+    <tr>
+      <th>Churn</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0.60</td>
+      <td>0.25</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0.12</td>
+      <td>0.02</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>We can see that for each additional service individually (International plan / Voice mail plan), most users are loyal and do not subscribe to it. <em>(Tip: pass <code class="docutils literal notranslate"><span class="pre">normalize=&quot;columns&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">normalize=&quot;index&quot;</span></code> instead of <code class="docutils literal notranslate"><span class="pre">True</span></code> to inspect conditional proportions within each column or row.)</em></p>
+<p>This will resemble <strong>pivot tables</strong> to those familiar with Excel. And, of course, pivot tables are implemented in Pandas: the <code class="docutils literal notranslate"><span class="pre">pivot_table</span></code> method takes the following parameters:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">values</span></code> – a list of variables to calculate statistics for,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">index</span></code> – a list of variables to group data by,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">aggfunc</span></code> – what statistics we need to calculate for groups, e.g. sum, mean, maximum, minimum or something else.</p></li>
+</ul>
+<p>Let’s take a look at the average number of day, evening, and night calls by area code:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"Total day calls"</span><span class="p">,</span> <span class="s2">"Total eve calls"</span><span class="p">,</span> <span class="s2">"Total night calls"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"Area code"</span><span class="p">],</span>
+    <span class="n">aggfunc</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Total day calls</th>
+      <th>Total eve calls</th>
+      <th>Total night calls</th>
+    </tr>
+    <tr>
+      <th>Area code</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>408</th>
+      <td>100.50</td>
+      <td>99.79</td>
+      <td>99.04</td>
+    </tr>
+    <tr>
+      <th>415</th>
+      <td>100.58</td>
+      <td>100.50</td>
+      <td>100.40</td>
+    </tr>
+    <tr>
+      <th>510</th>
+      <td>100.10</td>
+      <td>99.67</td>
+      <td>100.60</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="dataframe-transformations">
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">DataFrame transformations</a><a class="headerlink" href="#dataframe-transformations" title="Link to this heading">#</a></h3>
+<p>Like many other things in Pandas, adding columns to a <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code> is doable in many ways.</p>
+<p>For example, if we want to calculate the total number of calls for all users, let’s create the <code class="docutils literal notranslate"><span class="pre">total_calls</span></code> Series and paste it into the DataFrame:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">total_calls</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"Total day calls"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Total eve calls"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Total night calls"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Total intl calls"</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">column</span><span class="o">=</span><span class="s2">"Total calls"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">total_calls</span><span class="p">)</span>
+<span class="c1"># loc is the 0-based column index where the Series will be inserted;</span>
+<span class="c1"># setting it to len(df.columns) appends the column at the very end of the DataFrame</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>...</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+      <th>Total calls</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>KS</td>
+      <td>128</td>
+      <td>415</td>
+      <td>False</td>
+      <td>True</td>
+      <td>25</td>
+      <td>265.1</td>
+      <td>110</td>
+      <td>45.07</td>
+      <td>197.4</td>
+      <td>...</td>
+      <td>16.78</td>
+      <td>244.7</td>
+      <td>91</td>
+      <td>11.01</td>
+      <td>10.0</td>
+      <td>3</td>
+      <td>2.70</td>
+      <td>1</td>
+      <td>0</td>
+      <td>303</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OH</td>
+      <td>107</td>
+      <td>415</td>
+      <td>False</td>
+      <td>True</td>
+      <td>26</td>
+      <td>161.6</td>
+      <td>123</td>
+      <td>27.47</td>
+      <td>195.5</td>
+      <td>...</td>
+      <td>16.62</td>
+      <td>254.4</td>
+      <td>103</td>
+      <td>11.45</td>
+      <td>13.7</td>
+      <td>3</td>
+      <td>3.70</td>
+      <td>1</td>
+      <td>0</td>
+      <td>332</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NJ</td>
+      <td>137</td>
+      <td>415</td>
+      <td>False</td>
+      <td>False</td>
+      <td>0</td>
+      <td>243.4</td>
+      <td>114</td>
+      <td>41.38</td>
+      <td>121.2</td>
+      <td>...</td>
+      <td>10.30</td>
+      <td>162.6</td>
+      <td>104</td>
+      <td>7.32</td>
+      <td>12.2</td>
+      <td>5</td>
+      <td>3.29</td>
+      <td>0</td>
+      <td>0</td>
+      <td>333</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OH</td>
+      <td>84</td>
+      <td>408</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>299.4</td>
+      <td>71</td>
+      <td>50.90</td>
+      <td>61.9</td>
+      <td>...</td>
+      <td>5.26</td>
+      <td>196.9</td>
+      <td>89</td>
+      <td>8.86</td>
+      <td>6.6</td>
+      <td>7</td>
+      <td>1.78</td>
+      <td>2</td>
+      <td>0</td>
+      <td>255</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>OK</td>
+      <td>75</td>
+      <td>415</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>166.7</td>
+      <td>113</td>
+      <td>28.34</td>
+      <td>148.3</td>
+      <td>...</td>
+      <td>12.61</td>
+      <td>186.9</td>
+      <td>121</td>
+      <td>8.41</td>
+      <td>10.1</td>
+      <td>3</td>
+      <td>2.73</td>
+      <td>3</td>
+      <td>0</td>
+      <td>359</td>
+    </tr>
+  </tbody>
+</table>
+<p>5 rows × 21 columns</p>
+</div></div></div>
+</div>
+<p>It is possible to add a column more easily without creating an intermediate Series instance:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s2">"Total charge"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"Total day charge"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Total eve charge"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Total night charge"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Total intl charge"</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>...</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+      <th>Total calls</th>
+      <th>Total charge</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>KS</td>
+      <td>128</td>
+      <td>415</td>
+      <td>False</td>
+      <td>True</td>
+      <td>25</td>
+      <td>265.1</td>
+      <td>110</td>
+      <td>45.07</td>
+      <td>197.4</td>
+      <td>...</td>
+      <td>244.7</td>
+      <td>91</td>
+      <td>11.01</td>
+      <td>10.0</td>
+      <td>3</td>
+      <td>2.70</td>
+      <td>1</td>
+      <td>0</td>
+      <td>303</td>
+      <td>75.56</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OH</td>
+      <td>107</td>
+      <td>415</td>
+      <td>False</td>
+      <td>True</td>
+      <td>26</td>
+      <td>161.6</td>
+      <td>123</td>
+      <td>27.47</td>
+      <td>195.5</td>
+      <td>...</td>
+      <td>254.4</td>
+      <td>103</td>
+      <td>11.45</td>
+      <td>13.7</td>
+      <td>3</td>
+      <td>3.70</td>
+      <td>1</td>
+      <td>0</td>
+      <td>332</td>
+      <td>59.24</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NJ</td>
+      <td>137</td>
+      <td>415</td>
+      <td>False</td>
+      <td>False</td>
+      <td>0</td>
+      <td>243.4</td>
+      <td>114</td>
+      <td>41.38</td>
+      <td>121.2</td>
+      <td>...</td>
+      <td>162.6</td>
+      <td>104</td>
+      <td>7.32</td>
+      <td>12.2</td>
+      <td>5</td>
+      <td>3.29</td>
+      <td>0</td>
+      <td>0</td>
+      <td>333</td>
+      <td>62.29</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OH</td>
+      <td>84</td>
+      <td>408</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>299.4</td>
+      <td>71</td>
+      <td>50.90</td>
+      <td>61.9</td>
+      <td>...</td>
+      <td>196.9</td>
+      <td>89</td>
+      <td>8.86</td>
+      <td>6.6</td>
+      <td>7</td>
+      <td>1.78</td>
+      <td>2</td>
+      <td>0</td>
+      <td>255</td>
+      <td>66.80</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>OK</td>
+      <td>75</td>
+      <td>415</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>166.7</td>
+      <td>113</td>
+      <td>28.34</td>
+      <td>148.3</td>
+      <td>...</td>
+      <td>186.9</td>
+      <td>121</td>
+      <td>8.41</td>
+      <td>10.1</td>
+      <td>3</td>
+      <td>2.73</td>
+      <td>3</td>
+      <td>0</td>
+      <td>359</td>
+      <td>52.09</td>
+    </tr>
+  </tbody>
+</table>
+<p>5 rows × 22 columns</p>
+</div></div></div>
+</div>
+<p>To delete columns or rows, use the <code class="docutils literal notranslate"><span class="pre">drop</span></code> method, passing the required indexes and the <code class="docutils literal notranslate"><span class="pre">axis</span></code> parameter (<code class="docutils literal notranslate"><span class="pre">1</span></code> if you delete columns, and nothing or <code class="docutils literal notranslate"><span class="pre">0</span></code> if you delete rows). The <code class="docutils literal notranslate"><span class="pre">inplace</span></code> argument tells whether to change the original DataFrame. With <code class="docutils literal notranslate"><span class="pre">inplace=False</span></code>, the <code class="docutils literal notranslate"><span class="pre">drop</span></code> method doesn’t change the existing DataFrame and returns a new one with dropped rows or columns. With <code class="docutils literal notranslate"><span class="pre">inplace=True</span></code>, it alters the DataFrame.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># get rid of just created columns</span>
+<span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">([</span><span class="s2">"Total charge"</span><span class="p">,</span> <span class="s2">"Total calls"</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="c1"># and here’s how you can delete rows</span>
+<span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>State</th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+      <th>Churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>KS</td>
+      <td>128</td>
+      <td>415</td>
+      <td>False</td>
+      <td>True</td>
+      <td>25</td>
+      <td>265.1</td>
+      <td>110</td>
+      <td>45.07</td>
+      <td>197.4</td>
+      <td>99</td>
+      <td>16.78</td>
+      <td>244.7</td>
+      <td>91</td>
+      <td>11.01</td>
+      <td>10.0</td>
+      <td>3</td>
+      <td>2.70</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OH</td>
+      <td>84</td>
+      <td>408</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>299.4</td>
+      <td>71</td>
+      <td>50.90</td>
+      <td>61.9</td>
+      <td>88</td>
+      <td>5.26</td>
+      <td>196.9</td>
+      <td>89</td>
+      <td>8.86</td>
+      <td>6.6</td>
+      <td>7</td>
+      <td>1.78</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>OK</td>
+      <td>75</td>
+      <td>415</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>166.7</td>
+      <td>113</td>
+      <td>28.34</td>
+      <td>148.3</td>
+      <td>122</td>
+      <td>12.61</td>
+      <td>186.9</td>
+      <td>121</td>
+      <td>8.41</td>
+      <td>10.1</td>
+      <td>3</td>
+      <td>2.73</td>
+      <td>3</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>AL</td>
+      <td>118</td>
+      <td>510</td>
+      <td>True</td>
+      <td>False</td>
+      <td>0</td>
+      <td>223.4</td>
+      <td>98</td>
+      <td>37.98</td>
+      <td>220.6</td>
+      <td>101</td>
+      <td>18.75</td>
+      <td>203.9</td>
+      <td>118</td>
+      <td>9.18</td>
+      <td>6.3</td>
+      <td>6</td>
+      <td>1.70</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>MA</td>
+      <td>121</td>
+      <td>510</td>
+      <td>False</td>
+      <td>True</td>
+      <td>24</td>
+      <td>218.2</td>
+      <td>88</td>
+      <td>37.09</td>
+      <td>348.5</td>
+      <td>108</td>
+      <td>29.62</td>
+      <td>212.6</td>
+      <td>118</td>
+      <td>9.57</td>
+      <td>7.5</td>
+      <td>7</td>
+      <td>2.03</td>
+      <td>3</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+</section>
+<section id="first-attempt-at-predicting-telecom-churn">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">2. First attempt at predicting telecom churn</a><a class="headerlink" href="#first-attempt-at-predicting-telecom-churn" title="Link to this heading">#</a></h2>
+<p>Let’s see how churn rate is related to the <em>International plan</em> feature. We’ll do this using a <code class="docutils literal notranslate"><span class="pre">crosstab</span></code> contingency table and also through visual analysis with <code class="docutils literal notranslate"><span class="pre">Seaborn</span></code> (however, visual analysis will be covered more thoroughly in <a class="reference internal" href="../topic02/topic02_visual_data_analysis.html#topic2-part1"><span class="std std-ref">the next topic</span></a>).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"International plan"</span><span class="p">],</span> <span class="n">margins</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>International plan</th>
+      <th>False</th>
+      <th>True</th>
+      <th>All</th>
+    </tr>
+    <tr>
+      <th>Churn</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2664</td>
+      <td>186</td>
+      <td>2850</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>346</td>
+      <td>137</td>
+      <td>483</td>
+    </tr>
+    <tr>
+      <th>All</th>
+      <td>3010</td>
+      <td>323</td>
+      <td>3333</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># some imports to set up plotting</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="c1"># !pip install seaborn</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+
+<span class="c1"># import some nice vis settings</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">set_theme</span><span class="p">()</span>
+<span class="c1"># Graphics in the Retina format are more sharp and legible</span>
+<span class="o">%</span><span class="k">config</span> InlineBackend.figure_format = 'retina'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sns</span><span class="o">.</span><span class="n">countplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"International plan"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"Churn"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../_images/5cac9f035feffb6cc91428df6d4f6935f99ca354a0a4753b7695cb3d3fb47ac7.png"><img alt="../../_images/5cac9f035feffb6cc91428df6d4f6935f99ca354a0a4753b7695cb3d3fb47ac7.png" src="../../_images/5cac9f035feffb6cc91428df6d4f6935f99ca354a0a4753b7695cb3d3fb47ac7.png" style="width: 584px; height: 438px;" />
+</a>
+</div>
+</div>
+<p>We observe that the churn rate is significantly higher with the <em>International Plan</em> (137 / 323 ≈ <strong>42.4%</strong> vs. 346 / 3010 ≈ <strong>11.5%</strong> without it). This is a noteworthy finding. Perhaps, high and poorly managed expenses for international calls cause conflicts and result in discontent among the telecom operator’s customers.</p>
+<p>Next, let’s look at another important feature – <em>Customer service calls</em>. Let’s also make a summary table and a picture.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Customer service calls"</span><span class="p">],</span> <span class="n">margins</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Customer service calls</th>
+      <th>0</th>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>All</th>
+    </tr>
+    <tr>
+      <th>Churn</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>605</td>
+      <td>1059</td>
+      <td>672</td>
+      <td>385</td>
+      <td>90</td>
+      <td>26</td>
+      <td>8</td>
+      <td>4</td>
+      <td>1</td>
+      <td>0</td>
+      <td>2850</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>92</td>
+      <td>122</td>
+      <td>87</td>
+      <td>44</td>
+      <td>76</td>
+      <td>40</td>
+      <td>14</td>
+      <td>5</td>
+      <td>1</td>
+      <td>2</td>
+      <td>483</td>
+    </tr>
+    <tr>
+      <th>All</th>
+      <td>697</td>
+      <td>1181</td>
+      <td>759</td>
+      <td>429</td>
+      <td>166</td>
+      <td>66</td>
+      <td>22</td>
+      <td>9</td>
+      <td>2</td>
+      <td>2</td>
+      <td>3333</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sns</span><span class="o">.</span><span class="n">countplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"Customer service calls"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"Churn"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../_images/7c565048cbdf466d442342d51944323debd27165dbec1b4c7871442db9338d10.png"><img alt="../../_images/7c565048cbdf466d442342d51944323debd27165dbec1b4c7871442db9338d10.png" src="../../_images/7c565048cbdf466d442342d51944323debd27165dbec1b4c7871442db9338d10.png" style="width: 584px; height: 438px;" />
+</a>
+</div>
+</div>
+<p>Although it’s not so obvious from the summary table, it’s easy to see from the above plot that the churn rate increases sharply from 4 customer service calls and above (138 / 267 ≈ <strong>51.7%</strong> vs. 345 / 3066 ≈ <strong>11.3%</strong> for 3 or fewer calls).</p>
+<p>Now let’s add a binary feature to our DataFrame – <code class="docutils literal notranslate"><span class="pre">Customer</span> <span class="pre">service</span> <span class="pre">calls</span> <span class="pre">&gt;</span> <span class="pre">3</span></code>. And once again, let’s see how it relates to churn.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s2">"Many_service_calls"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Customer service calls"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">3</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Many_service_calls"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">],</span> <span class="n">margins</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Churn</th>
+      <th>0</th>
+      <th>1</th>
+      <th>All</th>
+    </tr>
+    <tr>
+      <th>Many_service_calls</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>False</th>
+      <td>2721</td>
+      <td>345</td>
+      <td>3066</td>
+    </tr>
+    <tr>
+      <th>True</th>
+      <td>129</td>
+      <td>138</td>
+      <td>267</td>
+    </tr>
+    <tr>
+      <th>All</th>
+      <td>2850</td>
+      <td>483</td>
+      <td>3333</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sns</span><span class="o">.</span><span class="n">countplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"Many_service_calls"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"Churn"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../_images/55baade121ded077276b5f1782610d520df9b35f7ce7bc7a6b14d0d67b69892d.png"><img alt="../../_images/55baade121ded077276b5f1782610d520df9b35f7ce7bc7a6b14d0d67b69892d.png" src="../../_images/55baade121ded077276b5f1782610d520df9b35f7ce7bc7a6b14d0d67b69892d.png" style="width: 584px; height: 438px;" />
+</a>
+</div>
+</div>
+<p>Let’s construct another contingency table that relates <em>Churn</em> with both the <em>International plan</em> and the freshly created <em>Many_service_calls</em> feature.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Many_service_calls"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">df</span><span class="p">[</span><span class="s2">"International plan"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Churn"</span><span class="p">],</span> <span class="n">margins</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Churn</th>
+      <th>0</th>
+      <th>1</th>
+      <th>All</th>
+    </tr>
+    <tr>
+      <th>row_0</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>False</th>
+      <td>2841</td>
+      <td>464</td>
+      <td>3305</td>
+    </tr>
+    <tr>
+      <th>True</th>
+      <td>9</td>
+      <td>19</td>
+      <td>28</td>
+    </tr>
+    <tr>
+      <th>All</th>
+      <td>2850</td>
+      <td>483</td>
+      <td>3333</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Thus, by predicting that a customer will not remain loyal (<em>Churn</em>=1) if they have made more than 3 calls to the service center AND have added the <em>International Plan</em>, and predicting <em>Churn</em>=0 otherwise (and “otherwise” here means negation, i.e. <em>Customer service calls</em> &lt;= 3 OR <em>International Plan</em> is not added), we anticipate an accuracy of 85.8% (we will only be incorrect 464 + 9 times, look at the contingency table above; and <span class="math notranslate nohighlight">\(1 - \frac{464 + 9}{3333} \approx 85.8\%\)</span>). This 85.8% accuracy, obtained through such straightforward reasoning, serves as a useful starting point (<em>baseline</em>) for the development of future machine learning models.</p>
+<p>As we move on through this course, recall that, before the advent of machine learning, the data analysis process looked something like this. Let’s recap what we’ve covered:</p>
+<ul class="simple">
+<li><p>The share of loyal clients in the dataset is 85.5%. The most naive model that always predicts a “loyal customer” on such data will guess right in about 85.5% of all cases. That is, the proportion of correct answers (<em>accuracy</em>) of subsequent models should be no less than this number, and will hopefully be significantly higher;</p></li>
+<li><p>With the help of a simple prediction that can be expressed by the following formula: <code class="docutils literal notranslate"><span class="pre">International</span> <span class="pre">plan</span> <span class="pre">=</span> <span class="pre">True</span> <span class="pre">&amp;</span> <span class="pre">Customer</span> <span class="pre">Service</span> <span class="pre">calls</span> <span class="pre">&gt;</span> <span class="pre">3</span> <span class="pre">=&gt;</span> <span class="pre">Churn</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">else</span> <span class="pre">Churn</span> <span class="pre">=</span> <span class="pre">0</span></code>, we can expect a guessing rate of 85.8%, which is just above 85.5% (a net gain of 10 correctly classified customers: 19 true positives vs. 9 false positives). Note that because the dataset is imbalanced (only 14.5% churn), accuracy barely moves even though this rule flags just 28 customers — achieving 19 / 28 ≈ 67.9% <em>precision</em> while catching only 19 / 483 ≈ 3.9% of all churners (<em>recall</em>). We’ll revisit better evaluation metrics for imbalanced problems later in the course, and in Topic 3 we’ll see how decision trees find such rules <strong>automatically</strong> based only on the input data;</p></li>
+<li><p>We got these two baselines without applying machine learning, and they’ll serve as the starting point for our subsequent models. If it turns out that with enormous effort, we increase accuracy by only 0.5%, say, then possibly we are doing something wrong, and it suffices to confine ourselves to a simple “if-else” model with two conditions;</p></li>
+<li><p>Before training complex models, it is recommended to wrangle the data a bit, make some plots, and check simple assumptions. Moreover, in business applications of machine learning, they usually start with simple solutions and then experiment with more complex ones.</p></li>
+</ul>
+<figure class="align-default" id="no-ml">
+<img alt="../../_images/no_ml_meme.jpg" src="../../_images/no_ml_meme.jpg" />
+</figure>
+</section>
+<section id="useful-resources">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">3. Useful resources</a><a class="headerlink" href="#useful-resources" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The same notebook as an interactive web-based <a class="reference external" href="https://www.kaggle.com/code/kashnitsky/topic-1-exploratory-data-analysis-with-pandas">Kaggle Notebook</a></p></li>
+<li><p><a class="reference external" href="https://github.com/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/merging_dataframes_tutorial_max_palko.ipynb">“Merging DataFrames with pandas”</a> – a tutorial by Max Palko within <a class="reference external" href="http://mlcourse.ai">mlcourse.ai</a> (the full list of tutorials is <a class="reference external" href="https://mlcourse.ai/tutorials">here</a>)</p></li>
+<li><p><a class="reference external" href="https://github.com/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/dask_objects_and_little_dask_ml_tutorial_iknyazeva.ipynb">“Handle different dataset with dask and trying a little dask ML”</a> – a tutorial by Irina Knyazeva within <a class="reference external" href="http://mlcourse.ai">mlcourse.ai</a></p></li>
+<li><p><a class="reference external" href="https://github.com/Yorko/mlcourse.ai">Course repo</a>, and YouTube <a class="reference external" href="https://www.youtube.com/watch?v=QKTuw4PNOsU&amp;amp;list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX">channel</a></p></li>
+<li><p>Official Pandas <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/index.html">documentation</a></p></li>
+<li><p>Course materials as a <a class="reference external" href="https://www.kaggle.com/datasets/kashnitsky/mlcourse">Kaggle Dataset</a></p></li>
+</ul>
+<!--* Medium ["story"](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-1-exploratory-data-analysis-with-pandas-de57880f1a68) based on this notebook-->
+<ul class="simple">
+<li><p>If you read Russian: an <a class="reference external" href="https://habr.com/ru/companies/ods/articles/322626/">article</a> on <a class="reference external" href="https://habr.com/ru/articles/">Habr</a> with ~ the same material. And a <a class="reference external" href="https://youtu.be/dEFxoyJhm3Y">lecture</a> on YouTube</p></li>
+<li><p><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html">10 minutes to pandas</a></p></li>
+<li><p><a class="reference external" href="https://github.com/pandas-dev/pandas/blob/main/doc/cheatsheet/Pandas_Cheat_Sheet.pdf">Pandas cheatsheet PDF</a></p></li>
+<li><p>GitHub repos: <a class="reference external" href="https://github.com/guipsamora/pandas_exercises/">Pandas exercises</a> and <a class="reference external" href="https://github.com/TomAugspurger/effective-pandas">“Effective Pandas”</a> <em>(older pandas 0.x/1.x era, still useful for idioms)</em></p></li>
+<li><p><a class="reference external" href="https://lectures.scientific-python.org/index.html">Scientific Python Lectures</a> - tutorials on pandas, numpy, matplotlib and scikit-learn</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./book/topic01"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="topic01_intro.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Topic 1. Exploratory data analysis with Pandas</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="videolecture01.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Video Lecture 1. Pandas &amp; Data Analysis</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demonstration-of-the-main-pandas-methods">1. Demonstration of the main Pandas methods</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sorting">Sorting</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#indexing-and-retrieving-data">Indexing and retrieving data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#applying-functions-to-cells-columns-and-rows">Applying Functions to Cells, Columns and Rows</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grouping">Grouping</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-tables">Summary tables</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-transformations">DataFrame transformations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-attempt-at-predicting-telecom-churn">2. First attempt at predicting telecom churn</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-resources">3. Useful resources</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yury Kashnitsky (yorko)
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2027.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
