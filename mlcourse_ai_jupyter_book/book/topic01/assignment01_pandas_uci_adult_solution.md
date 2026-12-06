@@ -188,3 +188,9 @@ hours_by_country
 # and 'Holand-Netherlands' has NaN for >50K because it has only 1 record)
 hours_by_country["Japan"].round(2)
 ```
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 1
+:class: tip
+
+Cracked the UCI Adult demo? Put your Pandas skills to the test on 120 years of Olympic Games history in [Bonus Assignment 1](bonus01) (full assignment + reference solution included in the Bonus Assignments pack).
+```

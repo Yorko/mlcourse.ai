@@ -202,3 +202,9 @@ except AssertionError:
         "\n SGD's holdout MSE: {}".format(linreg_holdout_mse, sgd_holdout_mse)
     )
 ```
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 8
+:class: tip
+
+Cracked the SGD regressor demo? Derive the gradient update formulas and **implement both an SGD classifier and an SGD regressor from scratch** on real-world datasets in [Bonus Assignment 8](bonus08) (full assignment + reference solution included in the Bonus Assignments pack).
+```

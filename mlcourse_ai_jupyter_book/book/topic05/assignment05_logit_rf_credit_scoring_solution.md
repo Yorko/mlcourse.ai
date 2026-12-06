@@ -515,3 +515,9 @@ _(the following code is commented out for the Jupyter-book version as it takes ~
 **Solution:**
 
 The advantage of *Random Forest* is that the trees in the composition are not highly correlated. Similarly, for bagging with logistic regression, the weaker the correlation between single models, the higher the accuracy. Since in logistic regression there is almost no randomness, we have to change the set of features to minimize the correlation between our single models.
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 5
+:class: tip
+
+Cracked the credit scoring demo? Compare Logistic Regression and Random Forest across credit scoring and high-dimensional movie review classification — and discover firsthand where Random Forest struggles — in [Bonus Assignment 5](bonus05) (full assignment + reference solution included in the Bonus Assignments pack).
+```

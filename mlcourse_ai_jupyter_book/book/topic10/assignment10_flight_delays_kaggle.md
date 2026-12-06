@@ -115,3 +115,9 @@ The second benchmark in the leaderboard was achieved as follows:
 Following the same steps is not mandatory. That’s just a description of how the result was achieved by the author of this assignment. Perhaps you might not want to follow the same steps, and instead, let’s say, add a couple of good features and train a random forest of a thousand trees.
 
 Good luck!
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 10
+:class: tip
+
+Ready to look under the hood of XGBoost/LightGBM? Work through the math and **implement general Gradient Boosting from scratch** (minimizing log-loss, MSE, and RMSLE) while visualizing residuals at each iteration in [Bonus Assignment 10](bonus10) (full assignment + reference solution included in the Bonus Assignments pack).
+```

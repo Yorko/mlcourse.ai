@@ -274,3 +274,9 @@ rf_importance.sort_values(by="coef", ascending=False)
 **Make conclusions about the performance of the explored 3 models in this particular prediction task.**
 
 The dependency of wine quality on other features in hand is, presumably, non-linear. So Random Forest works better in this task.
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 4
+:class: tip
+
+Cracked the wine regression demo? Work with sparse data, engineer features, set up proper validation, and **beat baselines in the "Alice" Kaggle competition** (intruder detection via web sessions) in [Bonus Assignment 4](bonus04) (full assignment + reference solution included in the Bonus Assignments pack).
+```

@@ -421,3 +421,9 @@ train_df.y.tail(200).plot()
 train_df.arima_model[13:].tail(200).plot(color="r")
 plt.ylabel("wiki pageviews");
 ```
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 9
+:class: tip
+
+Cracked the ARIMA demo? Attack time series forecasting with **feature engineering, feature selection, and linear models** rivaling ARIMA in [Bonus Assignment 9](bonus09) (full assignment + reference solution included in the Bonus Assignments pack).
+```
