@@ -1,16 +1,29 @@
-files: ^mlcourse_ai_jupyter_book/
 repos:
+  - repo: local
+    hooks:
+      - id: strip-notebook-outputs
+        name: Strip Jupyter notebook outputs
+        entry: python3 scripts/strip_notebook_outputs.py
+        language: python
+        files: \.ipynb$
+
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.0.1
     hooks:
       - id: check-added-large-files
         args: ['--maxkb=1024']
+        files: ^mlcourse_ai_jupyter_book/
       - id: check-docstring-first
+        files: ^mlcourse_ai_jupyter_book/
       - id: check-json
+        files: ^mlcourse_ai_jupyter_book/
       - id: check-xml
+        files: ^mlcourse_ai_jupyter_book/
       - id: end-of-file-fixer
+        files: ^mlcourse_ai_jupyter_book/
       - id: trailing-whitespace
         args: ["--markdown-linebreak-ext=md"]
+        files: ^mlcourse_ai_jupyter_book/
 
   # Add Ruff for lightning-fast linting and formatting (optional)
   - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -20,6 +33,7 @@ repos:
       # Run the linter.
       - id: ruff
         args: [--fix, --ignore, E722] # Add --fix to automatically fix issues
+        files: ^mlcourse_ai_jupyter_book/
       # Optional: Uncomment the line below to run the formatter instead of Black
       # - id: ruff-format
 
@@ -29,6 +43,7 @@ repos:
       - id: isort
         name: isort (python)
         args: ["--profile", "black", "--filter-files"]
+        files: ^mlcourse_ai_jupyter_book/
 
 # Too much noise from Yaspeller (have to extend the dictionary too often),
 # better to run manually from time to time
