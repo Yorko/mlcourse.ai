@@ -20,20 +20,22 @@ Use this runbook whenever reviewing a topic folder (e.g., `mlcourse_ai_jupyter_b
 
 ---
 
-## Step 1: Execute All Notebooks & Check Local Assets
+## Step 1: Execute All Notebooks, Check Assets & Audit Links
 
-Run the bundled verification script against the target topic directory:
+Run both bundled verification scripts against the target topic directory:
 
 ```bash
 uv run --frozen python .agents/skills/reviewing-mlcourse-materials/scripts/run_topic_notebooks.py mlcourse_ai_jupyter_book/book/<topicXX>
+uv run --frozen python .agents/skills/reviewing-mlcourse-materials/scripts/check_topic_links.py mlcourse_ai_jupyter_book/book/<topicXX>
 ```
 
-What this checks automatically:
+What these check automatically:
 1. Executes every executable MyST `.md` notebook (`{code-cell}`) end-to-end with `myst_nb` + `nbclient` using the pinned project environment.
-2. Captures **both** as-is stderr and **unmasked warnings** (`warnings.simplefilter("always")`) so `FutureWarning` / `DeprecationWarning` hidden by `warnings.filterwarnings("ignore")` are surfaced.
+2. Captures **both** as-is stderr and **unmasked warnings** (`warnings.simplefilter("always")`, with full warning text and 1-based code-cell index) so `FutureWarning` / `DeprecationWarning` hidden by `warnings.filterwarnings("ignore")` are surfaced.
 3. Verifies every local image referenced via `{figure}`, Markdown `![]()`, or HTML `<img>` resolves to an existing file under `mlcourse_ai_jupyter_book/_static/` or the topic folder.
-
-Also verify that any remote dataset loaded via `DATA_URL` / `DATA_PATH` matches the corresponding file in `data/` when present locally, and check whether existing built HTML in `mlcourse_ai_jupyter_book/_build/html/book/<topicXX>/` shows rendering glitches.
+4. Compares remote CSVs loaded via `DATA_URL`/`DATA_PATH` against local `data/` copies.
+5. Audits existing built HTML in `mlcourse_ai_jupyter_book/_build/html/book/<topicXX>/` for empty `<a>` links, literal `**`/backticks, double-slash `<iframe>` paths, and execution tracebacks.
+6. Audits all external URLs for HTTP errors, redirects, `http://` links, meta-refresh redirect stubs (e.g., old `pandas-docs/stable/generated/...` or `seaborn.pydata.org/introduction.html`), rate-limited `nbviewer.org` links, and Markdown/HTML link syntax glitches (`[](url)`, unclosed `<a class="tocSkip">`, trailing spaces before `**`).
 
 ---
 
@@ -42,12 +44,12 @@ Also verify that any remote dataset loaded via `DATA_URL` / `DATA_PATH` matches 
 Read **every file** in the topic folder (`topicXX_intro.md`, articles, `videolectureXX.md`, demo assignment task, demo assignment solution, `bonus_assignmentXX*.md`) and audit across five axes:
 
 ### 1. High-Priority Correctness & Alignment
-- **Math, logic & code-prose agreement:** Verify formulas, negation/boundary rules, feature names, and numerical results quoted in prose match actual cell outputs. Catch prose describing one operation (e.g., `DataFrame.apply(..., axis=1)`) while code executes another (`Series.apply`).
-- **Stale state/dtype narratives:** Check whether earlier cells mutate column dtypes (e.g., casting `bool` → `int64`, `future.no_silent_downcasting`) in ways that contradict later prose or `describe(include=...)` calls.
-- **Translation bugs:** Watch for Russian-to-English false friends (e.g., *высшее образование* → *higher education*, not *high school*).
-- **Task vs. solution drift:** Compare every numbered question between the demo assignment task and solution:
+- **Math, logic & code-prose agreement:** Verify formulas, negation/boundary rules, feature names, and numerical results quoted in prose match actual cell outputs. Catch prose describing one feature or operation (e.g., *Total day minutes* or `DataFrame.apply(..., axis=1)`) while code runs another (`Total intl calls` or `Series.apply`), and check for **silent no-op pandas bugs** (such as `df.index.isin(other_df)` comparing integer indices to column names instead of `other_df.index`, or non-deterministic `list(set(df.columns) - ...)` column order).
+- **Stale state/dtype narratives:** Check whether earlier cells mutate column dtypes (e.g., casting `bool` → `int64`, `future.no_silent_downcasting`) or drop NaNs in ways that contradict later prose or `describe(include=...)` / `info()` descriptions.
+- **Translation bugs:** Watch for Russian-to-English false friends (e.g., *высшее образование* → *higher education*, not *high school*) and misspellings in prose (e.g., *decease* vs. *disease*; note: never rename existing `.md` filenames that appear in `_toc.yml` / public URLs without explicit approval).
+- **Task vs. solution drift:** Compare every numbered question and sub-task between the demo assignment task and solution:
   - Identical wording, units (percentage vs. proportion), and inequalities (`<=50K` = "50K or less", not "less than 50K").
-  - Every sub-question in the task is explicitly answered in the solution (no giant unfiltered dumps or omitted follow-up questions).
+  - No missing sub-tasks in the student template (e.g., a plot task present in the solution but missing from the task) and every sub-question explicitly answered in the solution (verifying mean vs. median matches the statement).
   - Placeholder comments use `# Your code here` (not `# You code here`).
 
 ### 2. Markdown, MyST & HTML Rendering
@@ -58,7 +60,9 @@ Read **every file** in the topic folder (`topicXX_intro.md`, articles, `videolec
 - **Ambiguous MyST cross-references:** If a MyST label shares a name with a file (e.g., `(videolecture01)=` in `videolecture01.md`), use ``{ref}`video lecture <videolecture01>` `` rather than `[video lecture](videolecture01)` to avoid Sphinx ambiguity warnings.
 
 ### 3. Code Modernization & Deprecations
-- Surface and fix hidden `FutureWarning` / `DeprecationWarning` (e.g., `aggfunc=np.mean` → `"mean"`, `sns.set()` → `sns.set_theme()`, `sns.factorplot` → `sns.catplot`, `sns.distplot` → `sns.histplot`, silent downcasting `.infer_objects(copy=False)`).
+- Surface and fix hidden `FutureWarning` / `DeprecationWarning` (e.g., `aggfunc=np.mean` → `"mean"`, `sns.set()` → `sns.set_theme()`, `sns.factorplot` → `sns.catplot`, `sns.distplot` → `sns.histplot`, `sns.violinplot(..., scale="count", scale_hue=False)` → `density_norm="count", common_norm=True`, silent downcasting `.infer_objects(copy=False)`).
+- Watch for multi-facet plotting pitfalls (e.g., `plt.xticks(rotation=...)` on a `sns.catplot(..., col=...)` only rotates the last subplot — use `g.tick_params(axis="x", rotation=90)`), leftover blank axes in `plt.subplots` grids, and Plotly IFrame helper path issues (`plot_path` double slashes `//`, ensuring `_static/plotly_htmls/` exists, deprecated `show_link`).
+- Flag outdated library/tooling advice (e.g., recommending archived `Multicore-TSNE` when modern `scikit-learn` `TSNE(n_jobs=...)`, `openTSNE`, and `UMAP` exist).
 - Flag chained indexing (Copy-on-Write / pandas 3.0 readiness) and `include=["object", "bool"]` vs. `exclude="number"`.
 - Clean up Python 2/legacy idioms: unnecessary `float(...)` casts, `"{0}".format(...)` → f-strings, `print(df.info())` printing stray `None`, `int(100 * share)` truncation vs. `round(...)` / `:.1%`, verbose loops replaceable by `groupby().describe()`, blanket `warnings.filterwarnings("ignore")`, obsolete `%matplotlib inline`, unused imports, and collapsed `<details>` code cells that silently mutate global state.
 

@@ -20,8 +20,6 @@
 
 [mlcourse.ai](https://mlcourse.ai) is an open Machine Learning course by [OpenDataScience (ods.ai)](https://ods.ai/), led by [Yury Kashnitsky (yorko)](https://yorko.github.io/), now Staff GenAI Forward Deployed Engineer at Google Cloud. Having both a Ph.D. degree in applied math and a Kaggle Competitions Master tier, Yury aimed at designing an ML course with a perfect balance between theory and practice. Thus, the course meets you with math formulae in lectures, and a lot of practice in the form of assignments and Kaggle Inclass competitions. Even in the GenAI era, classical ML (trees, ensembles, linear models, feature engineering, and rigorous validation) still powers the vast majority of tabular production ML, Kaggle solutions, and ML engineering interviews — and builds the mathematical intuition every AI engineer needs. Currently, the course is in a **self-paced mode**. Here, we guide you through the self-paced [mlcourse.ai](https://mlcourse.ai).
 
-**Mirrors:** [mlcourse.ai](https://mlcourse.ai) (main site), [Kaggle Dataset](https://www.kaggle.com/kashnitsky/mlcourse) (same notebooks as Kaggle Notebooks), [Arabic version](jupyter_arabic/README.md).
-
 In the following [short video](https://youtu.be/CPlYV_DryEo) we discuss how to best approach the course material:
 
 <p align="center">
@@ -113,8 +111,8 @@ The following are demo-assignments. Additionally, within the ["Bonus Assignments
 We are using [Jupyter Book v1](https://jupyterbook.org/v1/start/build.html) to build the book. 
 
 1. Install [uv](https://github.com/astral-sh/uv) for dependency management: `pip install uv`;
-1. Run `uv sync` to install project dependencies, or `uv lock --upgrade` to update them;
-1. Run `uv run jb build mlcourse_ai_jupyter_book` (_note: this works with Jupyter Book v1_) – this will take a while, the output is found in the [mlcourse_ai_jupyter_book/_build](mlcourse_ai_jupyter_book/_build) folder. Namely, [mlcourse_ai_jupyter_book/_build/html/index.html](mlcourse_ai_jupyter_book/_build/html/index.html) is what gets rendered at the [mlcourse.ai](https://mlcourse.ai) main page. 
+1. Run `make install` or `uv sync` to install project dependencies, or `uv lock --upgrade` to update them;
+1. Run `make build` or `uv run jb build mlcourse_ai_jupyter_book` (_note: this works with Jupyter Book v1_) – this will take a while, the output is found in the [mlcourse_ai_jupyter_book/_build](mlcourse_ai_jupyter_book/_build) folder. Namely, [mlcourse_ai_jupyter_book/_build/html/index.html](mlcourse_ai_jupyter_book/_build/html/index.html) is what gets rendered at the [mlcourse.ai](https://mlcourse.ai) main page. 
 
 This will show the path to your local file with the course material, e.g. `file:///Users/nickname/Documents/mlcourse.ai/mlcourse_ai_jupyter_book/_build/html/index.html`. You can open it in your browser to see the course material locally.
 
