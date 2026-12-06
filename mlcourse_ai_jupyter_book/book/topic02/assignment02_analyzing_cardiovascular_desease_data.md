@@ -20,11 +20,12 @@ kernelspec:
 ```{figure} /_static/img/ods_stickers.jpg
 ```
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+<p style="text-align: center;"><strong><a href="https://mlcourse.ai">mlcourse.ai</a> – Open Machine Learning Course</strong></p>
+
 Authors: [Ilya Baryshnikov](https://www.linkedin.com/in/baryshnikov-ilya/), [Maxim Uvarov](https://www.linkedin.com/in/maxis42/), and [Yury Kashnitsky](https://www.linkedin.com/in/kashnitskiy/). Translated and edited by [Inga Kaydanova](https://www.linkedin.com/in/inga-kaidanova-a92398b1/), [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/), [Anastasia Manokhina](https://www.linkedin.com/in/anastasiamanokhina/), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). All content is distributed under the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license.
 
 
-**Same assignment as a [Kaggle Kernel](https://www.kaggle.com/kashnitsky/a2-demo-analyzing-cardiovascular-data) + [solution](https://www.kaggle.com/kashnitsky/a2-demo-analyzing-cardiovascular-data-solution).**
+**Same assignment as a [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/a2-demo-analyzing-cardiovascular-data) + [solution](https://www.kaggle.com/code/kashnitsky/a2-demo-analyzing-cardiovascular-data-solution).**
 
 In this assignment, you will answer questions about a dataset on cardiovascular disease. You do not need to download the data: it is already in the repository. There are some Tasks that will require you to write code. Complete them and then answer the questions in the [form](https://docs.google.com/forms/d/13cE_tSIb6hsScQvvWUJeu1MEHE5L6vnxQUbDYpXsf24).
 
@@ -66,23 +67,12 @@ First, we will initialize the environment:
 
 ```{code-cell} ipython3
 # Import all required modules
-# Disable warnings
-import warnings
-
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
-warnings.filterwarnings("ignore")
-
-# Import plotting modules and set up
 import seaborn as sns
 
-sns.set()
-import matplotlib
-import matplotlib.pyplot as plt
-import matplotlib.ticker
-
-%matplotlib inline
+sns.set_theme()
 %config InlineBackend.figure_format = 'retina'
 ```
 
@@ -95,18 +85,16 @@ sns.set_context(
     "notebook", font_scale=1.5, rc={"figure.figsize": (11, 8), "axes.titlesize": 18}
 )
 
-from matplotlib import rcParams
-
-rcParams["figure.figsize"] = 11, 8
+plt.rcParams["figure.figsize"] = (11, 8)
 ```
 
 To make it simple, we will work only with the training part of the dataset:
 
 
 ```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
+# for Jupyter-book, we copy data from GitHub; locally, to save Internet traffic,
 # you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
+# https://github.com/Yorko/mlcourse.ai repo
 DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
 ```
 
@@ -134,10 +122,10 @@ df_uniques = (
     .reset_index()
 )
 
-sns.catplot(
+g = sns.catplot(
     x="variable", y="count", hue="value", data=df_uniques, kind="bar"
 )
-plt.xticks(rotation='vertical');
+g.tick_params(axis="x", rotation=90);
 ```
 
 We can see that the target classes are balanced. That's great!
@@ -158,7 +146,7 @@ df_uniques = (
     .reset_index()
 )
 
-sns.catplot(
+g = sns.catplot(
     x="variable",
     y="count",
     hue="value",
@@ -166,7 +154,7 @@ sns.catplot(
     data=df_uniques,
     kind="bar",
 )
-plt.xticks(rotation='vertical');
+g.tick_params(axis="x", rotation=90);
 ```
 
 You can see that the distribution of cholesterol and glucose levels greatly differs by the value of the target variable. Is this a coincidence?
@@ -219,24 +207,24 @@ In the end, we have:
 ## 1.2. Risk maps
 ### Task:
 
-On the website for the European Society of Cardiology, a [SCORE scale](https://www.escardio.org/Education/Practice-Tools/CVD-prevention-toolbox/SCORE-Risk-Charts) is provided. It is used for calculating the risk of death from a cardiovascular decease in the next 10 years. Here it is:
+On the website of the European Society of Cardiology, a [SCORE scale](https://www.escardio.org/guidelines/practice-tools/cvd-prevention-toolbox/score2-and-score2-op-calculators/) is provided (now updated to SCORE2; the classic SCORE chart is shown below). It is used for calculating the risk of death from a cardiovascular disease in the next 10 years. Here it is:
 
 ```{figure} /_static/img/SCORE_CVD_eng.png
 ```
 
 Let's take a look at the upper-right rectangle, which shows a subset of smoking men aged from 60 to 65. (It's not obvious, but the values in the figure represent the upper bound).
 
-We see the value 9 in the lower-left corner of the rectangle and 47 in the upper-right. This means that, for people in this gender-age group whose systolic pressure is less than 120, the risk of a CVD is estimated to be 5 times lower than for those with the pressure in the interval [160,180).
+We see the value 9 in the lower-left corner of the rectangle and 47 in the upper-right. This means that, for people in this gender-age group whose systolic pressure is less than 120 and cholesterol level is 4 mmol/l (`cholesterol == 1`), the risk of a CVD is estimated to be 5 times lower than for those with systolic pressure in the interval [160, 180) and cholesterol level of 8 mmol/l (`cholesterol == 3`).
 
 Let's calculate that same ratio using our data.
 
 Clarifications:
-- Calculate ``age_years`` feature – round age to the nearest number of years. For this task, select only the people of age 60 to 64, inclusive.
-- Cholesterol level categories differ between the figure and our dataset. The conversion for the ``cholesterol`` feature is as follows: 4 mmol/l $\rightarrow$ 1, 5-7 mmol/l $\rightarrow$ 2, 8 mmol/l $\rightarrow$ 3.
+- Calculate the `age_years` feature – round age to the nearest number of years. For this task, select only the people of age 60 to 64, inclusive.
+- Cholesterol level categories differ between the figure and our dataset. The conversion for the `cholesterol` feature is as follows: 4 mmol/l $\rightarrow$ 1, 5-7 mmol/l $\rightarrow$ 2, 8 mmol/l $\rightarrow$ 3.
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
 ```
 
 **Question 1.5. (2 points). Calculate fractions of ill people (with CVD) in the two groups of people described in the task. What's the ratio of these two fractions?**
@@ -253,7 +241,7 @@ Create a new feature – BMI ([Body Mass Index](https://en.wikipedia.org/wiki/Bo
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
 ```
 
 **Question 1.6. (2 points). Choose the correct statements:**
@@ -280,7 +268,7 @@ This is not everything that we can do to clean this data, but this is sufficient
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
 ```
 
 **Question 1.7. (2 points). What percent of the original data (rounded) did we filter out in the previous step?**
@@ -290,7 +278,7 @@ This is not everything that we can do to clean this data, but this is sufficient
 3. 10
 4. 11
 
-## Part 2. Visual data analysis <a class="tocSkip">
+## Part 2. Visual data analysis
 
 ## 2.1. Correlation matrix visualization
 
@@ -298,11 +286,11 @@ To understand the features better, you can create a matrix of the correlation co
 
 ### Task:
 
-Plot a correlation matrix using [`heatmap()`](http://seaborn.pydata.org/generated/seaborn.heatmap.html). You can create the matrix using the standard `pandas` tools with the default parameters.
+Plot a correlation matrix using [`heatmap()`](https://seaborn.pydata.org/generated/seaborn.heatmap.html). You can create the matrix using the standard `pandas` tools with the default parameters.
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
 ```
 
 **Question 2.1. (1 point).** Which pair of features has the strongest Pearson's correlation with the *gender* feature?
@@ -320,13 +308,22 @@ From our exploration of the unique values earlier, we know that the gender is en
 
 Create a violin plot for the height and gender using [`violinplot()`](https://seaborn.pydata.org/generated/seaborn.violinplot.html). Use the parameters:
 - `hue` to split by gender;
-- `scale` to evaluate the number of records for each gender.
+- `density_norm="count"` (formerly `scale="count"`) and `common_norm=True` (formerly `scale_hue=False`) to evaluate the number of records for each gender.
 
 In order for the plot to render correctly, you need to convert your `DataFrame` to *long* format using the `melt()` function from `pandas`. Here is [an example](https://stackoverflow.com/a/41575149/3338479) of this for your reference.
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+```
+
+### Task:
+
+Create two [`kdeplot`](https://seaborn.pydata.org/generated/seaborn.kdeplot.html)s of the *height* feature for each gender on the same chart. You will see the difference between the genders more clearly, but you will be unable to evaluate the number of records in each of them.
+
+
+```{code-cell} ipython3
+# Your code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
 ```
 
 ## 2.3. Rank correlation
@@ -342,7 +339,7 @@ Calculate and plot a correlation matrix using the [Spearman's rank correlation c
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
 ```
 
 **Question 2.2. (1 point).** Which pair of features has the strongest Spearman rank correlation?
@@ -366,11 +363,11 @@ Previously, we calculated the age of the respondents in years at the moment of e
 
 ### Task:
 
-Create a *count plot* using [`countplot()`](http://seaborn.pydata.org/generated/seaborn.countplot.html) with the age on the *X* axis and the number of people on the *Y* axis. Your resulting plot should have two columns for each age, corresponding to the number of people for each *cardio* class of that age.
+Create a *count plot* using [`countplot()`](https://seaborn.pydata.org/generated/seaborn.countplot.html) with the age on the *X* axis and the number of people on the *Y* axis. Your resulting plot should have two columns for each age, corresponding to the number of people for each *cardio* class of that age.
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
 ```
 
 **Question 2.4. (1 point).** What is the smallest age at which the number of people with CVD outnumbers the number of people without CVD?

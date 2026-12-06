@@ -20,7 +20,7 @@ kernelspec:
 :name: ods_stickers2_2
 ```
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+<p style="text-align: center;"><strong><a href="https://mlcourse.ai">mlcourse.ai</a> – Open Machine Learning Course</strong></p>
 
 Author: [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/). Translated and edited by Alena Sharlo, [Yury Kashnitsky](https://yorko.github.io), [Artem Trunov](https://www.linkedin.com/in/datamove), [Anastasia Manokhina](https://www.linkedin.com/in/anastasiamanokhina/), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
 
@@ -42,7 +42,7 @@ import matplotlib.pyplot as plt
 # We will use the Seaborn library
 import seaborn as sns
 
-sns.set()
+sns.set_theme()
 
 # Graphics in SVG format are more sharp and legible
 %config InlineBackend.figure_format = 'svg'
@@ -53,14 +53,14 @@ plt.rcParams["image.cmap"] = "viridis"
 import pandas as pd
 ```
 
-Now, let’s load the dataset that we will be using into a `DataFrame`. I have picked a dataset on video game sales and ratings from [Kaggle Datasets](https://www.kaggle.com/rush4ratio/video-game-sales-with-ratings).
+Now, let’s load the dataset that we will be using into a `DataFrame`. I have picked a dataset on video game sales and ratings from [Kaggle Datasets](https://www.kaggle.com/datasets/rush4ratio/video-game-sales-with-ratings).
 Some of the games in this dataset lack ratings; so, let’s filter for only those examples that have all of their values present.
 
 
 ```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
+# for Jupyter-book, we copy data from GitHub; locally, to save Internet traffic,
 # you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
+# https://github.com/Yorko/mlcourse.ai repo
 DATA_URL = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
 ```
 
@@ -77,7 +77,7 @@ Next, print the summary of the `DataFrame` to check data types and to verify eve
 df.info()
 ```
 
-We see that `pandas` has loaded some of the numerical features as `object` type. We will explicitly convert those columns into `float` and `int`.
+We see that `pandas` has loaded `User_Score` as string (`str`, or `object` in pandas < 3.0, due to `"tbd"` values prior to `dropna()`), while `Year_of_Release`, `User_Count`, and `Critic_Count` were loaded as `float64` (because of missing values in the raw CSV). We will explicitly convert these columns to `float64` and `int64`.
 
 
 ```{code-cell} ipython3
@@ -121,7 +121,7 @@ df[[x for x in df.columns if "Sales" in x] + ["Year_of_Release"]].groupby(
 
 Note that the implementation of the `plot()` method in `pandas` is based on `matplotlib`.
 
-Using the `kind` parameter, you can change the type of the plot to, for example, a *bar chart*. `matplotlib` is generally quite flexible for customizing plots. You can change almost everything in the chart, but you may need to dig into the [documentation](https://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.plot.html) to find the corresponding parameters. For example, the parameter `rot` is responsible for the rotation angle of ticks on the x-axis (for vertical plots):
+Using the `kind` parameter, you can change the type of the plot to, for example, a *bar chart*. `matplotlib` is generally quite flexible for customizing plots. You can change almost everything in the chart, but you may need to dig into the [documentation](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.plot.html) to find the corresponding parameters. For example, the parameter `rot` is responsible for the rotation angle of ticks on the x-axis (for vertical plots):
 
 
 ```{code-cell} ipython3
@@ -132,7 +132,7 @@ df[[x for x in df.columns if "Sales" in x] + ["Year_of_Release"]].groupby(
 
 ## 3. Seaborn
 
-Now, let's move on to the `Seaborn` library. `seaborn` is essentially a higher-level API based on the `matplotlib` library. Among other things, it differs from the latter in that it contains more adequate default settings for plotting. By adding `import seaborn as sns; sns.set()` in your code, the images of your plots will become much nicer. Also, this library contains a set of complex tools for visualization that would otherwise (i.e. when using bare `matplotlib`) require quite a large amount of code.
+Now, let's move on to the `Seaborn` library. `seaborn` is essentially a higher-level API based on the `matplotlib` library. Among other things, it differs from the latter in that it contains more adequate default settings for plotting. By adding `import seaborn as sns; sns.set_theme()` in your code, the images of your plots will become much nicer. Also, this library contains a set of complex tools for visualization that would otherwise (i.e. when using bare `matplotlib`) require quite a large amount of code.
 
 ### pairplot()
 
@@ -219,27 +219,31 @@ Before we start, let’s import all the necessary modules and initialize `plotly
 
 
 ```{code-cell} ipython3
+import os
+
 import plotly
 import plotly.graph_objs as go
-from plotly.offline import download_plotlyjs, init_notebook_mode, iplot, plot
-from IPython.display import display, IFrame
+from IPython.display import IFrame, display
+from plotly.offline import init_notebook_mode, iplot, plot
 
 init_notebook_mode(connected=True)
 
-def plotly_depict_figure_as_iframe(fig, title="", width=800, height=500,
-  plot_path='../../_static/plotly_htmls/'):
-  """
-  This is a helper method to visualize Plotly plots as Iframes in a Jupyter book.
-  If you are running `jupyter-notebook`, you can just use iplot(fig).
-  """
 
-  # in a Jupyter Notebook, the following should work
-  #iplot(fig, show_link=False)
+def plotly_depict_figure_as_iframe(
+    fig, title="", width=800, height=500, plot_path="../../_static/plotly_htmls"
+):
+    """
+    Helper method to visualize Plotly plots as IFrames in a Jupyter Book.
+    If you are running a regular Jupyter notebook, you can just use `fig.show()` or `iplot(fig)`.
+    """
+    # in a Jupyter Notebook, the following should work
+    # iplot(fig)
 
-  # in a Jupyter Book, we save a plot offline and then render it with IFrame
-  fig_path_path = f"{plot_path}/{title}.html"
-  plot(fig, filename=fig_path_path, show_link=False, auto_open=False);
-  display(IFrame(fig_path_path, width=width, height=height))
+    # in a Jupyter Book, we save a plot offline and then render it with IFrame
+    os.makedirs(plot_path, exist_ok=True)
+    fig_path = os.path.join(plot_path, f"{title}.html")
+    plot(fig, filename=fig_path, auto_open=False)
+    display(IFrame(fig_path, width=width, height=height))
 ```
 
 ### Line plot
@@ -256,9 +260,7 @@ years_df = (
 years_df.columns = ["Global_Sales", "Number_of_Games"]
 ```
 
-`Figure` is the main class and a work horse of visualization in `plotly`. It consists of the data (an array of lines called `traces` in this library) and the style (represented by the `layout` object). In the simplest case, you may call the `iplot` function to return only `traces`.
-
-The `show_link` parameter toggles the visibility of the links leading to the online platform `plot.ly` in your charts. Most of the time, this functionality is not needed, so you may want to turn it off by passing `show_link=False` to prevent accidental clicks on those links.
+`Figure` is the main class and a workhorse of visualization in `plotly`. It consists of the data (an array of lines called `traces` in this library) and the style (represented by the `layout` object). In a regular Jupyter notebook, you can render a `Figure` directly with `fig.show()` (or `iplot(fig)`); here we save each figure to HTML via `plotly.offline.plot()` so it renders cleanly inside the static Jupyter Book.
 
 
 ```{code-cell} ipython3
@@ -280,7 +282,7 @@ layout = {"title": "Statistics for video games"}
 fig = go.Figure(data=data, layout=layout)
 
 # in a Jupyter Notebook, the following should work
-#iplot(fig, show_link=False)
+# iplot(fig)
 
 # in a Jupyter Book, we save a plot offline and then render it with IFrame
 plotly_depict_figure_as_iframe(fig, title="topic2_part2_plot1")
@@ -290,8 +292,8 @@ As an option, you can save the plot in an html file:
 
 
 ```{code-cell} ipython3
-# commented out as it produces a large in size file
-#plotly.offline.plot(fig, filename="years_stats.html", show_link=False, auto_open=False);
+# commented out as it produces a large file
+# plotly.offline.plot(fig, filename="years_stats.html", auto_open=False)
 ```
 
 ### Bar chart
@@ -307,7 +309,7 @@ platforms_df = (
     .join(df.groupby("Platform")[["Name"]].count())
 )
 platforms_df.columns = ["Global_Sales", "Number_of_Games"]
-platforms_df.sort_values("Global_Sales", ascending=False, inplace=True)
+platforms_df = platforms_df.sort_values("Global_Sales", ascending=False)
 ```
 
 
@@ -331,7 +333,7 @@ layout = {"title": "Market share by gaming platform"}
 # Create a `Figure` and plot it
 fig = go.Figure(data=data, layout=layout)
 # in a Jupyter Notebook, the following should work
-#iplot(fig, show_link=False)
+# iplot(fig)
 
 # in a Jupyter Book, we save a plot offline and then render it with IFrame
 plotly_depict_figure_as_iframe(fig, title="topic2_part2_plot2")
@@ -351,7 +353,7 @@ for genre in df.Genre.unique():
 
 # Visualize
 # in a Jupyter Notebook, the following should work
-#iplot(data, show_link=False)
+# iplot(data)
 
 # in a Jupyter Book, we save a plot offline and then render it with IFrame
 plotly_depict_figure_as_iframe(data, title="topic2_part2_plot3")
@@ -360,16 +362,13 @@ plotly_depict_figure_as_iframe(data, title="topic2_part2_plot3")
 Using `plotly`, you can also create other types of visualization. Even with default settings, the plots look quite nice. Additionally, the library makes it easy to modify various parameters: colors, fonts, captions, annotations, and so on.
 
 ## 5. Useful resources
-- The same notebook as an interactive web-based [Kaggle Kernel](https://www.kaggle.com/kashnitsky/topic-2-part-2-seaborn-and-plotly)
-- ["Plotly for interactive plots"](https://nbviewer.org/github/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/plotly_tutorial_for_interactive_plots_sankovalev.ipynb) - a tutorial by Alexander Kovalev within mlcourse.ai (full list of tutorials is [here](https://mlcourse.ai/tutorials))
-- ["Bring your plots to life with Matplotlib animations"](https://nbviewer.org/github/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/bring_your_plots_to_life_with_matplotlib_animations_kyriacos_kyriacou.ipynb) - a tutorial by Kyriacos Kyriacou within mlcourse.ai
-- ["Some details on Matplotlib"](https://nbviewer.org/github/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/some_details_in_matplotlib_pisarev_ivan.ipynb) - a tutorial by Ivan Pisarev within mlcourse.ai
+- The same notebook as an interactive web-based [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/topic-2-part-2-seaborn-and-plotly)
+- ["Plotly for interactive plots"](https://github.com/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/plotly_tutorial_for_interactive_plots_sankovalev.ipynb) - a tutorial by Alexander Kovalev within mlcourse.ai (full list of tutorials is {ref}`here <tutorials>`)
+- ["Bring your plots to life with Matplotlib animations"](https://github.com/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/bring_your_plots_to_life_with_matplotlib_animations_kyriacos_kyriacou.ipynb) - a tutorial by Kyriacos Kyriacou within mlcourse.ai
+- ["Some details on Matplotlib"](https://github.com/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/some_details_in_matplotlib_pisarev_ivan.ipynb) - a tutorial by Ivan Pisarev within mlcourse.ai
 - Main course [site](https://mlcourse.ai), [course repo](https://github.com/Yorko/mlcourse.ai), and YouTube [channel](https://www.youtube.com/watch?v=QKTuw4PNOsU&list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX)
 - Medium ["story"](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-2-visual-data-analysis-in-python-846b989675cd) based on this notebook
-- Course materials as a [Kaggle Dataset](https://www.kaggle.com/kashnitsky/mlcourse)
-- If you read Russian: an [article](https://habrahabr.ru/company/ods/blog/323210/) on Habrahabr with ~ the same material. And a [lecture](https://youtu.be/vm63p8Od0bM) on YouTube
-- Here is the official documentation for the libraries we used: [`matplotlib`](https://matplotlib.org/contents.html), [`seaborn`](https://seaborn.pydata.org/introduction.html) and [`pandas`](https://pandas.pydata.org/pandas-docs/stable/).
-- The [gallery](http://seaborn.pydata.org/examples/index.html) of sample charts created with `seaborn` is a very good resource.
-- Also, see the [documentation](http://scikit-learn.org/stable/modules/manifold.html) on Manifold Learning in `scikit-learn`.
-- Efficient t-SNE implementation [Multicore-TSNE](https://github.com/DmitryUlyanov/Multicore-TSNE).
-- "How to Use t-SNE Effectively", [Distill.pub](https://distill.pub/2016/misread-tsne/).
+- Course materials as a [Kaggle Dataset](https://www.kaggle.com/datasets/kashnitsky/mlcourse)
+- If you read Russian: an [article](https://habr.com/ru/companies/ods/articles/323210/) on Habr with ~ the same material. And a [lecture](https://youtu.be/vm63p8Od0bM) on YouTube
+- Official documentation for the libraries we used: [`matplotlib`](https://matplotlib.org/stable/users/), [`seaborn`](https://seaborn.pydata.org/tutorial/introduction.html), [`pandas`](https://pandas.pydata.org/docs/), and [`plotly`](https://plotly.com/python/).
+- The [gallery](https://seaborn.pydata.org/examples/index.html) of sample charts created with `seaborn` is a very good resource.
