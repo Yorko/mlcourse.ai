@@ -17,7 +17,7 @@ kernelspec:
 ```{figure} /_static/img/ods_stickers.jpg
 ```
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+<p style="text-align: center;"><strong><a href="https://mlcourse.ai">mlcourse.ai</a> – Open Machine Learning Course</strong></p>
 Author: [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/). Translated and edited by [Yury Kashnitsky](https://yorko.github.io), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
 
 
@@ -50,7 +50,7 @@ import pandas as pd
 # We will use the Seaborn library
 import seaborn as sns
 
-sns.set()
+sns.set_theme()
 
 # Graphics in SVG format are more sharp and legible
 %config InlineBackend.figure_format = 'svg'
@@ -60,9 +60,9 @@ In the [first topic](topic01), we looked at the data on customer churn for a tel
 
 
 ```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
+# for Jupyter-book, we copy data from GitHub; locally, to save Internet traffic,
 # you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
+# https://github.com/Yorko/mlcourse.ai repo
 DATA_URL = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
 ```
 
@@ -116,7 +116,7 @@ Below, we will consider different statistical types of features and the correspo
 
 #### Histograms and density plots
 
-The easiest way to take a look at the distribution of a numerical variable is to plot its *histogram* using the `DataFrame`'s method [`hist()`](https://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.hist.html).
+The easiest way to take a look at the distribution of a numerical variable is to plot its *histogram* using the `DataFrame`'s method [`hist()`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.hist.html).
 
 
 ```{code-cell} ipython3
@@ -137,7 +137,7 @@ df[features].plot(
 );
 ```
 
-It is also possible to plot a distribution of observations with `seaborn`'s [`histplot()`](https://seaborn.pydata.org/generated/seaborn.histplot.html). For example, let's look at the distribution of *Total day minutes*. Let's plot the histogram with the [kernel density estimate](https://en.wikipedia.org/wiki/Kernel_density_estimation) (KDE) on top.
+It is also possible to plot a distribution of observations with `seaborn`'s [`histplot()`](https://seaborn.pydata.org/generated/seaborn.histplot.html). For example, let's look at the distribution of *Total intl calls*. Let's plot the histogram with the [kernel density estimate](https://en.wikipedia.org/wiki/Kernel_density_estimation) (KDE) on top.
 
 
 ```{code-cell} ipython3
@@ -184,7 +184,7 @@ In our case, the violin plot does not contribute any additional information abou
 
 #### describe()
 
-In addition to graphical tools, in order to get the exact numerical statistics of the distribution, we can use the method [`describe()`](https://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.describe.html) of a `DataFrame`:
+In addition to graphical tools, in order to get the exact numerical statistics of the distribution, we can use the method [`describe()`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html) of a `DataFrame`:
 
 
 ```{code-cell} ipython3
@@ -199,7 +199,7 @@ Its output is mostly self-explanatory. *25%*, *50%* and *75%* are the correspond
 
 #### Frequency table
 
-Let’s check the class balance in our dataset by looking at the distribution of the target variable: the *churn rate*. First, we will get a frequency table, which shows how frequent each value of the categorical variable is. For this, we will use the [`value_counts()`](https://pandas.pydata.org/pandas-docs/stable/generated/pandas.Series.value_counts.html) method:
+Let’s check the class balance in our dataset by looking at the distribution of the target variable: the *churn rate*. First, we will get a frequency table, which shows how frequent each value of the categorical variable is. For this, we will use the [`value_counts()`](https://pandas.pydata.org/docs/reference/api/pandas.Series.value_counts.html) method:
 
 
 ```{code-cell} ipython3
@@ -241,24 +241,20 @@ The left chart above vividly illustrates the imbalance in our target variable. T
 
 Let's look at the correlations among the numerical variables in our dataset. This information is important to know as there are Machine Learning algorithms (for example, linear and logistic regression) that do not handle highly correlated input variables well.
 
-First, we will use the method [`corr()`](https://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.corr.html) on a `DataFrame` that calculates the correlation between each pair of features. Then, we pass the resulting *correlation matrix* to [`heatmap()`](https://seaborn.pydata.org/generated/seaborn.heatmap.html) from `seaborn`, which renders a color-coded matrix for the provided values:
+First, we will use the method [`corr()`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html) on a `DataFrame` that calculates the correlation between each pair of features. Then, we pass the resulting *correlation matrix* to [`heatmap()`](https://seaborn.pydata.org/generated/seaborn.heatmap.html) from `seaborn`, which renders a color-coded matrix for the provided values:
 
 
 ```{code-cell} ipython3
 # Drop non-numerical variables
-numerical = list(
-    set(df.columns)
-    - set(
-        [
-            "State",
-            "International plan",
-            "Voice mail plan",
-            "Area code",
-            "Churn",
-            "Customer service calls",
-        ]
-    )
-)
+non_numerical = {
+    "State",
+    "International plan",
+    "Voice mail plan",
+    "Area code",
+    "Churn",
+    "Customer service calls",
+}
+numerical = [col for col in df.columns if col not in non_numerical]
 
 # Calculate and plot
 corr_matrix = df[numerical].corr()
@@ -269,24 +265,20 @@ From the colored correlation matrix generated above, we can see that there are 4
 
 
 ```{code-cell} ipython3
-numerical = list(
-    set(numerical)
-    - set(
-        [
-            "Total day charge",
-            "Total eve charge",
-            "Total night charge",
-            "Total intl charge",
-        ]
-    )
-)
+charge_cols = {
+    "Total day charge",
+    "Total eve charge",
+    "Total night charge",
+    "Total intl charge",
+}
+numerical = [col for col in numerical if col not in charge_cols]
 ```
 
 #### Scatter plot
 
 The *scatter plot* displays values of two numerical variables as *Cartesian coordinates* in 2D space. Scatter plots in 3D are also possible.
 
-Let's try out the function [`scatter()`](https://matplotlib.org/devdocs/api/_as_gen/matplotlib.pyplot.scatter.html) from the `matplotlib` library:
+Let's try out the function [`scatter()`](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.scatter.html) from the `matplotlib` library:
 
 
 ```{code-cell} ipython3
@@ -357,10 +349,12 @@ numerical.append("Customer service calls")
 
 fig, axes = plt.subplots(nrows=3, ncols=4, figsize=(10, 7))
 for idx, feat in enumerate(numerical):
-    ax = axes[int(idx / 4), idx % 4]
+    ax = axes[idx // 4, idx % 4]
     sns.boxplot(x="Churn", y=feat, data=df, ax=ax)
     ax.set_xlabel("")
     ax.set_ylabel(feat)
+for ax in axes.flat[len(numerical):]:
+    ax.set_visible(False)
 fig.tight_layout();
 ```
 
@@ -438,7 +432,7 @@ In the case of *State*, the number of distinct values is rather high: 51. We see
 
 
 ```{code-cell} ipython3
-df.groupby(["State"])["Churn"].agg(["mean"]).sort_values(by="mean", ascending=False).T
+df.groupby("State")["Churn"].agg(["mean"]).sort_values(by="mean", ascending=False).T
 ```
 
 At first glance, it seems that the churn rate in *New Jersey* and *California* is above 25% and less than 6% for Hawaii and Alaska. However, these conclusions are based on too few examples, and our observation could be a mere property of our particular dataset. We can confirm this with the [Matthews](https://en.wikipedia.org/wiki/Matthews_correlation_coefficient) and [Cramer](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V) correlation coefficients, but this would be beyond the scope of this article.
@@ -465,9 +459,9 @@ There are also many non-linear methods, collectively called *Manifold Learning*.
 
 Let’s create a [t-SNE](https://en.wikipedia.org/wiki/T-distributed_stochastic_neighbor_embedding) representation of the same churn data we have been using.
 
-The name of the method looks complex and a bit intimidating: *t-distributed Stochastic Neighbor Embedding*. Its math is also impressive (we will not delve into it here, but if you feel brave, here is the [original article](http://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf) by Laurens van der Maaten and Geoffrey Hinton from [JMLR](http://www.jmlr.org/)). Its basic idea is simple: find a projection for a high-dimensional feature space onto a plane (or a 3D hyperplane, but it is almost always 2D) such that those points that were far apart in the initial n-dimensional space will end up far apart on the plane. Those that were originally close would remain close to each other.
+The name of the method looks complex and a bit intimidating: *t-distributed Stochastic Neighbor Embedding*. Its math is also impressive (we will not delve into it here, but if you feel brave, here is the [original article](https://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf) by Laurens van der Maaten and Geoffrey Hinton from [JMLR](https://www.jmlr.org/)). Its basic idea is simple: find a projection for a high-dimensional feature space onto a 2D plane (or 3D space, though it is almost always 2D) such that those points that were far apart in the initial n-dimensional space will end up far apart on the plane. Those that were originally close would remain close to each other.
 
-Essentially, *neighbor embedding* is a search for a new and less-dimensional data representation that preserves neighborship of examples.
+Essentially, *neighbor embedding* is a search for a new, lower-dimensional data representation that preserves the local neighborhood of examples.
 
 Now, let's do some practice. First, we need to import some additional classes:
 
@@ -477,7 +471,7 @@ from sklearn.manifold import TSNE
 from sklearn.preprocessing import StandardScaler
 ```
 
-We will leave out the *State* and *Churn* features and convert the values "Yes"/"No" of the binary features into numerical values using [`pandas.Series.map()`](http://pandas.pydata.org/pandas-docs/stable/generated/pandas.Series.map.html):
+We will leave out the *State* and *Churn* features and convert the values "Yes"/"No" of the binary features into numerical values using [`pandas.Series.map()`](https://pandas.pydata.org/docs/reference/api/pandas.Series.map.html):
 
 
 ```{code-cell} ipython3
@@ -543,26 +537,26 @@ for i, name in enumerate(["International plan", "Voice mail plan"]):
 Now it is clear that, for example, many dissatisfied customers who canceled their subscriptions are crowded together in one cluster, representing the people with the international plan but no voice mail.
 
 Finally, let's note some disadvantages of t-SNE:
-- High computational complexity. The [implementation](http://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html) in `scikit-learn` is unlikely to be feasible in a real task. If you have a large number of samples, you should try [Multicore-TSNE](https://github.com/DmitryUlyanov/Multicore-TSNE) instead.
-- The plot can change a great deal depending on the random seed, which complicates interpretation. [Here](http://distill.pub/2016/misread-tsne/) is a good tutorial on t-SNE. In general, you shouldn’t make any far-reaching conclusions based on such graphs because it can equate to plain guessing. Of course, some findings in t-SNE pictures can inspire an idea and be confirmed through more thorough research down the line, but that does not happen very often.
+- High computational complexity. Although [`scikit-learn`'s `TSNE`](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html) uses the Barnes-Hut approximation and supports multi-core execution via `n_jobs`, it can still be slow on very large datasets. For large-scale embeddings, consider [openTSNE](https://opentsne.readthedocs.io/en/stable/) or [UMAP](https://umap-learn.readthedocs.io/en/latest/).
+- The plot can change a great deal depending on the random seed and hyperparameters (such as `perplexity`), which complicates interpretation. [Here](https://distill.pub/2016/misread-tsne/) is a great interactive guide to t-SNE. In general, you shouldn’t make any far-reaching conclusions based on such graphs because it can equate to plain guessing. Of course, some findings in t-SNE pictures can inspire an idea and be confirmed through more thorough research down the line, but that does not happen very often.
 
-Occasionally, using t-SNE, you can get a really good intuition for the data. The following is a good paper that shows an example of this for handwritten digits: [Visualizing MNIST](https://colah.github.io/posts/2014-10-Visualizing-MNIST/).
+Occasionally, using t-SNE, you can get a really good intuition for the data. The following is a good post that shows an example of this for handwritten digits: [Visualizing MNIST](https://colah.github.io/posts/2014-10-Visualizing-MNIST/).
 
 ```{figure} /_static/img/tsne_mnist.png
 :name: tsne_mnist
 ```
 
 ## 5. Useful resources
-- The same notebook as an interactive web-based [Kaggle Kernel](https://www.kaggle.com/kashnitsky/topic-2-visual-data-analysis-in-python)
-- ["Plotly for interactive plots"](https://nbviewer.org/github/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/plotly_tutorial_for_interactive_plots_sankovalev.ipynb) - a tutorial by Alexander Kovalev within mlcourse.ai (full list of tutorials is [here](https://mlcourse.ai/tutorials))
-- ["Bring your plots to life with Matplotlib animations"](https://nbviewer.org/github/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/bring_your_plots_to_life_with_matplotlib_animations_kyriacos_kyriacou.ipynb) - a tutorial by Kyriacos Kyriacou within mlcourse.ai
-- ["Some details on Matplotlib"](https://nbviewer.org/github/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/some_details_in_matplotlib_pisarev_ivan.ipynb) - a tutorial by Ivan Pisarev within mlcourse.ai
+- The same notebook as an interactive web-based [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/topic-2-visual-data-analysis-in-python)
+- ["Plotly for interactive plots"](https://github.com/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/plotly_tutorial_for_interactive_plots_sankovalev.ipynb) - a tutorial by Alexander Kovalev within mlcourse.ai (full list of tutorials is {ref}`here <tutorials>`)
+- ["Bring your plots to life with Matplotlib animations"](https://github.com/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/bring_your_plots_to_life_with_matplotlib_animations_kyriacos_kyriacou.ipynb) - a tutorial by Kyriacos Kyriacou within mlcourse.ai
+- ["Some details on Matplotlib"](https://github.com/Yorko/mlcourse.ai/blob/main/jupyter_english/tutorials/some_details_in_matplotlib_pisarev_ivan.ipynb) - a tutorial by Ivan Pisarev within mlcourse.ai
 - Main course [site](https://mlcourse.ai), [course repo](https://github.com/Yorko/mlcourse.ai), and YouTube [channel](https://www.youtube.com/watch?v=QKTuw4PNOsU&list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX)
 - Medium ["story"](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-2-visual-data-analysis-in-python-846b989675cd) based on this notebook
-- Course materials as a [Kaggle Dataset](https://www.kaggle.com/kashnitsky/mlcourse)
-- If you read Russian: an [article](https://habrahabr.ru/company/ods/blog/323210/) on Habrahabr with ~ the same material. And a [lecture](https://youtu.be/vm63p8Od0bM) on YouTube
-- Here is the official documentation for the libraries we used: [`matplotlib`](https://matplotlib.org/contents.html), [`seaborn`](https://seaborn.pydata.org/introduction.html), and [`pandas`](https://pandas.pydata.org/pandas-docs/stable/).
-- The [gallery](http://seaborn.pydata.org/examples/index.html) of sample charts created with `seaborn` is a very good resource.
-- Also, see the [documentation](http://scikit-learn.org/stable/modules/manifold.html) on Manifold Learning in `scikit-learn`.
-- Efficient t-SNE implementation [Multicore-TSNE](https://github.com/DmitryUlyanov/Multicore-TSNE).
+- Course materials as a [Kaggle Dataset](https://www.kaggle.com/datasets/kashnitsky/mlcourse)
+- If you read Russian: an [article](https://habr.com/ru/companies/ods/articles/323210/) on Habr with ~ the same material. And a [lecture](https://youtu.be/vm63p8Od0bM) on YouTube
+- Here is the official documentation for the libraries we used: [`matplotlib`](https://matplotlib.org/stable/users/), [`seaborn`](https://seaborn.pydata.org/tutorial/introduction.html), and [`pandas`](https://pandas.pydata.org/docs/).
+- The [gallery](https://seaborn.pydata.org/examples/index.html) of sample charts created with `seaborn` is a very good resource.
+- Also, see the [documentation](https://scikit-learn.org/stable/modules/manifold.html) on Manifold Learning in `scikit-learn`.
+- Fast, modern nonlinear embedding libraries: [openTSNE](https://opentsne.readthedocs.io/en/stable/) and [UMAP](https://umap-learn.readthedocs.io/en/latest/).
 - "How to Use t-SNE Effectively", [Distill.pub](https://distill.pub/2016/misread-tsne/).
