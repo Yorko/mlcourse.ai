@@ -644,3 +644,9 @@ accuracy_score(y_test, tuned_forest_predictions)
 ```
 
 Wow! Looks that with some tuning we made a forest of 10 trees perform better than a forest of 100 trees with default hyperparameter values.
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 3
+:class: tip
+
+Cracked the demo? Take on cardiovascular risk (SCORE) modeling and **implement a general `DecisionTree` class from scratch** for both classification and regression in [Bonus Assignment 3](bonus03) (full assignment + reference solution included in the Bonus Assignments pack).
+```

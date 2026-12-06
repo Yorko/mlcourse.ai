@@ -612,3 +612,9 @@ sns.countplot(x="age_years", hue="cardio", data=df);
 4. 70
 
 **Answer:** 2.
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 2
+:class: tip
+
+Cracked the cardiovascular disease demo? Level up with memory-efficient Pandas operations and rich visualizations on a large US Flight Delays dataset in [Bonus Assignment 2](bonus02) (full assignment + reference solution included in the Bonus Assignments pack).
+```

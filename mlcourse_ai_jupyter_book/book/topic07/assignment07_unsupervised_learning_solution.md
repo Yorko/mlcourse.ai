@@ -500,3 +500,9 @@ Select all the correct statements:
 1. The first statement is true, principal component analysis in this case allowed us to significantly reduce the training time of the model, but the quality suffered not so much – by only 4%
 2. For multidimensional data visualization it is better to use manifold learning methods, in particular, tSNE. At the same time, metrics assessing the quality of visualization have not really been invented yet, but tSNE is widely used precisely because in some cases it builds "good" pictures showing the data structure, as in the case of MNIST
 3. Linear combinations of features, that PCA builds, are often poorly interpreted by humans, for example, 0.574 \* salary + 0.234 \* num_children
+
+```{admonition} Ready for the real challenge? Next step: Bonus Assignment 7
+:class: tip
+
+Cracked the unsupervised learning demo? Extract **PCA eigenfaces** and cluster face images with pairwise similarities and dendrograms in [Bonus Assignment 7](bonus07) (full assignment + reference solution included in the Bonus Assignments pack).
+```
