@@ -472,13 +472,19 @@ function updateAllForms() {
       }
 
       const itemType = item.getType();
-      if (q.type === "CHECKBOX" || itemType === FormApp.ItemType.CHECKBOX) {
+      if (itemType === FormApp.ItemType.CHECKBOX) {
         const cb = item.asCheckboxItem();
         cb.setChoices(
           q.options.map((opt) => cb.createChoice(opt, q.correct.includes(opt)))
         );
         Logger.log(`  [OK-CB] Updated "${item.getTitle()}"`);
       } else if (itemType === FormApp.ItemType.MULTIPLE_CHOICE) {
+        if (q.correct.length > 1) {
+          Logger.log(
+            `  [SKIP] "${item.getTitle()}" is MULTIPLE_CHOICE but has ${q.correct.length} correct answers (change item type to Checkbox in Google Forms)`
+          );
+          continue;
+        }
         const mc = item.asMultipleChoiceItem();
         mc.setChoices(
           q.options.map((opt) => mc.createChoice(opt, q.correct.includes(opt)))
