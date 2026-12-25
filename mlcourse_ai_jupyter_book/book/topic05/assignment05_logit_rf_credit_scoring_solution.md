@@ -242,7 +242,7 @@ One of the important metrics of model quality is the *Area Under the Curve (AUC)
 5. 1
 6. 10
 
-**Answer:** 2.
+**Answer:** 6.
 
 **Solution:**
 
@@ -258,13 +258,13 @@ grid_search.best_estimator_
 1. Yes
 2. No
 
-**Answer:** 2.
+**Answer:** 1.
 
 **Solution:**
 
 
 ```{code-cell} ipython3
-grid_search.cv_results_["std_test_score"][1]
+grid_search.cv_results_["std_test_score"][grid_search.best_index_]
 ```
 
 The *ROC AUC* value of the best model:
@@ -322,7 +322,7 @@ print((np.exp(lr.coef_[0]) / np.sum(np.exp(lr.coef_[0])))[2])
 **Question 7.** Let's see how we can interpret the impact of our features. For this, recalculate the logistic regression with absolute values, that is without scaling. Next, modify the customer's age by adding 20 years, keeping the other features unchanged. How many times will the chance that the customer will not repay their debt increase? You can find an example of the theoretical calculation [here](https://www.unm.edu/~schrader/biostat/bio2/Spr06/lec11.pdf).
 
 1. -0.01
-2. 0.70
+2. 0.55
 3. 8.32
 4. 0.66
 
@@ -345,7 +345,7 @@ pd.DataFrame(
 np.exp(lr.coef_[0][0] * 20)
 ```
 
-It is $\exp^{\beta\delta}$ times more likely that the customer won't repay the debt, where $\delta$ is the feature value increment. That means that if we increased the age by 20 years, the odds that the customer won't repay would increase by 0.69 times.
+It is $\exp^{\beta\delta}$ times more likely that the customer won't repay the debt, where $\delta$ is the feature value increment. That means that if we increased the age by 20 years, the odds that the customer won't repay would change by 0.55 times.
 
 ## Random Forest
 
@@ -380,12 +380,12 @@ Also, we will use the stratified k-fold validation again. You should still have 
 
 **Question 8.** How much higher is the *ROC AUC* of the best random forest model than that of the best logistic regression on validation? Select the closest answer.
 
-1. 0.04
-2. 0.03
-3. 0.02
-4. 0.01
+1. 0.05
+2. 0.04
+3. 0.03
+4. 0.02
 
-**Answer:** 2.
+**Answer:** 1.
 
 **Solution:**
 
