@@ -13,3 +13,6 @@ strip_outputs:
 deploy:
 	rm -rf mlcourse_ai_jupyter_book/_build/html/_static/data
 	uv run ghp-import -n -o -p -f mlcourse_ai_jupyter_book/_build/html -c mlcourse.ai
+
+test:
+	uv run python -m unittest discover -s tests -v
