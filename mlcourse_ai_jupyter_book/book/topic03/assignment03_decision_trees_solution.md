@@ -343,11 +343,8 @@ data_test = data_test[
 ]
 
 # encode target variable as integer
-data_train.loc[data_train["Target"] == " <=50K", "Target"] = 0
-data_train.loc[data_train["Target"] == " >50K", "Target"] = 1
-
-data_test.loc[data_test["Target"] == " <=50K.", "Target"] = 0
-data_test.loc[data_test["Target"] == " >50K.", "Target"] = 1
+data_train["Target"] = (data_train["Target"] == " >50K").astype(int)
+data_test["Target"] = (data_test["Target"] == " >50K.").astype(int)
 ```
 
 **Primary data analysis**
@@ -432,10 +429,12 @@ data_train.info()
 # choose categorical and continuous features from data
 
 categorical_columns = [
-    c for c in data_train.columns if data_train[c].dtype.name == "object"
+    c
+    for c in data_train.columns
+    if data_train[c].dtype.name in ("object", "str", "string")
 ]
 numerical_columns = [
-    c for c in data_train.columns if data_train[c].dtype.name != "object"
+    c for c in data_train.columns if c not in categorical_columns
 ]
 
 print("categorical_columns:", categorical_columns)
@@ -572,7 +571,7 @@ accuracy_score(y_test, tuned_tree_predictions)
 
 7\. What is the test set accuracy of a decision tree with maximum depth of 9 and **random_state = 17**?
 
-<font color='red'>Answer:</font> 0.848
+<font color='red'>Answer:</font> 0.858
 
 ### 3.3 (Optional) Random forest without parameter tuning
 
