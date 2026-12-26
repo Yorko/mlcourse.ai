@@ -252,14 +252,11 @@ If there is text on the image, you can read it without unraveling a complicated 
 # requires `tesseract` to be installed in the system
 import pytesseract
 from PIL import Image
-import requests
-from io import BytesIO
 
-##### Just a random picture from search
-img = "http://ohscurrent.org/wp-content/uploads/2015/09/domus-01-google.jpg"
-img = requests.get(img)
-img = Image.open(BytesIO(img.content))
-text = pytesseract.image_to_string(img)
+# Read the text in the bag-of-words diagram above.
+image_dir = Path("../../_static/img")
+with Image.open(image_dir / "topic6_bag_of_words.png") as img:
+    text = pytesseract.image_to_string(img)
 
 print(text)
 ```
@@ -271,11 +268,8 @@ It's good to keep in mind that `pytesseract` is not a "silver bullet".
 ```
 
 ```{code-cell} ipython3
-img = "https://habrastorage.org/webt/mj/uv/6o/mjuv6olsh1x9xxe1a6zjy79u1w8.jpeg"
-img = requests.get(img)
-img = Image.open(BytesIO(img.content))
-
-print(pytesseract.image_to_string(img))
+with Image.open(image_dir / "topic6_apartment_plan.jpg") as img:
+    print(pytesseract.image_to_string(img))
 ```
 
 Another case where neural networks cannot help is extracting features from meta-information. For images, EXIF stores many useful meta-information: manufacturer and camera model, resolution, use of the flash, geographic coordinates of shooting, software used to process image and more.

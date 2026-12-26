@@ -4,8 +4,16 @@
 
 1\. The main ideas behind Principal Component Analysis, with a bit of math.
 
-<p align="center"><iframe width="560" height="315" style='' src="https://www.youtube.com/embed/-AswHf7h0I4" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></p>
+<div class="youtube-player" style="max-width: 560px; margin: 1em auto; aspect-ratio: 16 / 9;">
+  <iframe style="width: 100%; height: 100%; border: 0;" src="https://www.youtube.com/embed/-AswHf7h0I4" title="Principal component analysis" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
+
+[Watch on YouTube](https://www.youtube.com/watch?v=-AswHf7h0I4).
 
 2\. An overview of (some) clustering techniques.
 
-<p align="center"><iframe width="560" height="315" style='' src="https://www.youtube.com/embed/eVplCo-w4XE" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></p>
+<div class="youtube-player" style="max-width: 560px; margin: 1em auto; aspect-ratio: 16 / 9;">
+  <iframe style="width: 100%; height: 100%; border: 0;" src="https://www.youtube.com/embed/eVplCo-w4XE" title="Clustering techniques" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
+
+[Watch on YouTube](https://www.youtube.com/watch?v=eVplCo-w4XE).

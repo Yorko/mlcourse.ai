@@ -69,15 +69,15 @@ The paired regression problem can be solved with gradient descent. Let us predic
 
 
 ```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
-# you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
-DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
+DATA_PATH = "../../../data/"
+if not os.path.isfile(os.path.join(DATA_PATH, "weights_heights.csv")):
+    DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
 ```
 
 
 ```{code-cell} ipython3
 PATH_TO_WRITE_DATA = "../../../data/tmp/"
+os.makedirs(PATH_TO_WRITE_DATA, exist_ok=True)
 data_demo = pd.read_csv(os.path.join(DATA_PATH, "weights_heights.csv"))
 ```
 
@@ -202,19 +202,19 @@ df["education"] = mapped_education
 df.head()
 ```
 
-Let's apply the transformation to other columns of type `object`.
-
+Let's encode the remaining string columns and keep the already encoded `education` column in our list of categorical features.
 
 ```{code-cell} ipython3
-categorical_columns = df.columns[df.dtypes == "object"].union(["education"])
-for column in categorical_columns:
+string_columns = df.select_dtypes(include=["object", "string"]).columns
+categorical_columns = string_columns.union(["education"])
+for column in string_columns:
     df[column] = label_encoder.fit_transform(df[column])
 df.head()
 ```
 
 The main issue with this approach is that we have now introduced some relative ordering where it might not exist.  
 
-For example, we implicitly introduced algebra over the values of the job feature where we can now substract the job of client #2 from the job of client #1 :
+For example, we can now subtract one client’s job code from another’s:
 
 
 ```{code-cell} ipython3
@@ -337,7 +337,7 @@ A good analysis of hash collisions, their dependency on feature space and hashin
 
 [Vowpal Wabbit](https://github.com/JohnLangford/vowpal_wabbit) (VW) is one of the most widespread machine learning libraries used in industry. It is prominent for its training speed and support of many training modes, especially for online learning with big and high-dimensional data. This is one of the major merits of the library. Also, with the hashing trick implemented, Vowpal Wabbit is a perfect choice for working with text data.
 
-Shell is the main interface for VW.
+The following examples use the Vowpal Wabbit command-line program. Make sure `vw` is installed and available on your `PATH` before running them.
 
 
 ```{code-cell} ipython3
@@ -414,7 +414,7 @@ def to_vw_format(document, label=None):
     return (
         str(label or "")
         + " |text "
-        + " ".join(re.findall("\w{3,}", document.lower()))
+        + " ".join(re.findall(r"\w{3,}", document.lower()))
         + "\n"
     )
 
@@ -452,13 +452,13 @@ with open(os.path.join(PATH_TO_WRITE_DATA, "20news_test.vw"), "w") as vw_test_da
 Now, we pass the created training file to Vowpal Wabbit. We solve the classification problem with a hinge loss function (linear SVM). The trained model will be saved in the `20news_model.vw` file:
 
 
-```
+```{code-cell} ipython3
 !vw -d $PATH_TO_WRITE_DATA/20news_train.vw --loss_function hinge -f $PATH_TO_WRITE_DATA/20news_model.vw
 ```
 
 VW prints a lot of interesting info while training (one can suppress it with the `--quiet` parameter). You can see [documentation](https://vowpalwabbit.org/docs/vowpal_wabbit/python/latest/tutorials/cmd_linear_regression.html#vowpal-wabbit-output) of the diagnostic output. Note how average loss drops while training. For loss computation, VW uses samples it has never seen before, so this measure is usually accurate. Now, we apply our trained model to the test set, saving predictions into a file with the `-p` flag:  
 
-```
+```{code-cell} ipython3
 !vw -i $PATH_TO_WRITE_DATA/20news_model.vw -t -d $PATH_TO_WRITE_DATA/20news_test.vw -p $PATH_TO_WRITE_DATA/20news_test_predictions.txt
 ```
 
@@ -517,11 +517,11 @@ We train Vowpal Wabbit in multiclass classification mode, passing the `oaa` para
 
 Additionally, we can try automatic Vowpal Wabbit parameter tuning with [Hyperopt](https://github.com/hyperopt/hyperopt).
 
-```
+```{code-cell} ipython3
 !vw --oaa 20 $PATH_TO_WRITE_DATA/20news_train_mult.vw -f $PATH_TO_WRITE_DATA/20news_model_mult.vw --loss_function=hinge
 ```
 
-```
+```{code-cell} ipython3
 !vw -i $PATH_TO_WRITE_DATA/20news_model_mult.vw -t -d $PATH_TO_WRITE_DATA/20news_test_mult.vw -p $PATH_TO_WRITE_DATA/20news_test_predictions_mult.txt
 ```
 
@@ -559,7 +559,7 @@ from io import BytesIO
 
 import requests
 
-url = "http://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz"
+url = "https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz"
 
 
 def load_imdb_dataset(extract_path=PATH_TO_WRITE_DATA, overwrite=False):
@@ -572,14 +572,18 @@ def load_imdb_dataset(extract_path=PATH_TO_WRITE_DATA, overwrite=False):
         return
 
     print("Downloading the dataset from:  ", url)
-    response = requests.get(url)
+    response = requests.get(url, timeout=120)
+    response.raise_for_status()
 
-    tar = tarfile.open(mode="r:gz", fileobj=BytesIO(response.content))
+    with tarfile.open(mode="r:gz", fileobj=BytesIO(response.content)) as tar:
+        tar.extractall(extract_path, filter="data")
 
-    data = tar.extractall(extract_path)
 
-
-load_imdb_dataset()
+# Reuse Topic 4’s copy when available.
+imdb_root = "../../_static/data/"
+if not os.path.isfile(os.path.join(imdb_root, "aclImdb", "README")):
+    imdb_root = PATH_TO_WRITE_DATA
+load_imdb_dataset(imdb_root)
 ```
 
 
@@ -587,7 +591,7 @@ Read train data, separate labels.
 
 
 ```{code-cell} ipython3
-PATH_TO_IMDB = PATH_TO_WRITE_DATA + "aclImdb"
+PATH_TO_IMDB = os.path.join(imdb_root, "aclImdb")
 
 reviews_train = load_files(
     os.path.join(PATH_TO_IMDB, "train"), categories=["pos", "neg"]
@@ -639,7 +643,7 @@ y_train[1]  # bad review
 ```
 
 ```{code-cell} ipython3
-to_vw_format(str(text_train[1]), 1 if y_train[0] == 1 else -1)
+to_vw_format(str(text_train[1]), 1 if y_train[1] == 1 else -1)
 ```
 
 Now, we prepare training (`movie_reviews_train.vw`), validation (`movie_reviews_valid.vw`), and test (`movie_reviews_test.vw`) sets for Vowpal Wabbit. We will use 70% for training, 30% for the hold-out set.
@@ -698,8 +702,7 @@ with open(os.path.join(PATH_TO_WRITE_DATA, "movie_reviews_test.vw"), "w") as vw_
 
 
 ```{code-cell} ipython3
-!vw -d $PATH_TO_WRITE_DATA/movie_reviews_train.vw --loss_function hinge \
--f $PATH_TO_WRITE_DATA/movie_reviews_model.vw --quiet
+!vw -d $PATH_TO_WRITE_DATA/movie_reviews_train.vw --loss_function hinge -f $PATH_TO_WRITE_DATA/movie_reviews_model.vw --quiet
 ```
 
 Next, make the hold-out prediction with the following VW arguments:
@@ -710,11 +713,10 @@ Next, make the hold-out prediction with the following VW arguments:
 
 
 ```{code-cell} ipython3
-!vw -i $PATH_TO_WRITE_DATA/movie_reviews_model.vw -t \
--d $PATH_TO_WRITE_DATA/movie_reviews_valid.vw -p $PATH_TO_WRITE_DATA/movie_valid_pred.txt --quiet
+!vw -i $PATH_TO_WRITE_DATA/movie_reviews_model.vw -t -d $PATH_TO_WRITE_DATA/movie_reviews_valid.vw -p $PATH_TO_WRITE_DATA/movie_valid_pred.txt --quiet
 ```
 
-Read the predictions from the text file and estimate the accuracy and ROC AUC. Note that VW prints probability estimates of the +1 class. These estimates are distributed from  -1 to 1, so we can convert these into binary answers, assuming that positive values belong to class 1.
+Read the predictions from the text file and estimate the accuracy and ROC AUC. With hinge loss, VW returns decision scores, not probabilities. Use the scores directly for ROC AUC and threshold them at zero for accuracy.
 
 
 ```{code-cell} ipython3
@@ -737,9 +739,7 @@ Again, do the same for the test set.
 
 
 ```{code-cell} ipython3
-!vw -i $PATH_TO_WRITE_DATA/movie_reviews_model.vw -t \
--d $PATH_TO_WRITE_DATA/movie_reviews_test.vw \
--p $PATH_TO_WRITE_DATA/movie_test_pred.txt --quiet
+!vw -i $PATH_TO_WRITE_DATA/movie_reviews_model.vw -t -d $PATH_TO_WRITE_DATA/movie_reviews_test.vw -p $PATH_TO_WRITE_DATA/movie_test_pred.txt --quiet
 ```
 
 
@@ -765,14 +765,12 @@ Let's try to achieve a higher accuracy by incorporating bigrams.
 
 
 ```{code-cell} ipython3
-!vw -d $PATH_TO_WRITE_DATA/movie_reviews_train.vw \
- --loss_function hinge --ngram 2 -f $PATH_TO_WRITE_DATA/movie_reviews_model2.vw --quiet
+!vw -d $PATH_TO_WRITE_DATA/movie_reviews_train.vw --loss_function hinge --ngram 2 -f $PATH_TO_WRITE_DATA/movie_reviews_model2.vw --quiet
 ```
 
 
 ```{code-cell} ipython3
-!vw -i$PATH_TO_WRITE_DATA/movie_reviews_model2.vw -t -d $PATH_TO_WRITE_DATA/movie_reviews_valid.vw \
--p $PATH_TO_WRITE_DATA/movie_valid_pred2.txt --quiet
+!vw -i $PATH_TO_WRITE_DATA/movie_reviews_model2.vw -t -d $PATH_TO_WRITE_DATA/movie_reviews_valid.vw -p $PATH_TO_WRITE_DATA/movie_valid_pred2.txt --quiet
 ```
 
 
@@ -795,8 +793,7 @@ print("AUC: {}".format(round(roc_auc_score(valid_labels, valid_prediction), 3)))
 
 
 ```{code-cell} ipython3
-!vw -i $PATH_TO_WRITE_DATA/movie_reviews_model2.vw -t -d $PATH_TO_WRITE_DATA/movie_reviews_test.vw \
--p $PATH_TO_WRITE_DATA/movie_test_pred2.txt --quiet
+!vw -i $PATH_TO_WRITE_DATA/movie_reviews_model2.vw -t -d $PATH_TO_WRITE_DATA/movie_reviews_test.vw -p $PATH_TO_WRITE_DATA/movie_test_pred2.txt --quiet
 ```
 
 

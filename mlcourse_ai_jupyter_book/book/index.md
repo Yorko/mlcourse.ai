@@ -80,8 +80,8 @@ Explore the 10 Bonus Assignments ↓
 
 In the following [short video](https://youtu.be/CPlYV_DryEo) we discuss how to best approach the course material:
 
-<div style="max-width: 560px; margin: 1em auto; aspect-ratio: 16 / 9;">
-  <iframe style="width: 100%; height: 100%; border: 0;" src="https://www.youtube.com/embed/CPlYV_DryEo" title="mlcourse.ai: free hands-on dive into practical Machine Learning" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<div class="youtube-player" style="max-width: 560px; margin: 1em auto; aspect-ratio: 16 / 9;">
+  <iframe loading="lazy" style="width: 100%; height: 100%; border: 0;" src="https://www.youtube.com/embed/CPlYV_DryEo" title="mlcourse.ai: free hands-on dive into practical Machine Learning" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
 ## Bonus assignments

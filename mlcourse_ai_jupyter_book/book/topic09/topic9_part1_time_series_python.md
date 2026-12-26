@@ -311,13 +311,13 @@ def weighted_average(series, weights):
 
 
 ```{code-cell} ipython3
-weighted_average(ads, [0.6, 0.3, 0.1])
+weighted_average(ads.Ads, [0.6, 0.3, 0.1])
 ```
 
 
 ```{code-cell} ipython3
 # just checking
-0.6 * ads.iloc[-1] + 0.3 * ads.iloc[-2] + 0.1 * ads.iloc[-3]
+0.6 * ads.Ads.iloc[-1] + 0.3 * ads.Ads.iloc[-2] + 0.1 * ads.Ads.iloc[-3]
 ```
 
 ## Exponential smoothing
@@ -337,6 +337,7 @@ def exponential_smoothing(series, alpha):
         series - dataset with timestamps
         alpha - float [0.0, 1.0], smoothing parameter
     """
+    series = np.asarray(series)
     result = [series[0]]  # first value is same as series
     for n in range(1, len(series)):
         result.append(alpha * series[n] + (1 - alpha) * result[n - 1])
@@ -399,6 +400,7 @@ def double_exponential_smoothing(series, alpha, beta):
         beta - float [0.0, 1.0], smoothing parameter for trend
     """
     # first value is same as series
+    series = np.asarray(series)
     result = [series[0]]
     for n in range(1, len(series) + 1):
         if n == 1:
@@ -495,7 +497,7 @@ class HoltWinters:
     """
 
     def __init__(self, series, slen, alpha, beta, gamma, n_preds, scaling_factor=1.96):
-        self.series = series
+        self.series = np.asarray(series)
         self.slen = slen
         self.alpha = alpha
         self.beta = beta
@@ -1095,7 +1097,7 @@ def plotSARIMA(series, model, n_steps):
     data["arima_model"] = model.fittedvalues
     # making a shift on s+d steps, because these values were unobserved by the model
     # due to the differentiating
-    data["arima_model"][: s + d] = np.nan
+    data.loc[data.index[: s + d], "arima_model"] = np.nan
 
     # forecasting on n_steps forward
     forecast = model.predict(start=data.shape[0], end=data.shape[0] + n_steps)

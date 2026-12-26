@@ -28,21 +28,12 @@ Author: Mariya Mansurova, Analyst & developer in Yandex.Metrics team. Translated
 
 
 ```{code-cell} ipython3
-import warnings
-
-warnings.filterwarnings("ignore")
-import os
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import requests
-from plotly import __version__
 from plotly import graph_objs as go
-from plotly.offline import download_plotlyjs, init_notebook_mode, iplot, plot
 from IPython.display import display, IFrame
-
-print(__version__)  # need 1.9.0 or greater
-init_notebook_mode(connected=True)
 ```
 
 ```{code-cell} ipython3
@@ -50,31 +41,23 @@ def plotly_df(df, title="", width=800, height=500):
     """Visualize all the dataframe columns as line plots."""
     common_kw = dict(x=df.index, mode="lines")
     data = [go.Scatter(y=df[c], name=c, **common_kw) for c in df.columns]
-    layout = dict(title=title)
-    fig = dict(data=data, layout=layout)
+    fig = go.Figure(data=data, layout=dict(title=title))
 
-    # in a Jupyter Notebook, the following should work
-    #iplot(fig, show_link=False)
-
-    # in a Jupyter Book, we save a plot offline and then render it with IFrame
-    plot_path = f"../../_static/plotly_htmls/{title}.html".replace(" ", "_")
-    plot(fig, filename=plot_path, show_link=False, auto_open=False);
-    display(IFrame(plot_path, width=width, height=height))
+    # Save a standalone chart for the static book. In a notebook, use fig.show().
+    plot_dir = Path("../../_static/plotly_htmls")
+    plot_dir.mkdir(parents=True, exist_ok=True)
+    plot_path = plot_dir / (title.replace(" ", "_") + ".html")
+    fig.write_html(plot_path, auto_open=False)
+    display(IFrame(plot_path.as_posix(), width=width, height=height))
 ```
 
 ## Data preparation
 
 
 ```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
-# you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
+local_csv = Path("../../../data/wiki_machine_learning.csv")
 DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
-```
-
-
-```{code-cell} ipython3
-df = pd.read_csv(DATA_PATH + "wiki_machine_learning.csv", sep=" ")
+df = pd.read_csv(local_csv if local_csv.is_file() else DATA_PATH + "wiki_machine_learning.csv", sep=" ")
 df = df[df["count"] != 0]
 df.head()
 ```
@@ -85,7 +68,7 @@ df.shape
 ```
 
 ## Predicting with FB Prophet
-We will train on the first 5 months and predict the number of trips for June.
+We will train on the earlier observations and forecast Wikipedia page views for the final 30 days.
 
 
 ```{code-cell} ipython3
@@ -94,7 +77,7 @@ df.date = pd.to_datetime(df.date)
 
 
 ```{code-cell} ipython3
-plotly_df(df=df.set_index("date")[["count"]], title="assign9_plot")
+plotly_df(df=df.set_index("date")[["count"]], title="assign9_plot_solution")
 ```
 
 
@@ -134,7 +117,9 @@ forecast = m.predict(future)
 forecast.tail()
 ```
 
-**<font color='red'>Question 1:</font>** What is the prediction of the number of views of the wiki page on January 20? Round to the nearest integer.
+Prophet forecasts can vary slightly across versions. For Questions 1–3, select the closest option.
+
+**Question 1:** How many views does Prophet forecast for January 20, 2016?
 
 - 4947
 - 3426 **[+]**
@@ -166,16 +151,16 @@ print("MAPE = ", round(np.mean(abs(cmp_df[-predictions:]["p"])), 2))
 print("MAE = ", round(np.mean(abs(cmp_df[-predictions:]["e"])), 2))
 ```
 
-Estimate the quality of the prediction with the last 30 points.
+With Prophet 1.6.0, the January 20 forecast rounds to 3,428 views. The 30-day MAPE is about 34.58% and the MAE is about 601 views.
 
-**<font color='red'>Question 2:</font> What is MAPE equal to?**
+**Question 2:** What is the MAPE (in percent) for the last 30 days?
 
 - 34.5 **[+]**
 - 42.42
 - 5.39
 - 65.91
 
-**<font color='red'>Question 3:</font> What is MAE equal to?**
+**Question 3:** What is the MAE (in page views) for the last 30 days?
 
 - 355
 - 4007
@@ -211,7 +196,7 @@ But the seasonally differentiated series will already be stationary.
 
 
 ```{code-cell} ipython3
-train_df.set_index("ds", inplace=True)
+train_df = train_df.set_index("ds")
 ```
 
 

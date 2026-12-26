@@ -111,10 +111,11 @@ The following are demo-assignments. Additionally, within the ["Bonus Assignments
 We are using [Jupyter Book v1](https://jupyterbook.org/v1/start/build.html) to build the book. 
 
 1. Install [uv](https://github.com/astral-sh/uv) for dependency management: `pip install uv`;
-1. Run `make install` or `uv sync` to install project dependencies, or `uv lock --upgrade` to update them;
-1. Run `make build` or `uv run jb build mlcourse_ai_jupyter_book` (_note: this works with Jupyter Book v1_) – this will take a while, the output is found in the [mlcourse_ai_jupyter_book/_build](mlcourse_ai_jupyter_book/_build) folder. Namely, [mlcourse_ai_jupyter_book/_build/html/index.html](mlcourse_ai_jupyter_book/_build/html/index.html) is what gets rendered at the [mlcourse.ai](https://mlcourse.ai) main page. 
+1. Run `make install` or `uv sync --frozen` to install the versions recorded in `uv.lock`. Use `uv lock --upgrade` only when intentionally updating dependencies.
+1. Run `make build` or `uv run --frozen jb build mlcourse_ai_jupyter_book` to build the book without re-resolving dependencies. The first build can take a while.
+1. Run `make serve` and open [the local preview](http://127.0.0.1:8000/). Press Ctrl+C to stop the server.
 
-This will show the path to your local file with the course material, e.g. `file:///Users/nickname/Documents/mlcourse.ai/mlcourse_ai_jupyter_book/_build/html/index.html`. You can open it in your browser to see the course material locally.
+Use the HTTP preview for embedded lectures. Browsers cannot send YouTube the required HTTP referrer when you open the HTML directly via `file://` (Error 153). Direct YouTube links are also available on each lecture page.
 
 ### Citing mlcourse.ai
 
