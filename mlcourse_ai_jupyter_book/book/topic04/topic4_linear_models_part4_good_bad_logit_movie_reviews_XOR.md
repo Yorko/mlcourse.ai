@@ -19,7 +19,7 @@ kernelspec:
 ```{figure} /_static/img/ods_stickers.jpg
 ```
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
 
 Author: [Yury Kashnitsky](https://yorko.github.io). Translated and edited by [Christina Butsko](https://www.linkedin.com/in/christinabutsko/), [Nerses Bagiyan](https://www.linkedin.com/in/nersesbagiyan/), [Yulia Klimushina](https://www.linkedin.com/in/yuliya-klimushina-7168a9139), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
 
@@ -31,7 +31,7 @@ Author: [Yury Kashnitsky](https://yorko.github.io). Translated and edited by [Ch
 
 ## 1. Analysis of IMDB movie reviews
 
-Now for a little practice! We want to solve the problem of binary classification of IMDB movie reviews. We have a training set with marked reviews, 12500 reviews marked as good, another 12500 bad. Here, it's not easy to get started with machine learning right away because we don't have the matrix $X$; we need to prepare it. We will use a simple approach: the bag of words model. Features of the review will be represented by indicators of the presence of each word from the whole corpus in this review. The corpus is the set of all user reviews. The idea is illustrated by the picture below
+Now for a little practice! We want to solve the problem of binary classification of IMDB movie reviews. We have a training set with marked reviews, 12500 reviews marked as good, another 12500 bad. Here, it's not easy to get started with machine learning right away because we don't have the matrix $X$; we need to prepare it. We will use a simple approach: the bag of words model. We learn a vocabulary from the training reviews. Each review is represented by a vector of word counts: a zero means the word is absent, and a positive value tells us how often it occurs. We could use binary presence indicators instead, but here we keep the counts. The idea is illustrated below:
 
 ```{figure} /_static/img/topic4_bag_of_words.svg
 ```
@@ -40,14 +40,12 @@ Now for a little practice! We want to solve the problem of binary classification
 import os
 import numpy as np
 import matplotlib.pyplot as plt
-#sharper plots
-%config InlineBackend.figure_format = 'retina'
 from sklearn.datasets import load_files
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.linear_model import LogisticRegression
 ```
 
-**To get started, we automatically download the dataset from [here](http://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz) and unarchive it along with the rest of the datasets in the data folder. The dataset is briefly described [here](http://ai.stanford.edu/~amaas/data/sentiment/). There are 12.5k good and 12.5k bad reviews in the test and training sets.**
+**To get started, we automatically download the dataset from [here](https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz) and unarchive it along with the rest of the datasets in the data folder. The dataset is briefly described [here](https://ai.stanford.edu/~amaas/data/sentiment/). There are 12.5k good and 12.5k bad reviews in the test and training sets.**
 
 
 ```{code-cell} ipython3
@@ -56,11 +54,10 @@ from io import BytesIO
 
 import requests
 
-url = "http://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz"
+url = "https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz"
 
 
 def load_imdb_dataset(extract_path, overwrite=False):
-    # check if existed already
     if (
         os.path.isfile(os.path.join(extract_path, "aclImdb", "README"))
         and not overwrite
@@ -69,18 +66,15 @@ def load_imdb_dataset(extract_path, overwrite=False):
         return
 
     print("Downloading the dataset from:  ", url)
-    response = requests.get(url)
-
-    tar = tarfile.open(mode="r:gz", fileobj=BytesIO(response.content))
-
-    data = tar.extractall(extract_path)
+    response = requests.get(url, timeout=120)
+    response.raise_for_status()
+    with tarfile.open(mode="r:gz", fileobj=BytesIO(response.content)) as archive:
+        archive.extractall(extract_path, filter="data")
 ```
 
 
 ```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
-# you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
+# Reuse the Stanford dataset between runs. Change this directory if needed.
 DATA_PATH = "../../_static/data/"
 
 load_imdb_dataset(extract_path=DATA_PATH)
@@ -89,7 +83,7 @@ load_imdb_dataset(extract_path=DATA_PATH)
 
 ```{code-cell} ipython3
 # change if you have it in alternative location
-PATH_TO_IMDB = DATA_PATH + "aclImdb"
+PATH_TO_IMDB = os.path.join(DATA_PATH, "aclImdb")
 
 reviews_train = load_files(
     os.path.join(PATH_TO_IMDB, "train"), categories=["pos", "neg"]
@@ -132,14 +126,15 @@ y_train[2]  # good review
 
 
 ```{code-cell} ipython3
+# Optional: cache the train and test splits in the same data directory.
 # import pickle
-# with open('../../data/imdb_text_train.pkl', 'wb') as f:
+# with open(os.path.join(DATA_PATH, 'imdb_text_train.pkl'), 'wb') as f:
 #     pickle.dump(text_train, f)
-# with open('../../data/imdb_text_test.pkl', 'wb') as f:
+# with open(os.path.join(DATA_PATH, 'imdb_text_test.pkl'), 'wb') as f:
 #     pickle.dump(text_test, f)
-# with open('../../data/imdb_target_train.pkl', 'wb') as f:
+# with open(os.path.join(DATA_PATH, 'imdb_target_train.pkl'), 'wb') as f:
 #     pickle.dump(y_train, f)
-# with open('../../data/imdb_target_test.pkl', 'wb') as f:
+# with open(os.path.join(DATA_PATH, 'imdb_target_test.pkl'), 'wb') as f:
 #     pickle.dump(y_test, f)
 ```
 
@@ -163,7 +158,7 @@ print(cv.get_feature_names_out()[:50])
 print(cv.get_feature_names_out()[50000:50050])
 ```
 
-**Secondly, we are encoding the sentences from the training set texts with the indices of the words. We'll use the sparse format.**
+**Second, we encode each training review as a sparse row of word counts, with one column per token in the vocabulary.**
 
 
 ```{code-cell} ipython3
@@ -180,12 +175,12 @@ print(text_train[19726])
 
 
 ```{code-cell} ipython3
-X_train[19726].nonzero()[1]
+X_train[19726:19727].nonzero()[1]
 ```
 
 
 ```{code-cell} ipython3
-X_train[19726].nonzero()
+X_train[19726:19727].nonzero()
 ```
 
 **Third, we will apply the same operations to the test set**
@@ -195,12 +190,12 @@ X_train[19726].nonzero()
 X_test = cv.transform(text_test)
 ```
 
-**The next step is to train Logistic Regression.**
+**The next step is to train logistic regression.** With nearly 75,000 features, the optimizer may need more than 500 iterations to converge. We raise the iteration limit without relaxing the convergence tolerance.
 
 
 ```{code-cell} ipython3
 %%time
-logit = LogisticRegression(solver="lbfgs", random_state=7, max_iter=500)
+logit = LogisticRegression(solver="lbfgs", random_state=7, max_iter=3000)
 logit.fit(X_train, y_train)
 ```
 
@@ -211,7 +206,7 @@ logit.fit(X_train, y_train)
 round(logit.score(X_train, y_train), 3), round(logit.score(X_test, y_test), 3),
 ```
 
-**The coefficients of the model can be beautifully displayed.**
+**Let's display the 25 most negative and 25 most positive coefficients.** Holding the other counts fixed, each additional occurrence of a word changes the log odds of a positive review by its coefficient.
 
 
 ```{code-cell} ipython3
@@ -257,7 +252,7 @@ def plot_grid_scores(grid, param_name):
 visualize_coefficients(logit, cv.get_feature_names_out());
 ```
 
-**To make our model better, we can optimize the regularization coefficient for `Logistic Regression`. We'll use `sklearn.pipeline` because `CountVectorizer` should only be applied to the training data (so as to not "peek" into the test set and not count word frequencies there). In this case, `pipeline` determines the correct sequence of actions: apply `CountVectorizer`, then train `Logistic Regression`.**
+**Can we do better by tuning the regularization strength?** We'll use a pipeline so that each cross-validation fold fits `CountVectorizer` only on its training reviews. It then trains logistic regression on their counts and transforms the validation reviews with the same vocabulary. The test reviews never enter the search.
 
 
 ```{code-cell} ipython3
@@ -266,7 +261,7 @@ from sklearn.pipeline import make_pipeline
 
 text_pipe_logit = make_pipeline(
     CountVectorizer(),
-    LogisticRegression(solver="lbfgs", random_state=7, max_iter=500),
+    LogisticRegression(solver="lbfgs", random_state=7, max_iter=3000),
 )
 
 text_pipe_logit.fit(text_train, y_train)
@@ -308,7 +303,7 @@ For the held-out test set:
 grid_logit.score(text_test, y_test)
 ```
 
-**Now let's do the same with random forest. We see that, with logistic regression, we achieve better accuracy with less effort.**
+**Now let's fit a random forest on the same word counts.** Here the tuned logistic regression achieves higher test accuracy than this untuned forest. We are comparing these particular fits, not claiming that one algorithm always wins.
 
 
 ```{code-cell} ipython3
@@ -341,7 +336,7 @@ XOR is the "exclusive OR", a Boolean function with the following truth table:
 ```{figure} /_static/img/topic4_XOR_table.gif
 ```
 
-XOR is the name given to a simple binary classification problem in which the classes are presented as diagonally extended intersecting point clouds.
+In our two-dimensional example, the inputs to XOR are the tests $x_1>0$ and $x_2>0$. Each class occupies two diagonally opposite quadrants.
 
 
 ```{code-cell} ipython3
@@ -383,7 +378,8 @@ def plot_boundary(clf, X, y, plot_title):
     plt.ylabel(r"$x_2$")
     plt.axis([-3, 3, -3, 3])
     plt.colorbar(image)
-    plt.title(plot_title, fontsize=12);
+    plt.title(plot_title, fontsize=12)
+    print(f"Training accuracy: {clf.score(X, y):.1%}")
 ```
 
 
@@ -393,7 +389,7 @@ plot_boundary(
 )
 ```
 
-But if one were to give polynomial features as an input (here, up to 2 degrees), then the problem is solved.
+What if we give the model polynomial features up to degree two? For points off the axes, XOR is true exactly when $x_1x_2<0$. With this interaction as a feature, a linear rule can represent the exact boundary. A regularized fit to a finite sample need not recover that rule perfectly.
 
 
 ```{code-cell} ipython3
@@ -416,20 +412,20 @@ logit_pipe = Pipeline(
 plot_boundary(logit_pipe, X, y, "Logistic Regression + quadratic features. XOR problem")
 ```
 
-Here, logistic regression has still produced a hyperplane but in a 6-dimensional feature space $1, x_1, x_2, x_1^2, x_1x_2$ and $x_2^2$. When we project to the original feature space, $x_1, x_2$, the boundary is nonlinear.
+Logistic regression still learns a hyperplane, now in the six coordinates $1, x_1, x_2, x_1^2, x_1x_2$ and $x_2^2$. In the original two coordinates the boundary is nonlinear. The first coordinate is constant, so it adds no flexibility beyond the intercept.
 
-In practice, polynomial features do help, but it is computationally inefficient to build them explicitly. SVM with the kernel trick works much faster. In this approach, only the distance between the objects (defined by the kernel function) in a high dimensional space is computed, and there is no need to produce a combinatorially large number of features.
+In practice, explicitly building all polynomial features can be expensive. An SVM with a polynomial kernel can compute inner products in a higher-dimensional feature space without constructing those feature vectors. This can save work when there are many features, although kernel methods can be expensive when there are many samples.
 
 ## 4. Useful resources
 - Medium ["story"](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-4-linear-classification-and-regression-44a41b9b5220) based on this notebook
 - Main course [site](https://mlcourse.ai), [course repo](https://github.com/Yorko/mlcourse.ai), and YouTube [channel](https://www.youtube.com/watch?v=QKTuw4PNOsU&list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX)
-- Course materials as a [Kaggle Dataset](https://www.kaggle.com/kashnitsky/mlcourse)
-- If you read Russian: an [article](https://habrahabr.ru/company/ods/blog/323890/) on Habr.com with ~ the same material. And a [lecture](https://youtu.be/oTXGQ-_oqvI) on YouTube
-- A nice and concise overview of linear models is given in the book ["Deep Learning"](http://www.deeplearningbook.org) (I. Goodfellow, Y. Bengio, and A. Courville).
+- Course materials as a [Kaggle Dataset](https://www.kaggle.com/datasets/kashnitsky/mlcourse)
+- If you read Russian: an [article](https://habr.com/ru/companies/ods/articles/323890/) on Habr.com with ~ the same material. And a [lecture](https://www.youtube.com/watch?v=oTXGQ-_oqvI) on YouTube
+- A nice and concise overview of linear models is given in the book ["Deep Learning"](https://www.deeplearningbook.org/) (I. Goodfellow, Y. Bengio, and A. Courville).
 - Linear models are covered practically in every ML book. We recommend "Pattern Recognition and Machine Learning" (C. Bishop) and "Machine Learning: A Probabilistic Perspective" (K. Murphy).
 - If you prefer a thorough overview of linear models from a statistician's viewpoint, then look at "The elements of statistical learning" (T. Hastie, R. Tibshirani, and J. Friedman).
 - The book "Machine Learning in Action" (P. Harrington) will walk you through implementations of classic ML algorithms in pure Python.
-- [Scikit-learn](http://scikit-learn.org/stable/documentation.html) library. These guys work hard on writing really clear documentation.
+- [Scikit-learn](https://scikit-learn.org/stable/user_guide.html) library. These guys work hard on writing really clear documentation.
 - Scipy 2017 [scikit-learn tutorial](https://github.com/amueller/scipy-2017-sklearn) by Alex Gramfort and Andreas Mueller.
 - One more [ML course](https://github.com/diefimov/MTH594_MachineLearning) with very good materials.
 - [Implementations](https://github.com/rushter/MLAlgorithms) of many ML algorithms. Search for linear regression and logistic regression.
