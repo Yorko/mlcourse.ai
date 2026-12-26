@@ -4,8 +4,13 @@
  *
  * Usage:
  *   1. Open https://script.google.com and create a new project.
- *   2. Paste this file's contents and run `updateAllForms()`.
- *   3. Review execution logs for updated items and any manual follow-ups.
+ *   2. Paste this file and run previewForms1To4() to check the matches and keys.
+ *   3. Review the logs, then run updateForms1To4() to apply only those four quizzes.
+ *      updateAllForms() also updates the other assignments listed below.
+ *
+ * Assignments 01–04 use numbered title prefixes from the public forms. Keep
+ * the complete option lists: setChoices replaces every existing choice.
+ * Optional titles clarify the question and must still match on the next run.
  *
  * NOTE: Form edits require edit permission on each Google Form ID below.
  * Topic 07 could not be re-executed locally because `UCI HAR Dataset.zip`
@@ -18,48 +23,71 @@ const FORM_SPECS = [
     formId: "1uY7MpI2trKx6FLWZte0uVh3ULV4Cm_tDud0VDFGCOKg",
     questions: [
       {
-        match: "How many men and women",
-        options: ["21790 men and 10771 women"],
+        match: "1. How many men and women",
+        options: [
+          "10771 men and 21790 women",
+          "21790 men and 10771 women",
+          "21709 men and 10852 women",
+          "21970 men and 10591 women",
+        ],
         correct: ["21790 men and 10771 women"],
       },
       {
-        match: "average age",
-        options: ["36.86"],
+        match: "2. What is the average age",
+        options: ["35.00", "38.58", "36.86", "39.43"],
         correct: ["36.86"],
       },
       {
-        match: "percentage of German citizens",
-        options: ["0.42%"],
+        match: "3. What is the percentage of German citizens",
+        options: ["0.04%", "0.24%", "4.21%", "0.42%"],
         correct: ["0.42%"],
       },
+      // The solution computes both groups together; the form asks separately.
       {
-        match: "mean and standard deviation of age",
-        options: [">50K: 44 +- 10.5 years; <=50K: 37 +- 14.0 years"],
-        correct: [">50K: 44 +- 10.5 years; <=50K: 37 +- 14.0 years"],
+        match: "4. What are the mean and standard deviation of age",
+        options: ["44 ± 10.5 years", "37 ± 14.0 years", "44 ± 14.0 years", "39 ± 13.6 years"],
+        correct: ["44 ± 10.5 years"],
       },
       {
-        match: "at least higher education",
+        match: "5. What are the mean and standard deviation of age",
+        title: "5. What are the mean and standard deviation of age for those who earn 50K or less per year?",
+        options: ["37 ± 14.0 years", "38 ± 14.0 years", "39 ± 15.0 years", "40 ± 15.0 years"],
+        correct: ["37 ± 14.0 years"],
+      },
+      {
+        match: "6. Is it true that people who earn more than 50K",
+        title: "6. Is it true that people who earn more than 50K all have one of these education levels: Bachelors, Prof-school, Assoc-acdm, Assoc-voc, Masters, or Doctorate?",
         options: ["Yes", "No"],
         correct: ["No"],
       },
       {
-        match: "maximum age of men of",
-        options: ["82"],
+        match: "7. Find the maximum age of men",
+        options: ["78", "80", "82", "90"],
         correct: ["82"],
       },
       {
-        match: "married or single men",
+        match: "8. Among whom is the proportion",
         options: ["Married men", "Single men"],
         correct: ["Married men"],
       },
       {
-        match: "maximum number of hours",
-        options: ["99 hours/week, 85 people, 29% earn >50K"],
+        match: "9. What is the maximum number of hours",
+        options: [
+          "99 hours/week, 85 people, 25% earn >50K",
+          "99 hours/week, 85 people, 29% earn >50K",
+          "99 hours/week, 85 people, 71% earn >50K",
+          "98 hours/week, 85 people, 29% earn >50K",
+        ],
         correct: ["99 hours/week, 85 people, 29% earn >50K"],
       },
       {
-        match: "Japan",
-        options: ["<=50K: 41.00, >50K: 47.96"],
+        match: "10. Count the average time of work",
+        options: [
+          "<=50K: 47.96, >50K: 41.00",
+          "<=50K: 40.00, >50K: 45.00",
+          "<=50K: 41.00, >50K: 47.96",
+          "<=50K: 38.84, >50K: 45.47",
+        ],
         correct: ["<=50K: 41.00, >50K: 47.96"],
       },
     ],
@@ -69,7 +97,7 @@ const FORM_SPECS = [
     formId: "13cE_tSIb6hsScQvvWUJeu1MEHE5L6vnxQUbDYpXsf24",
     questions: [
       {
-        match: "How many men and women are present",
+        match: "1.1. How many men and women are present",
         options: [
           "45530 women and 24470 men",
           "45530 men and 24470 women",
@@ -79,27 +107,27 @@ const FORM_SPECS = [
         correct: ["45530 women and 24470 men"],
       },
       {
-        match: "Who more often report consuming alcohol",
+        match: "1.2. Who more often report consuming alcohol",
         options: ["women", "men"],
         correct: ["men"],
       },
       {
-        match: "rounded difference between the percentages of smokers",
+        match: "1.3. What's the rounded difference between the percentages",
         options: ["4", "16", "20", "24"],
         correct: ["20"],
       },
       {
-        match: "rounded difference between median values of age",
+        match: "1.4. What's the rounded difference between median values",
         options: ["5", "10", "15", "20"],
         correct: ["20"],
       },
       {
-        match: "ratio of these two fractions",
+        match: "1.5. Calculate fractions of ill people",
         options: ["1", "2", "3", "4"],
         correct: ["3"],
       },
       {
-        match: "Choose the correct statements",
+        match: "1.6. Choose the correct statements",
         type: "CHECKBOX",
         options: [
           "Median BMI in the sample is within boundaries of normal values.",
@@ -113,12 +141,12 @@ const FORM_SPECS = [
         ],
       },
       {
-        match: "What percent of the original data",
+        match: "1.7. What percent of the original data",
         options: ["8", "9", "10", "11"],
         correct: ["10"],
       },
       {
-        match: "strongest Pearson's correlation with the gender",
+        match: "2.1. Which pair of features has the strongest Pearson",
         options: [
           "Cardio, Cholesterol",
           "Height, Smoke",
@@ -128,7 +156,7 @@ const FORM_SPECS = [
         correct: ["Height, Smoke"],
       },
       {
-        match: "strongest Spearman rank correlation",
+        match: "2.2. Which pair of features has the strongest Spearman",
         options: [
           "Height, Weight",
           "Age, Weight",
@@ -140,7 +168,7 @@ const FORM_SPECS = [
         correct: ["Ap_hi, Ap_lo"],
       },
       {
-        match: "Why do these features have strong rank correlation",
+        match: "2.3. Why do these features have strong rank correlation",
         options: [
           "Inaccuracies in the data (data acquisition errors).",
           "Relation is wrong, these features should not be related.",
@@ -149,7 +177,7 @@ const FORM_SPECS = [
         correct: ["Nature of the data."],
       },
       {
-        match: "smallest age at which the number of people with CVD",
+        match: "2.4. What is the smallest age",
         options: ["44", "55", "64", "70"],
         correct: ["55"],
       },
@@ -159,27 +187,41 @@ const FORM_SPECS = [
     name: "Assignment 03 (Decision Trees)",
     formId: "1wfWYYoqXTkZNOPy1wpewACXaj2MZjBdLOL58htGWYBA",
     questions: [
-      { match: "entropy S0", options: ["0.985"], correct: ["0.985"] },
       {
-        match: "Looks_handsome",
-        options: ["S1 = 0.811, S2 = 0.918, IG = 0.128"],
-        correct: ["S1 = 0.811, S2 = 0.918, IG = 0.128"],
+        match: "3.1. What is the entropy S0",
+        options: ["0.811", "0.918", "0.985", "1.000"],
+        correct: ["0.985"],
       },
-      { match: "balls_left", options: ["0.961"], correct: ["0.961"] },
-      { match: "fair die", options: ["2.585"], correct: ["2.585"] },
       {
-        match: "information gain from splitting",
-        options: ["0.161"],
+        match: "3.2. Let's split the data",
+        title: "3.2. Let's split the data on Looks_handsome. Select the three correct values: entropy S1 for 1, entropy S2 for 0, and information gain IG (in bits).",
+        type: "CHECKBOX",
+        options: ["S1 = 0.811", "S1 = 0.918", "S2 = 0.811", "S2 = 0.918", "IG = 0.128", "IG = 0.161"],
+        correct: ["S1 = 0.811", "S2 = 0.918", "IG = 0.128"],
+      },
+      {
+        match: "3.3. What is the entropy",
+        options: ["0.592", "0.961", "0.993", "1.000"],
+        correct: ["0.961"],
+      },
+      {
+        match: "3.4. What is the entropy of a fair",
+        options: ["0", "1", "2.585", "3.125", "0.167"],
+        correct: ["2.585"],
+      },
+      {
+        match: "3.5. What is the information gain",
+        options: ["0.182", "0.175", "0.161", "0.158"],
         correct: ["0.161"],
       },
       {
-        match: "maximum tree depth of 3",
-        options: ["0.845"],
+        match: "3.6. What is the test set accuracy",
+        options: ["0.759", "0.845", "0.858", "0.862"],
         correct: ["0.845"],
       },
       {
-        match: "maximum depth of 9",
-        options: ["0.858"],
+        match: "3.7. What is the test set accuracy",
+        options: ["0.910", "0.858", "0.848", "0.791"],
         correct: ["0.858"],
       },
     ],
@@ -189,38 +231,49 @@ const FORM_SPECS = [
     formId: "1aHyK58W6oQmNaqEfvpLTpo6Cb0-ntnvJ18rZcvclkvw",
     questions: [
       {
-        match: "linear regression",
-        options: ["train: 0.558, test: 0.584"],
-        correct: ["train: 0.558, test: 0.584"],
+        match: "1. What are mean squared errors of model predictions",
+        options: ["0.558 and 0.584", "0.572 and 0.513", "0.612 and 0.624", "0.603 and 0.601"],
+        correct: ["0.558 and 0.584"],
       },
       {
-        match: "most influential on wine quality",
-        options: ["density"],
+        match: "2. Which feature",
+        options: ["alcohol", "residual sugar", "density", "volatile acidity"],
         correct: ["density"],
       },
       {
-        match: "least informative",
-        options: ["citric acid"],
+        match: "3. Which feature",
+        options: ["fixed acidity", "citric acid", "total sulfur dioxide", "density"],
         correct: ["citric acid"],
       },
       {
-        match: "tuned LASSO",
-        options: ["train: 0.558, test: 0.583"],
-        correct: ["train: 0.558, test: 0.583"],
+        match: "4. What are mean squared errors of tuned LASSO",
+        options: ["0.481 and 0.461", "0.558 and 0.583", "0.572 and 0.512", "0.437 and 0.429"],
+        correct: ["0.558 and 0.583"],
       },
       {
-        match: "RF model on the training set",
-        options: ["train: 0.053, cv: 0.414, test: 0.372"],
-        correct: ["train: 0.053, cv: 0.414, test: 0.372"],
+        // The scaler is fitted separately in each CV fold: 0.414648839 rounds to 0.415.
+        match: "5. What are mean squared errors of RF model",
+        options: [
+          "train: 0.053, cv: 0.372, holdout: 0.415",
+          "train: 0.054, cv: 0.398, holdout: 0.366",
+          "train: 0.558, cv: 0.560, holdout: 0.583",
+          "train: 0.053, cv: 0.415, holdout: 0.372",
+        ],
+        correct: ["train: 0.053, cv: 0.415, holdout: 0.372"],
       },
       {
-        match: "tuned RF model",
-        options: ["cv: 0.398, test: 0.366"],
-        correct: ["cv: 0.398, test: 0.366"],
+        match: "6. What are mean squared errors of tuned RF model",
+        options: [
+          "cv: 0.415, holdout: 0.372",
+          "cv: 0.366, holdout: 0.398",
+          "cv: 0.398, holdout: 0.366",
+          "cv: 0.054, holdout: 0.366",
+        ],
+        correct: ["cv: 0.398, holdout: 0.366"],
       },
       {
-        match: "most important feature",
-        options: ["alcohol"],
+        match: "7. What is the most important feature",
+        options: ["density", "volatile acidity", "free sulfur dioxide", "alcohol"],
         correct: ["alcohol"],
       },
     ],
@@ -455,46 +508,81 @@ const FORM_SPECS = [
   },
 ];
 
+function previewForms1To4() {
+  syncForms_(FORM_SPECS.slice(0, 4), true);
+}
+
+function updateForms1To4() {
+  syncForms_(FORM_SPECS.slice(0, 4), false);
+}
+
 function updateAllForms() {
-  for (const spec of FORM_SPECS) {
-    Logger.log(`=== Updating ${spec.name} (${spec.formId}) ===`);
+  syncForms_(FORM_SPECS, false);
+}
+
+// Google Forms titles sometimes contain nonbreaking spaces or curly quotes.
+function normalizeTitle_(title) {
+  return title.replace(/\s+/g, " ").replace(/[‘’]/g, "'").trim().toLowerCase();
+}
+
+function syncForms_(specs, preview) {
+  for (const spec of specs) {
+    Logger.log(`=== ${preview ? "Preview" : "Update"}: ${spec.name} ===`);
     const form = FormApp.openById(spec.formId);
     const items = form.getItems();
+    const used = new Set();
+    const changes = [];
 
+    // Validate the whole quiz before changing any of its items.
     for (const q of spec.questions) {
-      const needle = q.match.toLowerCase();
-      const item = items.find((it) =>
-        it.getTitle().toLowerCase().includes(needle)
-      );
-      if (!item) {
-        Logger.log(`  [MISS] No item matching: "${q.match}"`);
+      const needle = normalizeTitle_(q.match);
+      const numbered = /^\d+\./.test(needle);
+      const matches = items.filter((item) => {
+        const title = normalizeTitle_(item.getTitle());
+        // Later assignments still use unnumbered fragments.
+        return numbered ? title.startsWith(needle) : title.includes(needle);
+      });
+      if (matches.length !== 1 || used.has(matches[0])) {
+        Logger.log(`  [SKIP] Expected one unused item for "${q.match}"; found ${matches.length}.`);
         continue;
       }
 
-      const itemType = item.getType();
-      if (itemType === FormApp.ItemType.CHECKBOX) {
-        const cb = item.asCheckboxItem();
-        cb.setChoices(
-          q.options.map((opt) => cb.createChoice(opt, q.correct.includes(opt)))
-        );
-        Logger.log(`  [OK-CB] Updated "${item.getTitle()}"`);
-      } else if (itemType === FormApp.ItemType.MULTIPLE_CHOICE) {
-        if (q.correct.length > 1) {
-          Logger.log(
-            `  [SKIP] "${item.getTitle()}" is MULTIPLE_CHOICE but has ${q.correct.length} correct answers (change item type to Checkbox in Google Forms)`
-          );
-          continue;
-        }
-        const mc = item.asMultipleChoiceItem();
-        mc.setChoices(
-          q.options.map((opt) => mc.createChoice(opt, q.correct.includes(opt)))
-        );
-        Logger.log(`  [OK-MC] Updated "${item.getTitle()}"`);
-      } else {
-        Logger.log(
-          `  [SKIP] Item "${item.getTitle()}" has unsupported type ${itemType}`
-        );
+      const item = matches[0];
+      used.add(item);
+      const type = item.getType();
+      const checkbox = type === FormApp.ItemType.CHECKBOX;
+      if ((!checkbox && type !== FormApp.ItemType.MULTIPLE_CHOICE) ||
+          (numbered && checkbox !== (q.type === "CHECKBOX")) ||
+          (!checkbox && q.correct.length !== 1)) {
+        Logger.log(`  [SKIP] Unexpected item type ${type} for "${q.match}".`);
+        continue;
       }
+      if (new Set(q.options).size !== q.options.length ||
+          !q.correct.length || q.correct.length >= q.options.length ||
+          !q.correct.every((answer) => q.options.includes(answer)) ||
+          (q.title && !normalizeTitle_(q.title).startsWith(needle))) {
+        Logger.log(`  [SKIP] Invalid options, answer key or replacement title for "${q.match}".`);
+        continue;
+      }
+      const question = checkbox ? item.asCheckboxItem() : item.asMultipleChoiceItem();
+      changes.push({ question, q });
+    }
+
+    if (changes.length !== spec.questions.length) {
+      Logger.log(`  [SKIP] Incomplete match for ${spec.name}; no edits made to this form.`);
+      continue;
+    }
+    for (const { question, q } of changes) {
+      const title = q.title || question.getTitle();
+      if (preview) {
+        Logger.log(`  [PREVIEW] ${title}\nOptions: ${q.options.join(" | ")}\nCorrect: ${q.correct.join(" | ")}`);
+        continue;
+      }
+      question.setChoices(
+        q.options.map((opt) => question.createChoice(opt, q.correct.includes(opt)))
+      );
+      if (q.title && question.getTitle() !== q.title) question.setTitle(q.title);
+      Logger.log(`  [OK] ${title}`);
     }
   }
 }
