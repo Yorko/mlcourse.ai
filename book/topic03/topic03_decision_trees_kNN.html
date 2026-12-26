@@ -1,0 +1,2468 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Topic 3. Classification, Decision Trees and k Nearest Neighbors &#8212; mlcourse.ai</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-CN7ZN59CQB"></script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'book/topic03/topic03_decision_trees_kNN';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/youtube-preview.js?v=08500e2c"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://c6.patreon.com/becomePatronButton.bundle.js"></script>
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Video Lecture 3. Decision trees" href="videolecture03.html" />
+    <link rel="prev" title="Topic 3. Classification, Decision Trees, and k Nearest Neighbors" href="topic03_intro.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-light" alt="mlcourse.ai - Home"/>
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-dark pst-js-only" alt="mlcourse.ai - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    mlcourse.ai — Open Machine Learning Course
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Prerequisites</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/python.html">Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/math.html">Math</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/software_devops.html">Software &amp; DevOps</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 1</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic01/topic01_intro.html">Topic 1 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/topic01_pandas_data_analysis.html">Exploratory data analysis with Pandas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/videolecture01.html">Videolecture 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/assignment01_pandas_uci_adult.html">Demo Assignment 1 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/assignment01_pandas_uci_adult_solution.html">Demo Assignment 1 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/bonus_assignment01_pandas_olympics.html">Bonus Assignment 1</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 2</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_intro.html">Topic 2 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_visual_data_analysis.html">Visual Data Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_additional_seaborn_matplotlib_plotly.html">Seaborn, Matplotlib, Plotly</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/videolecture02.html">Videolecture 2</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data.html">Demo Assignment 2 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data_solution.html">Demo Assignment 2 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/bonus_assignment02_visual_analysis.html">Bonus Assignment 2</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 3</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topic03_intro.html">Topic 3 Intro</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Classification, Decision Trees &amp; k Nearest Neighbors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="videolecture03.html">Videolecture 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment03_decision_trees.html">Demo Assignment 3 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment03_decision_trees_solution.html">Demo Assignment 3 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bonus_assignment03_decision_trees.html">Bonus Assignment 3</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 4</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic04_intro.html">Topic 4 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html">Ordinary Least Squares</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part2_logit_likelihood_learning.html">Linear classification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part3_regul_example.html">An illustrative example of logistic regression regularization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part4_good_bad_logit_movie_reviews_XOR.html">When logistic regression is good and when it is not</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part5_valid_learning_curves.html">Validation and learning curves</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/videolecture04.html">Videolecture 4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine.html">Demo Assignment 4 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine_solution.html">Demo Assignment 4 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/bonus_assignment04_alice_baselines.html">Bonus Assignment 4</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 5</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic05_intro.html">Topic 5 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part1_bagging.html">Bagging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part2_random_forest.html">Random Forest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part3_feature_importance.html">Feature importance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/videolecture05.html">Videolecture 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring.html">Demo Assignment 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring_solution.html">Demo Assignment 5 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/bonus_assignment05_logreg_rf.html">Bonus Assignment 5</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 6</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic06/topic06_intro.html">Topic 6 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/topic6_feature_engineering_feature_selection.html">Feature engineering &amp; feature selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/demo_assignment06.html">Demo Assignment 6 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/bonus_assignment06.html">Bonus Assignment 6</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 7</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic07_intro.html">Topic 7 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic7_pca_clustering.html">Unsupervised learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/videolecture07.html">Videolecture 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning.html">Demo Assignment 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning_solution.html">Demo Assignment 7 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/bonus_assignment07.html">Bonus Assignment 7</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 8</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic08/topic08_intro.html">Topic 8 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/topic08_sgd_hashing_vowpal_wabbit.html">Vowpal Wabbit: Learning with Gigabytes of Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/videolecture08.html">Videolecture 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/assignment08_implement_sgd_regressor.html">Demo Assignment 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/assignment08_implement_sgd_regressor_solution.html">Demo Assignment 8 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/bonus_assignment08.html">Bonus Assignment 8</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 9</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic09_intro.html">Topic 9 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part1_time_series_python.html">Topic 9. Part 1. Time series analysis in Python</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part2_facebook_prophet.html">Predicting the future with Facebook Prophet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/videolecture09.html">Videolecture 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series.html">Demo Assignment 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series_solution.html">Demo Assignment 9 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/bonus_assignment09.html">Bonus Assignment 9</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 10</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic10/topic10_intro.html">Topic 10 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/topic10_gradient_boosting.html">Gradient boosting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/videolecture10.html">Videolecture 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/assignment10_flight_delays_kaggle.html">Demo Assignment 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/bonus_assignment10.html">Bonus Assignment 10</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">About the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../extra/tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/rating.html">Rating</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/resources.html">Resources</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/contributors.html">Contributors</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/edit/main/mlcourse_ai_jupyter_book/book/topic03/topic03_decision_trees_kNN.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/issues/new?title=Issue%20on%20page%20%2Fbook/topic03/topic03_decision_trees_kNN.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/book/topic03/topic03_decision_trees_kNN.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Topic 3. Classification, Decision Trees and k Nearest Neighbors</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#introduction">1. Introduction</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example">Example</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-tree">2. Decision Tree</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-to-build-a-decision-tree">How to Build a Decision Tree</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#entropy">Entropy</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#toy-example">Toy Example</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tree-building-algorithm">Tree-building Algorithm</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#other-quality-criteria-for-splits-in-classification-problems">Other Quality Criteria for Splits in Classification Problems</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Example</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#how-can-we-read-such-a-tree">How can we “read” such a tree?</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-a-decision-tree-works-with-numerical-features">How a Decision Tree Works with Numerical Features</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crucial-tree-parameters">Crucial Tree Parameters</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#class-decisiontreeclassifier-in-scikit-learn">Class DecisionTreeClassifier in Scikit-learn</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-tree-in-a-regression-problem">Decision Tree in a Regression Problem</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Example</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nearest-neighbors-method">3. Nearest Neighbors Method</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nearest-neighbors-method-in-real-applications">Nearest Neighbors Method in Real Applications</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#class-kneighborsclassifier-in-scikit-learn">Class <code class="docutils literal notranslate"><span class="pre">KNeighborsClassifier</span></code> in Scikit-learn</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-model-parameters-and-cross-validation">4. Choosing Model Parameters and Cross-Validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#application-examples-and-complex-cases">5. Application Examples and Complex Cases</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-trees-and-nearest-neighbors-method-in-a-customer-churn-prediction-task">Decision trees and nearest neighbors method in a customer churn prediction task</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#complex-case-for-decision-trees">Complex Case for Decision Trees</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-trees-and-k-nn-for-handwritten-digit-recognition">Decision Trees and k-NN for Handwritten Digit Recognition</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#complex-case-for-the-nearest-neighbors-method">Complex Case for the Nearest Neighbors Method</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pros-and-cons-of-decision-trees-and-the-nearest-neighbors-method">6. Pros and Cons of Decision Trees and the Nearest Neighbors Method</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-trees">Decision trees</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-nearest-neighbors-method">The nearest neighbors method</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-resources">7. Useful resources</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="topic-3-classification-decision-trees-and-k-nearest-neighbors">
+<span id="topic03"></span><h1><a class="toc-backref" href="#id3" role="doc-backlink">Topic 3. Classification, Decision Trees and k Nearest Neighbors</a><a class="headerlink" href="#topic-3-classification-decision-trees-and-k-nearest-neighbors" title="Link to this heading">#</a></h1>
+<figure class="align-default">
+<img alt="../../_images/ods_stickers.jpg" src="../../_images/ods_stickers.jpg" />
+</figure>
+<p><strong><a class="reference external" href="https://mlcourse.ai">mlcourse.ai</a> – Open Machine Learning Course</strong></p>
+<p>Author: <a class="reference external" href="https://yorko.github.io">Yury Kashnitsky</a>. Translated and edited by <a class="reference external" href="https://www.linkedin.com/in/christinabutsko/">Christina Butsko</a>, Gleb Filatov, and <a class="reference external" href="https://www.linkedin.com/in/yuanyuanpao/">Yuanyuan Pao</a>. This material is subject to the terms and conditions of the <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons CC BY-NC-SA 4.0</a> license. Free use is permitted for any non-commercial purpose.</p>
+<section id="article-outline">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Article outline</a><a class="headerlink" href="#article-outline" title="Link to this heading">#</a></h2>
+<nav class="contents" id="contents">
+<p class="topic-title">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#topic-3-classification-decision-trees-and-k-nearest-neighbors" id="id3">Topic 3. Classification, Decision Trees and k Nearest Neighbors</a></p>
+<ul>
+<li><p><a class="reference internal" href="#article-outline" id="id4">Article outline</a></p></li>
+<li><p><a class="reference internal" href="#introduction" id="id5">1. Introduction</a></p>
+<ul>
+<li><p><a class="reference internal" href="#example" id="id6">Example</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#decision-tree" id="id7">2. Decision Tree</a></p>
+<ul>
+<li><p><a class="reference internal" href="#how-to-build-a-decision-tree" id="id8">How to Build a Decision Tree</a></p>
+<ul>
+<li><p><a class="reference internal" href="#entropy" id="id9">Entropy</a></p></li>
+<li><p><a class="reference internal" href="#toy-example" id="id10">Toy Example</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#tree-building-algorithm" id="id11">Tree-building Algorithm</a></p></li>
+<li><p><a class="reference internal" href="#other-quality-criteria-for-splits-in-classification-problems" id="id12">Other Quality Criteria for Splits in Classification Problems</a></p>
+<ul>
+<li><p><a class="reference internal" href="#id1" id="id13">Example</a></p></li>
+<li><p><a class="reference internal" href="#how-can-we-read-such-a-tree" id="id14">How can we “read” such a tree?</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#how-a-decision-tree-works-with-numerical-features" id="id15">How a Decision Tree Works with Numerical Features</a></p></li>
+<li><p><a class="reference internal" href="#crucial-tree-parameters" id="id16">Crucial Tree Parameters</a></p></li>
+<li><p><a class="reference internal" href="#class-decisiontreeclassifier-in-scikit-learn" id="id17">Class DecisionTreeClassifier in Scikit-learn</a></p></li>
+<li><p><a class="reference internal" href="#decision-tree-in-a-regression-problem" id="id18">Decision Tree in a Regression Problem</a></p>
+<ul>
+<li><p><a class="reference internal" href="#id2" id="id19">Example</a></p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#nearest-neighbors-method" id="id20">3. Nearest Neighbors Method</a></p>
+<ul>
+<li><p><a class="reference internal" href="#nearest-neighbors-method-in-real-applications" id="id21">Nearest Neighbors Method in Real Applications</a></p></li>
+<li><p><a class="reference internal" href="#class-kneighborsclassifier-in-scikit-learn" id="id22">Class <code class="docutils literal notranslate"><span class="pre">KNeighborsClassifier</span></code> in Scikit-learn</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#choosing-model-parameters-and-cross-validation" id="id23">4. Choosing Model Parameters and Cross-Validation</a></p></li>
+<li><p><a class="reference internal" href="#application-examples-and-complex-cases" id="id24">5. Application Examples and Complex Cases</a></p>
+<ul>
+<li><p><a class="reference internal" href="#decision-trees-and-nearest-neighbors-method-in-a-customer-churn-prediction-task" id="id25">Decision trees and nearest neighbors method in a customer churn prediction task</a></p></li>
+<li><p><a class="reference internal" href="#complex-case-for-decision-trees" id="id26">Complex Case for Decision Trees</a></p></li>
+<li><p><a class="reference internal" href="#decision-trees-and-k-nn-for-handwritten-digit-recognition" id="id27">Decision Trees and k-NN for Handwritten Digit Recognition</a></p></li>
+<li><p><a class="reference internal" href="#complex-case-for-the-nearest-neighbors-method" id="id28">Complex Case for the Nearest Neighbors Method</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#pros-and-cons-of-decision-trees-and-the-nearest-neighbors-method" id="id29">6. Pros and Cons of Decision Trees and the Nearest Neighbors Method</a></p>
+<ul>
+<li><p><a class="reference internal" href="#decision-trees" id="id30">Decision trees</a></p></li>
+<li><p><a class="reference internal" href="#the-nearest-neighbors-method" id="id31">The nearest neighbors method</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#useful-resources" id="id32">7. Useful resources</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+</section>
+<section id="introduction">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">1. Introduction</a><a class="headerlink" href="#introduction" title="Link to this heading">#</a></h2>
+<p>Before we dive into the material for this week’s article, let’s talk about the kind of problem that we are going to solve and its place in the exciting field of machine learning. T. Mitchell’s book “Machine Learning” (1997) gives a classic, general definition of machine learning as follows:</p>
+<blockquote>
+<div><p>A computer program is said to learn from experience E with respect to some class of tasks T and performance measure P, if its performance at tasks in T, as measured by P, improves with experience E.</p>
+</div></blockquote>
+<p>In the various problem settings T, P, and E can refer to completely different things. Some of the most popular tasks T in machine learning are the following:</p>
+<ul class="simple">
+<li><p>classification of an instance to one of the categories based on its features;</p></li>
+<li><p>regression – prediction of a numerical target feature based on other features of an instance;</p></li>
+<li><p>clustering – identifying partitions of instances based on the features of these instances so that the members within the groups are more similar to each other than those in the other groups;</p></li>
+<li><p>anomaly detection – search for instances that are “greatly dissimilar” to the rest of the sample or to some group of instances;</p></li>
+<li><p>and so many more.</p></li>
+</ul>
+<p>A good overview is provided in the “Machine Learning basics” chapter of <a class="reference external" href="https://www.deeplearningbook.org">“Deep Learning”</a> (by Ian Goodfellow, Yoshua Bengio, Aaron Courville, 2016).</p>
+<p>Experience E refers to data (we can’t go anywhere without it). Machine learning algorithms can be divided into those that are trained in supervised or unsupervised manner. In unsupervised learning tasks, one has a set consisting of instances described by a set of features. In supervised learning problems, there’s also a target variable, which is what we would like to be able to predict, known for each instance in a training set.</p>
+<section id="example">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">Example</a><a class="headerlink" href="#example" title="Link to this heading">#</a></h3>
+<p>Classification and regression are supervised learning problems. For example, as a credit institution, we may want to predict loan defaults based on the data accumulated about our clients. Here, the experience E is the available training data: a set of instances (clients), a collection of features (such as age, salary, type of loan, past loan defaults, etc.) for each, and a target variable (whether they defaulted on the loan). This target variable is just a fact of loan default (1 or 0), so recall that this is a (binary) classification problem. If you were instead predicting by how much time the loan payment is overdue, this would become a regression problem.</p>
+<p>Finally, the third term used in the definition of machine learning is a metric of the algorithm’s performance evaluation P. Such metrics differ for various problems and algorithms, and we’ll discuss them as we study new algorithms. For now, we’ll refer to a simple metric for classification algorithms, the proportion of correct answers – accuracy – on the test set.</p>
+<p>Let’s take a look at two supervised learning problems: classification and regression.</p>
+</section>
+</section>
+<section id="decision-tree">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">2. Decision Tree</a><a class="headerlink" href="#decision-tree" title="Link to this heading">#</a></h2>
+<p>We begin our overview of classification and regression methods with one of the most popular ones – a decision tree. Decision trees are used in everyday life decisions, not just in machine learning. Flow diagrams are actually visual representations of decision trees. For example, Higher School of Economics publishes information diagrams to make the lives of its employees easier. Here is a snippet of instructions for publishing a paper on the Institution portal.</p>
+<figure class="align-default" id="topic3-hse-instruction">
+<a class="reference internal image-reference" href="../../_images/topic3_hse_instruction.png"><img alt="../../_images/topic3_hse_instruction.png" src="../../_images/topic3_hse_instruction.png" style="width: 600px;" />
+</a>
+</figure>
+<p>In terms of machine learning, one can see it as a simple classifier that determines the appropriate form of publication (book, article, chapter of the book, preprint, publication in the “Higher School of Economics and the Media”) based on the content (book, pamphlet, paper), type of journal, original publication type (scientific journal, proceedings), etc.</p>
+<p>A decision tree is often a generalization of the experts’ experience, a means of sharing knowledge of a particular process. For example, before the introduction of scalable machine learning algorithms, the credit scoring task in the banking sector was solved by experts. The decision to grant a loan was made on the basis of some intuitively (or empirically) derived rules that could be represented as a decision tree.</p>
+<figure class="align-default" id="credit-scoring-toy-tree-english-png">
+<a class="reference internal image-reference" href="../../_images/credit_scoring_toy_tree_english.png"><img alt="../../_images/credit_scoring_toy_tree_english.png" src="../../_images/credit_scoring_toy_tree_english.png" style="width: 444px;" />
+</a>
+</figure>
+<p>In our next case, we solve a binary classification problem (approve/deny a loan) based on the “Age”, “Home-ownership”, “Income”, and “Education” features.</p>
+<p>To make a prediction, start at the root and follow the branch that matches each answer until you reach a leaf. In the diagram, an applicant over 40 who owns no real estate and has an income of <strong>5,000 or less</strong> is declined. Notice that equality follows the “No” branch of “Income &gt; 5 K”.</p>
+<p>A small tree makes it easy to explain a prediction. A learned tree differs from this hand-drawn example in one important way: it chooses its questions from the training data. One influential algorithm for learning classification trees, C4.5, heads the list in Wu et al., <em>Top 10 algorithms in data mining</em> (Knowledge and Information Systems, 2008, DOI: <code class="docutils literal notranslate"><span class="pre">10.1007/s10115-007-0114-2</span></code>).</p>
+<section id="how-to-build-a-decision-tree">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">How to Build a Decision Tree</a><a class="headerlink" href="#how-to-build-a-decision-tree" title="Link to this heading">#</a></h3>
+<p>Earlier, we saw that the decision to grant a loan is made based on age, assets, income, and other variables. But what variable to look at first? Let’s discuss a simple example where all the variables are binary.</p>
+<p>In “20 Questions”, one player thinks of a celebrity and the other asks yes-or-no questions. If all candidates are equally likely, a question that divides them in half gives the most information about the person’s identity. Asking “Is it Angelina Jolie?” usually rules out just one candidate.</p>
+<p>In classification we want to guess a <strong>label</strong>, not identify an individual. An even split is useless if both halves have the same class proportions as the parent. How can we measure what a question tells us about the label?</p>
+<section id="entropy">
+<h4><a class="toc-backref" href="#id9" role="doc-backlink">Entropy</a><a class="headerlink" href="#entropy" title="Link to this heading">#</a></h4>
+<p>For <span class="math notranslate nohighlight">\(K\)</span> possible classes with probabilities <span class="math notranslate nohighlight">\(p_1,\ldots,p_K\)</span>, Shannon entropy in bits is</p>
+<div class="math notranslate nohighlight">
+\[S = -\sum_{k=1}^{K}p_k \log_2 p_k.\]</div>
+<p>We take <span class="math notranslate nohighlight">\(0\log_2 0=0\)</span> by continuity. At a tree node we estimate each <span class="math notranslate nohighlight">\(p_k\)</span> by the fraction of samples in class <span class="math notranslate nohighlight">\(k\)</span>. Entropy is zero if all samples have the same label and reaches its maximum, <span class="math notranslate nohighlight">\(\log_2 K\)</span>, when all classes are equally likely.</p>
+</section>
+<section id="toy-example">
+<h4><a class="toc-backref" href="#id10" role="doc-backlink">Toy Example</a><a class="headerlink" href="#toy-example" title="Link to this heading">#</a></h4>
+<p>To illustrate how entropy can help us identify good features for building a decision tree, let’s look at a toy example. We will predict the color of the ball based on its position.</p>
+<figure class="align-default" id="decision-tree3">
+<a class="reference internal image-reference" href="../../_images/decision_tree3.png"><img alt="../../_images/decision_tree3.png" src="../../_images/decision_tree3.png" style="width: 444px;" />
+</a>
+</figure>
+<p>The balls occupy positions <span class="math notranslate nohighlight">\(0\)</span> through <span class="math notranslate nohighlight">\(19\)</span>. There are 9 blue and 11 yellow balls. If we pick one uniformly at random, the entropy of its color is</p>
+<div class="math notranslate nohighlight">
+\[S_0 = -\frac{9}{20}\log_2\frac{9}{20}-\frac{11}{20}\log_2\frac{11}{20} \approx 0.993.\]</div>
+<p>How much does knowing the answer to <span class="math notranslate nohighlight">\(x\leq 12\)</span> tell us about the color?</p>
+<figure class="align-default" id="topic3-entropy-balls2">
+<img alt="../../_images/topic3_entropy_balls2.png" src="../../_images/topic3_entropy_balls2.png" />
+</figure>
+<p>The left group has 8 blue and 5 yellow balls, so its entropy is <span class="math notranslate nohighlight">\(S_1 = -\frac{8}{13}\log_2\frac{8}{13}-\frac{5}{13}\log_2\frac{5}{13}\approx 0.961\)</span>. The right group has 1 blue and 6 yellow balls, giving <span class="math notranslate nohighlight">\(S_2 = -\frac{1}{7}\log_2\frac{1}{7}-\frac{6}{7}\log_2\frac{6}{7}\approx 0.592\)</span>.</p>
+<p>Both children happen to have lower entropy than the parent here. In general, one child can be more uncertain. <strong>Information gain</strong> measures the decrease in entropy <em>on average</em>, weighting each child by its share of the <span class="math notranslate nohighlight">\(N\)</span> samples at the parent. If question <span class="math notranslate nohighlight">\(Q\)</span> creates <span class="math notranslate nohighlight">\(q\)</span> groups of sizes <span class="math notranslate nohighlight">\(N_i\)</span> and entropies <span class="math notranslate nohighlight">\(S_i\)</span>, then</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{IG}(Q) = S_0 - \sum_{i=1}^{q}\frac{N_i}{N}S_i.\]</div>
+<p>Using the unrounded entropies, we get</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{IG}(x \leq 12) = S_0 - \frac{13}{20}S_1 - \frac{7}{20}S_2 \approx 0.161\text{ bits}.\]</div>
+<p>This is the largest gain among the 19 possible cuts between adjacent balls. Let’s keep splitting until every group contains just one color.</p>
+<figure class="align-default" id="topic3-credit-scoring-entropy">
+<img alt="../../_images/topic3_credit_scoring_entropy.png" src="../../_images/topic3_credit_scoring_entropy.png" />
+</figure>
+<p>The right group needs just one more split, at <span class="math notranslate nohighlight">\(x\leq 18\)</span>. On the left, successively choosing the largest gain gives splits at <span class="math notranslate nohighlight">\(x\leq 8\)</span>, <span class="math notranslate nohighlight">\(x\leq 4\)</span> and <span class="math notranslate nohighlight">\(x\leq 0\)</span>. Each leaf now contains just one color and has entropy zero.</p>
+<p>The resulting tree classifies all 20 training balls correctly. That alone tells us little about new balls. If some labels are noisy, a smaller tree might generalize better.</p>
+</section>
+</section>
+<section id="tree-building-algorithm">
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">Tree-building Algorithm</a><a class="headerlink" href="#tree-building-algorithm" title="Link to this heading">#</a></h3>
+<p>Count the color changes from left to right. There are five, so we need at least six intervals of constant color. Each threshold split adds one interval. The diagram therefore uses the fewest possible splits (five), but its longest path asks <strong>four</strong> questions. Can we do better on depth?</p>
+<p>Yes. Split first at <span class="math notranslate nohighlight">\(x\leq 8\)</span>, then at <span class="math notranslate nohighlight">\(x\leq 4\)</span> on the left and <span class="math notranslate nohighlight">\(x\leq 12\)</span> on the right. The two remaining mixed intervals need just one more question each (<span class="math notranslate nohighlight">\(x\leq 0\)</span> and <span class="math notranslate nohighlight">\(x\leq 18\)</span>, respectively). This tree has depth three, the minimum because a binary tree of depth two has at most four leaves.</p>
+<p>This illustrates the trade-off in <strong>greedy</strong> learning: the best immediate split need not give the shallowest tree. ID3 uses information gain. C4.5 first filters out splits with too little gain, then compares the remaining splits by <em>gain ratio</em>: information gain divided by the entropy of the branch probabilities. This helps counter the preference of information gain for features with many distinct values. Scikit-learn builds binary trees with a CART-style algorithm. Here is the idea in pseudocode:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>build(samples):
+    if the node is pure, a stopping rule applies, or no split is valid:
+        return a leaf predicting the most frequent class
+    choose the split with the largest weighted impurity decrease
+    partition samples into left and right using that split
+    return a node with that split and children build(left), build(right)
+</pre></div>
+</div>
+</section>
+<section id="other-quality-criteria-for-splits-in-classification-problems">
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">Other Quality Criteria for Splits in Classification Problems</a><a class="headerlink" href="#other-quality-criteria-for-splits-in-classification-problems" title="Link to this heading">#</a></h3>
+<p>We can replace entropy in the split calculation with another measure of node impurity. Two examples are:</p>
+<ul class="simple">
+<li><p><strong>Gini impurity</strong>: <span class="math notranslate nohighlight">\(G = 1-\sum_k p_k^2\)</span>. This is the probability that two labels drawn independently from the node’s class distribution differ.</p></li>
+<li><p><strong>Misclassification error</strong>: <span class="math notranslate nohighlight">\(E = 1-\max_k p_k\)</span>. This is the fraction of errors if we predict the most common class throughout the node.</p></li>
+</ul>
+<p>We want to <strong>minimize</strong> the weighted average impurity of the children, or equivalently maximize the decrease from the parent. Misclassification error can miss improvements: if both children keep the same majority class as the parent, the weighted error does not change, even when their class proportions differ.</p>
+<p>For two classes, write <span class="math notranslate nohighlight">\(p\)</span> for the probability of the positive class and <span class="math notranslate nohighlight">\(1-p\)</span> for the other probability. Then</p>
+<div class="math notranslate nohighlight">
+\[S = -p\log_2 p -(1-p)\log_2(1-p),\]</div>
+<div class="math notranslate nohighlight">
+\[G = 1-p^2-(1-p)^2 = 2p(1-p).\]</div>
+<p>Entropy peaks at 1 bit and Gini impurity at 0.5, both at <span class="math notranslate nohighlight">\(p=0.5\)</span>. Doubling Gini impurity makes the shapes easier to compare. The curves look similar, but entropy changes more sharply near the endpoints and the two criteria can select different splits.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">sns</span><span class="o">.</span><span class="n">set_theme</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">101</span><span class="p">)</span>
+<span class="n">gini</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span>
+<span class="n">error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span>
+<span class="c1"># At the two pure nodes entropy is zero. Only take logs in the interior.</span>
+<span class="n">entropy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">entropy</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">gini</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Gini"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">gini</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"2 × Gini"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">entropy</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Entropy"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Error"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">error</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"2 × error"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Positive class probability p"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Impurity"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">();</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/4fa534527bcf30ccf5f60cea682d25975f2445da09dae21669acf0ea47c58cf0.png" src="../../_images/4fa534527bcf30ccf5f60cea682d25975f2445da09dae21669acf0ea47c58cf0.png" />
+</div>
+</div>
+<section id="id1">
+<h4><a class="toc-backref" href="#id13" role="doc-backlink">Example</a><a class="headerlink" href="#id1" title="Link to this heading">#</a></h4>
+<p>Let’s consider fitting a decision tree to some synthetic data. We will generate samples from two classes, both normal distributions but with different means.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">RandomState</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">train_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">))]</span>
+<span class="n">train_labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The red and yellow points overlap. For equally likely classes with these means, <span class="math notranslate nohighlight">\((0,0)\)</span> and <span class="math notranslate nohighlight">\((2,2)\)</span>, and the same identity covariance matrix, the best rule for minimizing the probability of error is to pick the closer mean. Equating the squared distances gives the straight line <span class="math notranslate nohighlight">\(x_1+x_2=2\)</span>. Even this optimal boundary will misclassify some points.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">train_data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
+    <span class="n">train_data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="n">c</span><span class="o">=</span><span class="n">train_labels</span><span class="p">,</span>
+    <span class="n">s</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">cmap</span><span class="o">=</span><span class="s2">"autumn"</span><span class="p">,</span>
+    <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">));</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/b25117ce8056e8f5e80ae14617913b499cbe6ca8d3b234c84210969f6684bad8.png" src="../../_images/b25117ce8056e8f5e80ae14617913b499cbe6ca8d3b234c84210969f6684bad8.png" />
+</div>
+</div>
+<p>How closely can a tree approximate this diagonal line using only horizontal and vertical cuts? We’ll limit it to three questions per path with <code class="docutils literal notranslate"><span class="pre">max_depth=3</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span><span class="p">,</span> <span class="n">plot_tree</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_grid</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="mi">400</span><span class="p">):</span>
+    <span class="c1"># Keep the number of predictions fixed even if the feature ranges grow.</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">high</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">low</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">high</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">resolution</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">low</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">high</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">resolution</span><span class="p">),</span>
+    <span class="p">)</span>
+
+<span class="n">clf_tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">criterion</span><span class="o">=</span><span class="s2">"entropy"</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+
+<span class="c1"># training the tree</span>
+<span class="n">clf_tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_data</span><span class="p">,</span> <span class="n">train_labels</span><span class="p">)</span>
+
+<span class="c1"># some code to depict separating surface</span>
+<span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">get_grid</span><span class="p">(</span><span class="n">train_data</span><span class="p">)</span>
+<span class="n">predicted</span> <span class="o">=</span> <span class="n">clf_tree</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">xx</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">yy</span><span class="o">.</span><span class="n">ravel</span><span class="p">()])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">xx</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="n">predicted</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"autumn"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">train_data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
+    <span class="n">train_data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="n">c</span><span class="o">=</span><span class="n">train_labels</span><span class="p">,</span>
+    <span class="n">s</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">cmap</span><span class="o">=</span><span class="s2">"autumn"</span><span class="p">,</span>
+    <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span>
+<span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/3a82aa06b3fb590b4d174e3505373c361bd2699744062e585f1d0313e3644755.png" src="../../_images/3a82aa06b3fb590b4d174e3505373c361bd2699744062e585f1d0313e3644755.png" />
+</div>
+</div>
+<p>The tree divides the plane into eight rectangles, one per leaf. Adjacent rectangles may have the same predicted class, so not every cut is visible in the color plot. Let’s display the fitted tree itself.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">show_tree</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">feature_names</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>
+    <span class="n">plot_tree</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">feature_names</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">feature_names</span><span class="p">),</span> <span class="n">filled</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="n">max_depth</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+
+<span class="n">show_tree</span><span class="p">(</span><span class="n">clf_tree</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/4f2f53ac38005b1009d8de149eeaa3b3aaa0d22340ceeccae42f3d59630c67f3.png" src="../../_images/4f2f53ac38005b1009d8de149eeaa3b3aaa0d22340ceeccae42f3d59630c67f3.png" />
+</div>
+</div>
+</section>
+<section id="how-can-we-read-such-a-tree">
+<h4><a class="toc-backref" href="#id14" role="doc-backlink">How can we “read” such a tree?</a><a class="headerlink" href="#how-can-we-read-such-a-tree" title="Link to this heading">#</a></h4>
+<p>The root contains 100 examples of each class, so <span class="math notranslate nohighlight">\(S=1\)</span> bit. Its first question is <span class="math notranslate nohighlight">\(x_2\leq 1.211\)</span> (rounded). Follow the left branch for “yes” and the right branch for “no”. The <code class="docutils literal notranslate"><span class="pre">value</span></code> entries count samples of classes 0 and 1, respectively. Orange indicates a majority of class 0, blue a majority of class 1, and a darker shade means a purer node. A tie is white; scikit-learn predicts the first class in <code class="docutils literal notranslate"><span class="pre">classes_</span></code> in a tie.</p>
+</section>
+</section>
+<section id="how-a-decision-tree-works-with-numerical-features">
+<h3><a class="toc-backref" href="#id15" role="doc-backlink">How a Decision Tree Works with Numerical Features</a><a class="headerlink" href="#how-a-decision-tree-works-with-numerical-features" title="Link to this heading">#</a></h3>
+<p>With a numerical feature such as age, there are infinitely many possible thresholds, but only finitely many ways to partition the training samples. For example, if the sorted ages jump from 38 to 49, any test <span class="math notranslate nohighlight">\(\text{Age}\leq t\)</span> with <span class="math notranslate nohighlight">\(38\leq t&lt;49\)</span> gives the same partition. Scikit-learn’s default splitter considers midpoints between successive distinct values at the current node, subject to constraints such as minimum leaf size.</p>
+<p>Let’s consider an example. Suppose we have the following dataset:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"Age"</span><span class="p">:</span> <span class="p">[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">38</span><span class="p">,</span> <span class="mi">49</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">29</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">33</span><span class="p">],</span>
+        <span class="s2">"Loan Default"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+<span class="n">data</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Age</th>
+      <th>Loan Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>17</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>64</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>18</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>20</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>38</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>49</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>55</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>25</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>29</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>31</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>33</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Let’s sort it by age in ascending order.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Age"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Age</th>
+      <th>Loan Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>17</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>18</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>20</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>25</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>29</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>31</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>33</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>38</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>49</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>55</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>64</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">age_tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">age_tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="p">[[</span><span class="s2">"Age"</span><span class="p">]],</span> <span class="n">data</span><span class="p">[</span><span class="s2">"Loan Default"</span><span class="p">])</span>
+<span class="n">show_tree</span><span class="p">(</span><span class="n">age_tree</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Age"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/18518783f24a620f6f5062f78d2fd9846726266d37228e38132a2f620038ee6a.png" src="../../_images/18518783f24a620f6f5062f78d2fd9846726266d37228e38132a2f620038ee6a.png" />
+</div>
+</div>
+<p>The fitted tree uses thresholds of 43.5, 19, 22.5, 30 and 32 years. These five midpoints correspond to the five changes in the sorted labels. For instance, the 38-year-old defaulted and the 49-year-old did not. A cut at 17.5 would separate two customers who both defaulted. A cut at 19 keeps them together in a pure leaf.</p>
+<p>Let’s consider a more complex example by adding the “Salary” variable (in the thousands of dollars per year).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data2</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Salary</span><span class="o">=</span><span class="p">[</span><span class="mi">25</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="mi">37</span><span class="p">,</span> <span class="mi">59</span><span class="p">,</span> <span class="mi">74</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">33</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">88</span><span class="p">])</span>
+<span class="n">data2</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Age</th>
+      <th>Loan Default</th>
+      <th>Salary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>17</td>
+      <td>1</td>
+      <td>25</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>64</td>
+      <td>0</td>
+      <td>80</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>18</td>
+      <td>1</td>
+      <td>22</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>20</td>
+      <td>0</td>
+      <td>36</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>38</td>
+      <td>1</td>
+      <td>37</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>49</td>
+      <td>0</td>
+      <td>59</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>55</td>
+      <td>0</td>
+      <td>74</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>25</td>
+      <td>1</td>
+      <td>70</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>29</td>
+      <td>1</td>
+      <td>33</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>31</td>
+      <td>0</td>
+      <td>102</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>33</td>
+      <td>1</td>
+      <td>88</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The label changes five times when sorted by age and seven times when sorted by salary. Which feature will the tree use first?</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data2</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Salary"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Age</th>
+      <th>Loan Default</th>
+      <th>Salary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2</th>
+      <td>18</td>
+      <td>1</td>
+      <td>22</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>17</td>
+      <td>1</td>
+      <td>25</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>29</td>
+      <td>1</td>
+      <td>33</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>20</td>
+      <td>0</td>
+      <td>36</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>38</td>
+      <td>1</td>
+      <td>37</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>49</td>
+      <td>0</td>
+      <td>59</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>25</td>
+      <td>1</td>
+      <td>70</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>55</td>
+      <td>0</td>
+      <td>74</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>64</td>
+      <td>0</td>
+      <td>80</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>33</td>
+      <td>1</td>
+      <td>88</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>31</td>
+      <td>0</td>
+      <td>102</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">age_sal_tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">age_sal_tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data2</span><span class="p">[[</span><span class="s2">"Age"</span><span class="p">,</span> <span class="s2">"Salary"</span><span class="p">]],</span> <span class="n">data2</span><span class="p">[</span><span class="s2">"Loan Default"</span><span class="p">])</span>
+<span class="n">show_tree</span><span class="p">(</span><span class="n">age_sal_tree</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Age"</span><span class="p">,</span> <span class="s2">"Salary"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/def964495f2e7d6e1520108cd4ce278d819c6b2bdf8287a1f97c456e25a76131.png" src="../../_images/def964495f2e7d6e1520108cd4ce278d819c6b2bdf8287a1f97c456e25a76131.png" />
+</div>
+</div>
+<p>The default criterion is Gini impurity. The tree starts at age 43.5, then splits the younger group at a salary of 95. Further down it uses age 22.5 and salary 30.5. Why 30.5 when 33 lies between 25 and 36 in the salary column? By then, only ages 17, 18 and 20 remain at that node. Their sorted salaries are 22, 25 and 36, so the midpoint between 25 and 36 is a candidate <strong>there</strong>, but not at the root.</p>
+<p>For comparison, let’s score two salary splits at the <strong>root</strong> using <em>entropy</em>. With six defaults and five repayments, <span class="math notranslate nohighlight">\(S_0\approx 0.994\)</span> bits.</p>
+<ul class="simple">
+<li><p><strong>Salary <span class="math notranslate nohighlight">\(\leq 34.5\)</span></strong>: the left child contains three defaults. The right has three defaults and five repayments, with entropy about 0.954. The gain is <span class="math notranslate nohighlight">\(S_0-\frac{8}{11}S_{\mathrm{right}}\approx 0.300\)</span> bits.</p></li>
+<li><p><strong>Salary <span class="math notranslate nohighlight">\(\leq 95\)</span></strong>: the left child has six defaults and four repayments, with entropy about 0.971. The right child contains one repayment. The gain is <span class="math notranslate nohighlight">\(S_0-\frac{10}{11}S_{\mathrm{left}}\approx 0.111\)</span> bits.</p></li>
+</ul>
+<p>Both splits create a pure child, but the first isolates more samples. The tree evaluates splits afresh at each node. This differs from <a class="reference external" href="https://brandewinder.com/2013/05/26/Discretizing-a-continuous-variable-using-Entropy/">discretizing a continuous variable in advance</a>.</p>
+</section>
+<section id="crucial-tree-parameters">
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">Crucial Tree Parameters</a><a class="headerlink" href="#crucial-tree-parameters" title="Link to this heading">#</a></h3>
+<p>An unrestricted classification tree can keep splitting until all leaves are pure or no valid split remains. A pure leaf may contain many samples. Conversely, identical feature vectors with different labels cannot be separated by any number of splits.</p>
+<p>A very deep tree may learn accidents of the training sample. For example, suppose the only four applicants wearing green trousers all defaulted. Would we expect that rule to work on new customers? The narrow strips in the picture below show how a tree can fit individual observations.</p>
+<figure class="align-default" id="topic3-tree-border-overfitting">
+<img alt="../../_images/topic3_tree_border_overfitting.png" src="../../_images/topic3_tree_border_overfitting.png" />
+</figure>
+<p>We can limit growth in advance or <strong>prune</strong> a large tree after fitting it. For example, cost-complexity pruning penalizes the number of leaves; we can choose the penalty by cross-validation. Random forests often take a different approach: they average predictions from many deep, randomized trees to reduce variability.</p>
+</section>
+<section id="class-decisiontreeclassifier-in-scikit-learn">
+<h3><a class="toc-backref" href="#id17" role="doc-backlink">Class DecisionTreeClassifier in Scikit-learn</a><a class="headerlink" href="#class-decisiontreeclassifier-in-scikit-learn" title="Link to this heading">#</a></h3>
+<p>The main parameters of the <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html"><code class="docutils literal notranslate"><span class="pre">sklearn.tree.DecisionTreeClassifier</span></code></a> class are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">max_depth</span></code> – the maximum depth of the tree;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_features</span></code> – how many features to sample when looking for a split at each node. The default <code class="docutils literal notranslate"><span class="pre">None</span></code> considers all features. The search can inspect more if needed to find a valid split;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">min_samples_leaf</span></code> – the minimum number of samples in a leaf. This parameter prevents creating trees where any leaf would have only a few members.</p></li>
+</ul>
+<p>The parameters of the tree need to be set depending on input data, and it is usually done by means of <em>cross-validation</em>, more on this below.</p>
+</section>
+<section id="decision-tree-in-a-regression-problem">
+<h3><a class="toc-backref" href="#id18" role="doc-backlink">Decision Tree in a Regression Problem</a><a class="headerlink" href="#decision-tree-in-a-regression-problem" title="Link to this heading">#</a></h3>
+<p>For regression with squared error, a leaf predicts the <strong>mean</strong> of its training targets. For a node with <span class="math notranslate nohighlight">\(\ell\)</span> samples, let <span class="math notranslate nohighlight">\(\bar y=\frac{1}{\ell}\sum_{i=1}^{\ell}y_i\)</span>. Its impurity is the mean squared deviation from that prediction:</p>
+<div class="math notranslate nohighlight">
+\[D = \frac{1}{\ell}\sum_{i=1}^{\ell}(y_i-\bar y)^2.\]</div>
+<p>This uses <span class="math notranslate nohighlight">\(\ell\)</span>, not <span class="math notranslate nohighlight">\(\ell-1\)</span>: we’re measuring training loss, not estimating a population variance without bias. As in classification, we choose the split that minimizes the sample-size-weighted average of the children’s impurities.</p>
+<section id="id2">
+<h4><a class="toc-backref" href="#id19" role="doc-backlink">Example</a><a class="headerlink" href="#id2" title="Link to this heading">#</a></h4>
+<p>Let’s sample <span class="math notranslate nohighlight">\(x\)</span> uniformly from <span class="math notranslate nohighlight">\([-5,5)\)</span> and generate <span class="math notranslate nohighlight">\(y=f(x)+\varepsilon\)</span>, where <span class="math notranslate nohighlight">\(f(x)=e^{-x^2}+1.5e^{-(x-2)^2}\)</span> and the noise is independent and normally distributed with mean zero and standard deviation 0.1. We’ll evaluate the tree on a separate noisy test sample.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">n_train</span> <span class="o">=</span> <span class="mi">150</span>
+<span class="n">n_test</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">noise</span> <span class="o">=</span> <span class="mf">0.1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">x</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">n_samples</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">))[:,</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">f</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span>
+
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">n_train</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">n_test</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeRegressor</span>
+
+<span class="n">reg_tree</span> <span class="o">=</span> <span class="n">DecisionTreeRegressor</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+
+<span class="n">reg_tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">reg_tree_pred</span> <span class="o">=</span> <span class="n">reg_tree</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">f</span><span class="p">(</span><span class="n">X_test</span><span class="p">),</span> <span class="s2">"b"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"True function"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">"b"</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Training data"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">X_test</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">reg_tree_pred</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"mid"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"g"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Tree"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlim</span><span class="p">([</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">mse</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">y_test</span> <span class="o">-</span> <span class="n">reg_tree_pred</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Decision tree regressor, test MSE = </span><span class="si">{</span><span class="n">mse</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/77fb993e0db73f2a3d49ba20c4a81dbf43220110b99a08da49090097d88bc2f5.png" src="../../_images/77fb993e0db73f2a3d49ba20c4a81dbf43220110b99a08da49090097d88bc2f5.png" />
+</div>
+</div>
+<p>We see that the decision tree approximates the data with a piecewise constant function.</p>
+</section>
+</section>
+</section>
+<section id="nearest-neighbors-method">
+<h2><a class="toc-backref" href="#id20" role="doc-backlink">3. Nearest Neighbors Method</a><a class="headerlink" href="#nearest-neighbors-method" title="Link to this heading">#</a></h2>
+<p><em>The nearest neighbors method</em> (k-Nearest Neighbors, or k-NN) is another very popular classification method that is also sometimes used in regression problems. This, like decision trees, is one of the most comprehensible approaches to classification. The underlying intuition is that you look like your neighbors. More formally, the method follows the compactness hypothesis: if the distance between the examples is measured well enough, then similar examples are much more likely to belong to the same class.</p>
+<p>Imagine classifying the green ball by the positions of the colored balls in this photograph. With <span class="math notranslate nohighlight">\(k=1\)</span> and distance measured between centers in the image, its nearest neighbor is blue.</p>
+<figure class="align-default" id="knn">
+<img alt="../../_images/kNN.png" src="../../_images/kNN.png" />
+</figure>
+<p>For another example, if you do not know how to tag a Bluetooth-headset on an online listing, you can find 5 similar headsets, and, if 4 of them are tagged as “accessories” and only 1 as “Technology”, then you will also  label it under “accessories”.</p>
+<p>For uniform-weight k-NN classification, the simplest implementation works as follows:</p>
+<ol class="arabic simple">
+<li><p>Compute the distance from the query point to each training point.</p></li>
+<li><p>Select the <span class="math notranslate nohighlight">\(k\)</span> training points with the smallest distances.</p></li>
+<li><p>Predict the most frequent class among those neighbors. A tie needs a tie-breaking rule, even for odd <span class="math notranslate nohighlight">\(k\)</span> if there are more than two classes.</p></li>
+</ol>
+<p>For regression, replace the vote by the mean of the neighbors’ target values. We can also weight closer neighbors more heavily in either task.</p>
+<p>This is called <em>lazy learning</em>: training stores the samples and may build a search index, but the prediction rule is evaluated locally for each query. A decision tree does much more work up front and needs only one path through the tree at prediction time.</p>
+<p>There is a precise sense in which k-NN can approach the lowest possible classification error (the <em>Bayes error</em>). For independent, identically distributed samples in finite-dimensional Euclidean space, let the sample size <span class="math notranslate nohighlight">\(n\)</span> grow and choose <span class="math notranslate nohighlight">\(k\)</span> so that <span class="math notranslate nohighlight">\(k\to\infty\)</span> but <span class="math notranslate nohighlight">\(k/n\to 0\)</span>. The growing vote averages out noise while the neighborhood stays local. This result does <strong>not</strong> say that a fixed choice such as <span class="math notranslate nohighlight">\(k=1\)</span> is always optimal.</p>
+<section id="nearest-neighbors-method-in-real-applications">
+<h3><a class="toc-backref" href="#id21" role="doc-backlink">Nearest Neighbors Method in Real Applications</a><a class="headerlink" href="#nearest-neighbors-method-in-real-applications" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>k-NN can serve as a good starting point (baseline) in some cases;</p></li>
+<li><p>In Kaggle competitions, k-NN is often used for the construction of meta-features (i.e. k-NN predictions as input to other models) or for stacking/blending;</p></li>
+<li><p>The nearest neighbors method extends to other tasks like recommendation systems. The initial decision could be a recommendation of a product (or service) that is popular among the <em>closest neighbors</em> of the person for whom we want to make a recommendation;</p></li>
+<li><p>In practice, on large datasets, approximate methods of search are often used for nearest neighbors. There are a number of open source libraries that implement such algorithms; check out Spotify’s library <a class="reference external" href="https://github.com/spotify/annoy">Annoy</a>.</p></li>
+</ul>
+<p>The quality of classification/regression with k-NN depends on several parameters:</p>
+<ul class="simple">
+<li><p>The number of neighbors <span class="math notranslate nohighlight">\(k\)</span>.</p></li>
+<li><p>The distance measure. With Euclidean distance, salary in dollars can overwhelm age in years. Standardizing continuous features often helps, but the appropriate scale depends on the task. For categorical data, a measure such as Hamming distance compares mismatches instead.</p></li>
+<li><p>Weights of neighbors (each neighbor may contribute different weights; for example, the further the sample, the lower the weight).</p></li>
+</ul>
+</section>
+<section id="class-kneighborsclassifier-in-scikit-learn">
+<h3><a class="toc-backref" href="#id22" role="doc-backlink">Class <code class="docutils literal notranslate"><span class="pre">KNeighborsClassifier</span></code> in Scikit-learn</a><a class="headerlink" href="#class-kneighborsclassifier-in-scikit-learn" title="Link to this heading">#</a></h3>
+<p>The main parameters of <code class="docutils literal notranslate"><span class="pre">sklearn.neighbors.KNeighborsClassifier</span></code> are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">n_neighbors</span></code>: the number <span class="math notranslate nohighlight">\(k\)</span> of neighbors to use.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">weights</span></code>: <code class="docutils literal notranslate"><span class="pre">uniform</span></code> for equal votes, <code class="docutils literal notranslate"><span class="pre">distance</span></code> for inverse-distance weights, or a custom function. With <code class="docutils literal notranslate"><span class="pre">distance</span></code>, if any selected neighbors are exact matches, only those matches vote.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">algorithm</span></code>: <code class="docutils literal notranslate"><span class="pre">brute</span></code> scans the training set; <code class="docutils literal notranslate"><span class="pre">ball_tree</span></code> and <code class="docutils literal notranslate"><span class="pre">kd_tree</span></code> organize points into regions that can be skipped during search. <code class="docutils literal notranslate"><span class="pre">auto</span></code> chooses a method based on the data and settings.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">leaf_size</span></code>: controls the size of the leaves in a ball tree or k-d tree and affects memory use and search time.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metric</span></code>: for example, <code class="docutils literal notranslate"><span class="pre">manhattan</span></code>, <code class="docutils literal notranslate"><span class="pre">euclidean</span></code>, <code class="docutils literal notranslate"><span class="pre">chebyshev</span></code>, or the default <code class="docutils literal notranslate"><span class="pre">minkowski</span></code> with <code class="docutils literal notranslate"><span class="pre">p=2</span></code> (Euclidean distance).</p></li>
+</ul>
+</section>
+</section>
+<section id="choosing-model-parameters-and-cross-validation">
+<h2><a class="toc-backref" href="#id23" role="doc-backlink">4. Choosing Model Parameters and Cross-Validation</a><a class="headerlink" href="#choosing-model-parameters-and-cross-validation" title="Link to this heading">#</a></h2>
+<p>We want to know how well our model will <em>generalize</em> to unseen data. When comparing hyperparameters, reserve a final <strong>holdout</strong> (test set) and use only the remaining training data for model selection. We can either split that training data once into training and validation subsets or use cross-validation.</p>
+<figure class="align-default" id="cross-validation-png">
+<img alt="../../_images/cross_validation.png" src="../../_images/cross_validation.png" />
+</figure>
+<p>In <span class="math notranslate nohighlight">\(K\)</span>-fold cross-validation, divide the training data into <span class="math notranslate nohighlight">\(K\)</span> folds. Fit a fresh model on <span class="math notranslate nohighlight">\(K-1\)</span> folds (white) and score it on the remaining fold (orange). Repeat so that each fold serves as validation data once, then average the <span class="math notranslate nohighlight">\(K\)</span> scores. Fit preprocessing steps such as scaling on the training portion of each fold, too.</p>
+<p>This reduces dependence on a single validation split at the cost of fitting each candidate <span class="math notranslate nohighlight">\(K\)</span> times. The best validation score can be optimistic because we used it to select the hyperparameters. Refit the chosen model on all training data before evaluating it on the untouched holdout. For grouped or time-ordered observations, use splits that respect those groups or time boundaries.</p>
+<p>Cross-validation is a very important technique in machine learning and can also be applied in statistics and econometrics. It helps with hyperparameter tuning, model comparison, feature evaluation, etc. More details can be found <a class="reference external" href="https://sebastianraschka.com/blog/2016/model-evaluation-selection-part1.html">here</a> (blog post by Sebastian Raschka) or in any classic textbook on machine (statistical) learning.</p>
+</section>
+<section id="application-examples-and-complex-cases">
+<h2><a class="toc-backref" href="#id24" role="doc-backlink">5. Application Examples and Complex Cases</a><a class="headerlink" href="#application-examples-and-complex-cases" title="Link to this heading">#</a></h2>
+<section id="decision-trees-and-nearest-neighbors-method-in-a-customer-churn-prediction-task">
+<h3><a class="toc-backref" href="#id25" role="doc-backlink">Decision trees and nearest neighbors method in a customer churn prediction task</a><a class="headerlink" href="#decision-trees-and-nearest-neighbors-method-in-a-customer-churn-prediction-task" title="Link to this heading">#</a></h3>
+<p>We’ll predict whether a customer leaves the telecom company. To reproduce the original 18-feature example, we omit <code class="docutils literal notranslate"><span class="pre">State</span></code> and encode both plans as 1 for “Yes” and 0 for “No”. This simple baseline treats <code class="docutils literal notranslate"><span class="pre">Area</span> <span class="pre">code</span></code> as a number. The numerical distance between codes has no geographic meaning, so one-hot encoding or dropping that feature would be worth trying, especially for k-NN.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="c1"># Use the repository copy when running from the topic directory.</span>
+<span class="n">DATA_PATH</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"</span>
+<span class="n">local_csv</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../../../data/telecom_churn.csv"</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">local_csv</span> <span class="k">if</span> <span class="n">local_csv</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="n">DATA_PATH</span> <span class="o">+</span> <span class="s2">"telecom_churn.csv"</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>State                     0
+Account length            0
+Area code                 0
+International plan        0
+Voice mail plan           0
+Number vmail messages     0
+Total day minutes         0
+Total day calls           0
+Total day charge          0
+Total eve minutes         0
+Total eve calls           0
+Total eve charge          0
+Total night minutes       0
+Total night calls         0
+Total night charge        0
+Total intl minutes        0
+Total intl calls          0
+Total intl charge         0
+Customer service calls    0
+Churn                     0
+dtype: int64
+</pre></div>
+</div>
+</div>
+</div>
+<p>There are no missing values in this dataset. Let’s separate the target and check the encoded features.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"Churn"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"State"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"International plan"</span><span class="p">,</span> <span class="s2">"Voice mail plan"</span><span class="p">]:</span>
+    <span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="s2">"No"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Yes"</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Account length</th>
+      <th>Area code</th>
+      <th>International plan</th>
+      <th>Voice mail plan</th>
+      <th>Number vmail messages</th>
+      <th>Total day minutes</th>
+      <th>Total day calls</th>
+      <th>Total day charge</th>
+      <th>Total eve minutes</th>
+      <th>Total eve calls</th>
+      <th>Total eve charge</th>
+      <th>Total night minutes</th>
+      <th>Total night calls</th>
+      <th>Total night charge</th>
+      <th>Total intl minutes</th>
+      <th>Total intl calls</th>
+      <th>Total intl charge</th>
+      <th>Customer service calls</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>128</td>
+      <td>415</td>
+      <td>0</td>
+      <td>1</td>
+      <td>25</td>
+      <td>265.1</td>
+      <td>110</td>
+      <td>45.07</td>
+      <td>197.4</td>
+      <td>99</td>
+      <td>16.78</td>
+      <td>244.7</td>
+      <td>91</td>
+      <td>11.01</td>
+      <td>10.0</td>
+      <td>3</td>
+      <td>2.70</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>107</td>
+      <td>415</td>
+      <td>0</td>
+      <td>1</td>
+      <td>26</td>
+      <td>161.6</td>
+      <td>123</td>
+      <td>27.47</td>
+      <td>195.5</td>
+      <td>103</td>
+      <td>16.62</td>
+      <td>254.4</td>
+      <td>103</td>
+      <td>11.45</td>
+      <td>13.7</td>
+      <td>3</td>
+      <td>3.70</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>137</td>
+      <td>415</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>243.4</td>
+      <td>114</td>
+      <td>41.38</td>
+      <td>121.2</td>
+      <td>110</td>
+      <td>10.30</td>
+      <td>162.6</td>
+      <td>104</td>
+      <td>7.32</td>
+      <td>12.2</td>
+      <td>5</td>
+      <td>3.29</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>84</td>
+      <td>408</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0</td>
+      <td>299.4</td>
+      <td>71</td>
+      <td>50.90</td>
+      <td>61.9</td>
+      <td>88</td>
+      <td>5.26</td>
+      <td>196.9</td>
+      <td>89</td>
+      <td>8.86</td>
+      <td>6.6</td>
+      <td>7</td>
+      <td>1.78</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>75</td>
+      <td>415</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0</td>
+      <td>166.7</td>
+      <td>113</td>
+      <td>28.34</td>
+      <td>148.3</td>
+      <td>122</td>
+      <td>12.61</td>
+      <td>186.9</td>
+      <td>121</td>
+      <td>8.41</td>
+      <td>10.1</td>
+      <td>3</td>
+      <td>2.73</td>
+      <td>3</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>We’ll reserve 30% for final evaluation. As starting points, take a tree of depth at most five and k-NN with ten neighbors. We put the scaler <strong>inside</strong> a pipeline so that each fold learns its own means and standard deviations without seeing the validation rows. The tree doesn’t need scaling.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridSearchCV</span><span class="p">,</span> <span class="n">cross_val_score</span><span class="p">,</span> <span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">KNeighborsClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_holdout</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_holdout</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">df</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span>
+<span class="p">)</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">knn_pipe</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span>
+    <span class="p">[(</span><span class="s2">"scaler"</span><span class="p">,</span> <span class="n">StandardScaler</span><span class="p">()),</span> <span class="p">(</span><span class="s2">"knn"</span><span class="p">,</span> <span class="n">KNeighborsClassifier</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">10</span><span class="p">))]</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Compare their mean five-fold validation accuracies. For classifiers with a binary or multiclass target, <code class="docutils literal notranslate"><span class="pre">cv=5</span></code> uses stratified folds by default, keeping class proportions similar across folds.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tree_cv</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">knn_cv</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">knn_pipe</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tree: </span><span class="si">{</span><span class="n">tree_cv</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">, k-NN: </span><span class="si">{</span><span class="n">knn_cv</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Tree: 93.7%, k-NN: 87.8%
+</pre></div>
+</div>
+</div>
+</div>
+<p>Let’s tune the tree. For each combination of <code class="docutils literal notranslate"><span class="pre">max_depth</span></code> and <code class="docutils literal notranslate"><span class="pre">max_features</span></code>, <code class="docutils literal notranslate"><span class="pre">GridSearchCV</span></code> runs five-fold cross-validation and records the mean accuracy. It then selects the combination with the highest mean.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tree_params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"max_depth"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="s2">"max_features"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">19</span><span class="p">)}</span>
+<span class="n">tree_grid</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">tree_params</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">tree_grid</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">tree_grid</span><span class="o">.</span><span class="n">best_params_</span><span class="p">,</span> <span class="n">tree_grid</span><span class="o">.</span><span class="n">best_score_</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>({'max_depth': 6, 'max_features': 17}, np.float64(0.94257014456259))
+</pre></div>
+</div>
+</div>
+</div>
+<p>By default, <code class="docutils literal notranslate"><span class="pre">GridSearchCV</span></code> refits the winning configuration on the full training set. Let’s draw just the first few levels of that tree. <code class="docutils literal notranslate"><span class="pre">max_depth</span></code> in <code class="docutils literal notranslate"><span class="pre">show_tree</span></code> limits the <strong>display</strong>, not the fitted model.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">show_tree</span><span class="p">(</span><span class="n">tree_grid</span><span class="o">.</span><span class="n">best_estimator_</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/ff93350231e57fd06b0660f6797dec13529269e4cd21ae19dab93981f6aacb0e.png" src="../../_images/ff93350231e57fd06b0660f6797dec13529269e4cd21ae19dab93981f6aacb0e.png" />
+</div>
+</div>
+<p>Now, let’s tune the number of neighbors <span class="math notranslate nohighlight">\(k\)</span> for k-NN:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">knn_params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"knn__n_neighbors"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">11</span><span class="p">)}</span>
+<span class="n">knn_grid</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">knn_pipe</span><span class="p">,</span> <span class="n">knn_params</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">knn_grid</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">knn_grid</span><span class="o">.</span><span class="n">best_params_</span><span class="p">,</span> <span class="n">knn_grid</span><span class="o">.</span><span class="n">best_score_</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>({'knn__n_neighbors': 7}, np.float64(0.8859867109023905))
+</pre></div>
+</div>
+</div>
+</div>
+<p>How much can we gain by combining trees? A random forest averages the class probabilities predicted by many randomized trees. We’ll first score a 100-tree forest, then tune it. This is the most expensive search here: 90 combinations, each fitted on five folds. We parallelize the search rather than also parallelizing each fit.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
+
+<span class="n">forest</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">forest_cv</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">forest</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Forest before tuning: </span><span class="si">{</span><span class="n">forest_cv</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Forest before tuning: 95.0%
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">forest_params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"max_depth"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="s2">"max_features"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">19</span><span class="p">)}</span>
+<span class="n">forest_grid</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">forest</span><span class="p">,</span> <span class="n">forest_params</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">forest_grid</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">forest_grid</span><span class="o">.</span><span class="n">best_params_</span><span class="p">,</span> <span class="n">forest_grid</span><span class="o">.</span><span class="n">best_score_</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>({'max_depth': 11, 'max_features': 9}, np.float64(0.9507117846541251))
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now evaluate the models on the same holdout. Since churn is uncommon, also check how often we’d be right if we always predicted the most common training label.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">majority</span> <span class="o">=</span> <span class="n">y_train</span><span class="o">.</span><span class="n">mode</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Majority-class holdout accuracy: </span><span class="si">{</span><span class="p">(</span><span class="n">y_holdout</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">majority</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">churn_models</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Tree (depth 5)"</span><span class="p">:</span> <span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="n">tree_cv</span><span class="p">),</span>
+    <span class="s2">"10-NN (scaled)"</span><span class="p">:</span> <span class="p">(</span><span class="n">knn_pipe</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="n">knn_cv</span><span class="p">),</span>
+    <span class="s2">"Forest (untuned)"</span><span class="p">:</span> <span class="p">(</span><span class="n">forest</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="n">forest_cv</span><span class="p">),</span>
+    <span class="s2">"Tuned tree"</span><span class="p">:</span> <span class="p">(</span><span class="n">tree_grid</span><span class="p">,</span> <span class="n">tree_grid</span><span class="o">.</span><span class="n">best_score_</span><span class="p">),</span>
+    <span class="s2">"Tuned k-NN"</span><span class="p">:</span> <span class="p">(</span><span class="n">knn_grid</span><span class="p">,</span> <span class="n">knn_grid</span><span class="o">.</span><span class="n">best_score_</span><span class="p">),</span>
+    <span class="s2">"Tuned forest"</span><span class="p">:</span> <span class="p">(</span><span class="n">forest_grid</span><span class="p">,</span> <span class="n">forest_grid</span><span class="o">.</span><span class="n">best_score_</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">accuracy_table</span><span class="p">(</span><span class="n">models</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">):</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">name</span><span class="p">:</span> <span class="p">(</span><span class="n">cv</span><span class="p">,</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)))</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">cv</span><span class="p">)</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">orient</span><span class="o">=</span><span class="s2">"index"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"CV"</span><span class="p">,</span> <span class="s2">"Holdout"</span><span class="p">])</span>
+
+
+<span class="n">accuracy_table</span><span class="p">(</span><span class="n">churn_models</span><span class="p">,</span> <span class="n">X_holdout</span><span class="p">,</span> <span class="n">y_holdout</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Majority-class holdout accuracy: 86.7%
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>CV</th>
+      <th>Holdout</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Tree (depth 5)</th>
+      <td>0.937</td>
+      <td>0.940</td>
+    </tr>
+    <tr>
+      <th>10-NN (scaled)</th>
+      <td>0.878</td>
+      <td>0.890</td>
+    </tr>
+    <tr>
+      <th>Forest (untuned)</th>
+      <td>0.950</td>
+      <td>0.949</td>
+    </tr>
+    <tr>
+      <th>Tuned tree</th>
+      <td>0.943</td>
+      <td>0.948</td>
+    </tr>
+    <tr>
+      <th>Tuned k-NN</th>
+      <td>0.886</td>
+      <td>0.890</td>
+    </tr>
+    <tr>
+      <th>Tuned forest</th>
+      <td>0.951</td>
+      <td>0.951</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The tuned tree gets about 95% of the holdout cases right, compared with about 89% for k-NN. The forest improves only slightly on the tree here. The majority-class baseline already achieves 86.7% without identifying a single customer who leaves. If the goal is to contact likely churners, we should also check what fraction of churners we identify (recall) and what fraction of those we flag actually leave (precision).</p>
+</section>
+<section id="complex-case-for-decision-trees">
+<h3><a class="toc-backref" href="#id26" role="doc-backlink">Complex Case for Decision Trees</a><a class="headerlink" href="#complex-case-for-decision-trees" title="Link to this heading">#</a></h3>
+<p>Draw integer coordinates from 0 to 29 and discard points on the diagonal. Color a point yellow (<span class="math notranslate nohighlight">\(+1\)</span>) if <span class="math notranslate nohighlight">\(x_1&gt;x_2\)</span> and red (<span class="math notranslate nohighlight">\(-1\)</span>) otherwise. A straight line separates the two classes perfectly.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">form_linearly_separable_data</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">17</span><span class="p">):</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">random_seed</span><span class="p">)</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="n">points</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">points</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">points</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">points</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">points</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">form_linearly_separable_data</span><span class="p">()</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"autumn"</span><span class="p">,</span> <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"black"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/9e95f3d093fdd3d34b1402721002390baafd36c4c663ff7bec31c1070feaf05d.png" src="../../_images/9e95f3d093fdd3d34b1402721002390baafd36c4c663ff7bec31c1070feaf05d.png" />
+</div>
+</div>
+<p>A tree can only split along one axis at a time. To approximate <span class="math notranslate nohighlight">\(x_1=x_2\)</span>, it builds a staircase of horizontal and vertical segments. Outside the observed range it cannot continue the diagonal pattern.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+
+<span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">get_grid</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">predicted</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">xx</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">yy</span><span class="o">.</span><span class="n">ravel</span><span class="p">()])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">xx</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="n">predicted</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"autumn"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"autumn"</span><span class="p">,</span> <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Decision tree: depth </span><span class="si">{</span><span class="n">tree</span><span class="o">.</span><span class="n">get_depth</span><span class="p">()</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">tree</span><span class="o">.</span><span class="n">get_n_leaves</span><span class="p">()</span><span class="si">}</span><span class="s2"> leaves"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/253182399473ed5f2de64965e1cae0cdf38a04ab3da5c0cc505ef743427768d6.png" src="../../_images/253182399473ed5f2de64965e1cae0cdf38a04ab3da5c0cc505ef743427768d6.png" />
+</div>
+</div>
+<p>Here are the upper levels. If we added the feature <span class="math notranslate nohighlight">\(x_1-x_2\)</span>, a single split at zero would suffice.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">show_tree</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">],</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/1804d2c2e387a5b0426bff83e2e484fb7fdece5a9af380bf7af738cb7e942f96.png" src="../../_images/1804d2c2e387a5b0426bff83e2e484fb7fdece5a9af380bf7af738cb7e942f96.png" />
+</div>
+</div>
+<p>Compare the tree’s boundary with that of a one-nearest-neighbor classifier. The latter follows the local arrangement of the points. These plots show the shape of each rule, not an estimate of test accuracy.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">knn</span> <span class="o">=</span> <span class="n">KNeighborsClassifier</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+
+<span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">get_grid</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">predicted</span> <span class="o">=</span> <span class="n">knn</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">xx</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">yy</span><span class="o">.</span><span class="n">ravel</span><span class="p">()])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">xx</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="n">predicted</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"autumn"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"autumn"</span><span class="p">,</span> <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"One nearest neighbor"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/5fc84fb13618394f9be398e2d5b0a709c8282d218dbf88f1f706145c75b4e709.png" src="../../_images/5fc84fb13618394f9be398e2d5b0a709c8282d218dbf88f1f706145c75b4e709.png" />
+</div>
+</div>
+</section>
+<section id="decision-trees-and-k-nn-for-handwritten-digit-recognition">
+<h3><a class="toc-backref" href="#id27" role="doc-backlink">Decision Trees and k-NN for Handwritten Digit Recognition</a><a class="headerlink" href="#decision-trees-and-k-nn-for-handwritten-digit-recognition" title="Link to this heading">#</a></h3>
+<p>We’ll use scikit-learn’s <code class="docutils literal notranslate"><span class="pre">load_digits</span></code>, a subset of the UCI optical recognition dataset, <strong>not MNIST</strong>. Each image is an <span class="math notranslate nohighlight">\(8\times8\)</span> array of pixel intensities from 0 to 16. Flattening it produces 64 features. Let’s reconstruct the first image and plot four examples.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_digits</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">load_digits</span><span class="p">()</span>
+<span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">target</span>
+
+<span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:]</span><span class="o">.</span><span class="n">reshape</span><span class="p">([</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([[ 0.,  0.,  5., 13.,  9.,  1.,  0.,  0.],
+       [ 0.,  0., 13., 15., 10., 15.,  5.,  0.],
+       [ 0.,  3., 15.,  2.,  0., 11.,  8.,  0.],
+       [ 0.,  4., 12.,  0.,  0.,  8.,  8.,  0.],
+       [ 0.,  5.,  8.,  0.,  0.,  9.,  8.,  0.],
+       [ 0.,  4., 11.,  0.,  1., 12.,  7.,  0.],
+       [ 0.,  2., 14.,  5., 10., 12.,  0.,  0.],
+       [ 0.,  0.,  6., 13., 10.,  0.,  0.,  0.]])
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">axes</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Label: </span><span class="si">{</span><span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/bda21b01913263c9ddbf84a9e90a6f28e4308e83541595253ee26bdb64c076a2.png" src="../../_images/bda21b01913263c9ddbf84a9e90a6f28e4308e83541595253ee26bdb64c076a2.png" />
+</div>
+</div>
+<p>As before, we’ll set aside 30% for final evaluation and use five-fold cross-validation on the rest.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_holdout</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_holdout</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Let’s start with the same depth-five tree and standardized ten-neighbor pipeline we used for churn.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">knn_pipe</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span>
+    <span class="p">[(</span><span class="s2">"scaler"</span><span class="p">,</span> <span class="n">StandardScaler</span><span class="p">()),</span> <span class="p">(</span><span class="s2">"knn"</span><span class="p">,</span> <span class="n">KNeighborsClassifier</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">10</span><span class="p">))]</span>
+<span class="p">)</span>
+<span class="n">tree_cv</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">knn_cv</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">knn_pipe</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tree: </span><span class="si">{</span><span class="n">tree_cv</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">, k-NN: </span><span class="si">{</span><span class="n">knn_cv</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Tree: 67.4%, k-NN: 95.5%
+</pre></div>
+</div>
+</div>
+</div>
+<p>Can we close the gap by tuning the tree? We have 64 features now, so we’ll expand the search.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tree_params</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"max_depth"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">64</span><span class="p">],</span>
+    <span class="s2">"max_features"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">64</span><span class="p">],</span>
+<span class="p">}</span>
+
+<span class="n">tree_grid</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">tree_params</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">tree_grid</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">tree_grid</span><span class="o">.</span><span class="n">best_params_</span><span class="p">,</span> <span class="n">tree_grid</span><span class="o">.</span><span class="n">best_score_</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>({'max_depth': 10, 'max_features': 50}, np.float64(0.8560266869031808))
+</pre></div>
+</div>
+</div>
+</div>
+<p>We’ll try two more models: one nearest neighbor on raw pixels and a 100-tree random forest. All pixels share the same intensity scale. Standardizing would give more weight to low-variance pixels, including those near the edges. Since we’re changing both <span class="math notranslate nohighlight">\(k\)</span> and scaling, this comparison alone cannot tell us which change matters more.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">one_nn</span> <span class="o">=</span> <span class="n">KNeighborsClassifier</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">forest</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">one_nn_cv</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">one_nn</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">forest_cv</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">forest</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Let’s compare all five models. The CV column is the mean validation accuracy, not training accuracy. Only the tree went through a grid search.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">digit_models</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Tree (depth 5)"</span><span class="p">:</span> <span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="n">tree_cv</span><span class="p">),</span>
+    <span class="s2">"10-NN (scaled)"</span><span class="p">:</span> <span class="p">(</span><span class="n">knn_pipe</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="n">knn_cv</span><span class="p">),</span>
+    <span class="s2">"Tuned tree"</span><span class="p">:</span> <span class="p">(</span><span class="n">tree_grid</span><span class="p">,</span> <span class="n">tree_grid</span><span class="o">.</span><span class="n">best_score_</span><span class="p">),</span>
+    <span class="s2">"1-NN (raw pixels)"</span><span class="p">:</span> <span class="p">(</span><span class="n">one_nn</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="n">one_nn_cv</span><span class="p">),</span>
+    <span class="s2">"Forest"</span><span class="p">:</span> <span class="p">(</span><span class="n">forest</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="n">forest_cv</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">accuracy_table</span><span class="p">(</span><span class="n">digit_models</span><span class="p">,</span> <span class="n">X_holdout</span><span class="p">,</span> <span class="n">y_holdout</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>CV</th>
+      <th>Holdout</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Tree (depth 5)</th>
+      <td>0.674</td>
+      <td>0.667</td>
+    </tr>
+    <tr>
+      <th>10-NN (scaled)</th>
+      <td>0.955</td>
+      <td>0.976</td>
+    </tr>
+    <tr>
+      <th>Tuned tree</th>
+      <td>0.856</td>
+      <td>0.843</td>
+    </tr>
+    <tr>
+      <th>1-NN (raw pixels)</th>
+      <td>0.986</td>
+      <td>0.983</td>
+    </tr>
+    <tr>
+      <th>Forest</th>
+      <td>0.977</td>
+      <td>0.969</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Here 1-NN gets about 98% of the holdout digits right. Unlike the churn example, nearest neighbors outperform the tuned tree. It pays to try simple models before investing in a more elaborate one.</p>
+</section>
+<section id="complex-case-for-the-nearest-neighbors-method">
+<h3><a class="toc-backref" href="#id28" role="doc-backlink">Complex Case for the Nearest Neighbors Method</a><a class="headerlink" href="#complex-case-for-the-nearest-neighbors-method" title="Link to this heading">#</a></h3>
+<p>Let’s construct an extreme example. The first feature is <span class="math notranslate nohighlight">\(x_1=0.3y\)</span> for <span class="math notranslate nohighlight">\(y\in\{-1,1\}\)</span>. The other 99 features are independent uniform noise. The sign of just one feature gives the answer, but how well will Euclidean distance pick it out?</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">form_noisy_data</span><span class="p">(</span><span class="n">n_obj</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">n_feat</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">17</span><span class="p">):</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">random_seed</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="n">n_obj</span><span class="p">)</span>
+    <span class="n">x_other</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n_obj</span><span class="p">,</span> <span class="n">n_feat</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="mf">0.3</span> <span class="o">*</span> <span class="n">y</span><span class="p">,</span> <span class="n">x_other</span><span class="p">)),</span> <span class="n">y</span>
+
+<span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">form_noisy_data</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>We’ll choose <span class="math notranslate nohighlight">\(k\)</span> from a validation curve computed on the training data alone. The largest value we try is 500: each training fold has <span class="math notranslate nohighlight">\(700\times 4/5=560\)</span> examples, so all candidates are valid.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_holdout</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_holdout</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span>
+<span class="p">)</span>
+<span class="n">neighbor_counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">550</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
+<span class="n">knn_grid</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">knn_pipe</span><span class="p">,</span> <span class="p">{</span><span class="s2">"knn__n_neighbors"</span><span class="p">:</span> <span class="n">neighbor_counts</span><span class="p">},</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">knn_grid</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">neighbor_counts</span><span class="p">,</span> <span class="n">knn_grid</span><span class="o">.</span><span class="n">cv_results_</span><span class="p">[</span><span class="s2">"mean_test_score"</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Number of neighbors"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Mean validation accuracy"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"One informative feature and 99 noise features"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Best k:"</span><span class="p">,</span> <span class="n">knn_grid</span><span class="o">.</span><span class="n">best_params_</span><span class="p">[</span><span class="s2">"knn__n_neighbors"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/e939894070360947bde8a7e238e980adc6d9b5a32dad2a6157cec92969e563b0.png" src="../../_images/e939894070360947bde8a7e238e980adc6d9b5a32dad2a6157cec92969e563b0.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Best k: 100
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now compare the selected model with a tree limited to a single split (a <em>decision stump</em>).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">tree_cv</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">noisy_models</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Tuned k-NN"</span><span class="p">:</span> <span class="p">(</span><span class="n">knn_grid</span><span class="p">,</span> <span class="n">knn_grid</span><span class="o">.</span><span class="n">best_score_</span><span class="p">),</span>
+    <span class="s2">"Decision stump"</span><span class="p">:</span> <span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="n">tree_cv</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">accuracy_table</span><span class="p">(</span><span class="n">noisy_models</span><span class="p">,</span> <span class="n">X_holdout</span><span class="p">,</span> <span class="n">y_holdout</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>CV</th>
+      <th>Holdout</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Tuned k-NN</th>
+      <td>0.924</td>
+      <td>0.937</td>
+    </tr>
+    <tr>
+      <th>Decision stump</th>
+      <td>1.000</td>
+      <td>1.000</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The stump gets every example right by splitting at zero. For k-NN, standardizing makes the scales comparable but doesn’t tell the model which features matter. Differences across 99 noise coordinates can outweigh the signal from one coordinate. Voting over more neighbors helps at first, but when <span class="math notranslate nohighlight">\(k\)</span> approaches the training size the vote becomes less local.</p>
+</section>
+</section>
+<section id="pros-and-cons-of-decision-trees-and-the-nearest-neighbors-method">
+<h2><a class="toc-backref" href="#id29" role="doc-backlink">6. Pros and Cons of Decision Trees and the Nearest Neighbors Method</a><a class="headerlink" href="#pros-and-cons-of-decision-trees-and-the-nearest-neighbors-method" title="Link to this heading">#</a></h2>
+<section id="decision-trees">
+<h3><a class="toc-backref" href="#id30" role="doc-backlink">Decision trees</a><a class="headerlink" href="#decision-trees" title="Link to this heading">#</a></h3>
+<p>Pros:</p>
+<ul class="simple">
+<li><p>Small trees are easy to visualize. We can explain a prediction by tracing a single path.</p></li>
+<li><p>Prediction takes one comparison per level. The tree can capture interactions without requiring us to specify them in advance.</p></li>
+<li><p>Numerical features need no scaling. Some implementations support categorical splits directly; scikit-learn’s <code class="docutils literal notranslate"><span class="pre">DecisionTreeClassifier</span></code> needs numerical input, so encode nominal categories first.</p></li>
+</ul>
+<p>Cons:</p>
+<ul class="simple">
+<li><p>Small changes in the training data can change a high-level split and much of the tree below it. Averaging many trees can reduce this instability.</p></li>
+<li><p>Axis-aligned splits can require many steps to approximate even a simple diagonal boundary.</p></li>
+<li><p>Deep trees can overfit. Limit depth, set a minimum leaf size or prune.</p></li>
+<li><p>Finding a smallest consistent decision tree is NP-hard in general. Greedy splitting does not guarantee a globally optimal tree.</p></li>
+<li><p>Missing-value support depends on the implementation and settings. Scikit-learn’s default decision tree splitter can learn which way to route missing numerical values.</p></li>
+<li><p>Ordinary regression trees predict a constant in each leaf and cannot extrapolate a trend. In one dimension, predictions are constant beyond each end of the training range, but the two constants need not agree. In higher dimensions the other features can still change the prediction.</p></li>
+</ul>
+</section>
+<section id="the-nearest-neighbors-method">
+<h3><a class="toc-backref" href="#id31" role="doc-backlink">The nearest neighbors method</a><a class="headerlink" href="#the-nearest-neighbors-method" title="Link to this heading">#</a></h3>
+<p>Pros:</p>
+<ul class="simple">
+<li><p>A simple baseline for classification, regression, or recommendation.</p></li>
+<li><p>We can adapt the distance measure to the task.</p></li>
+<li><p>For small <span class="math notranslate nohighlight">\(k\)</span>, we can inspect the examples that contributed to a prediction.</p></li>
+</ul>
+<p>Cons:</p>
+<ul class="simple">
+<li><p>Storing the training data can be expensive, and searching it for each query can be much slower than following a path through a tree.</p></li>
+<li><p>Results depend on scaling, the distance measure, and the relevance of individual features.</p></li>
+<li><p>Small <span class="math notranslate nohighlight">\(k\)</span> can make predictions sensitive to noise. Very large <span class="math notranslate nohighlight">\(k\)</span> can blur genuine local differences. Cross-validation helps choose a compromise.</p></li>
+<li><p>As a rule, it does not work well when there are a lot of features due to the “curse of dimensionality”. Professor Pedro Domingos, a well-known member in the ML community, talks about it <a class="reference external" href="https://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf">here</a> in his popular paper, “A Few Useful Things to Know about Machine Learning”; also “the curse of dimensionality” is described in the Deep Learning book in <a class="reference external" href="https://www.deeplearningbook.org/contents/ml.html">this chapter</a>.</p></li>
+</ul>
+<p>This is a lot of information, but, hopefully, this article will be a great reference for you for a long time :)</p>
+</section>
+</section>
+<section id="useful-resources">
+<h2><a class="toc-backref" href="#id32" role="doc-backlink">7. Useful resources</a><a class="headerlink" href="#useful-resources" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Main course <a class="reference external" href="https://mlcourse.ai">site</a>, <a class="reference external" href="https://github.com/Yorko/mlcourse.ai">course repo</a>, and YouTube <a class="reference external" href="https://www.youtube.com/watch?v=QKTuw4PNOsU&amp;amp;list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX">channel</a></p></li>
+<li><p>The two-part <a class="reference internal" href="videolecture03.html#videolecture03"><span class="std std-ref">video lecture on decision trees</span></a></p></li>
+<li><p>Medium <a class="reference external" href="https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-3-classification-decision-trees-and-k-nearest-neighbors-8613c6b6d2cd">“story”</a> based on this notebook</p></li>
+<li><p>Course materials as a <a class="reference external" href="https://www.kaggle.com/datasets/kashnitsky/mlcourse">Kaggle Dataset</a></p></li>
+<li><p>If you read Russian: an <a class="reference external" href="https://habr.com/ru/companies/ods/articles/322534/">article</a> on Habrahabr with ~ the same material. And a <a class="reference external" href="https://www.youtube.com/watch?v=p9Hny3Cs6rk">lecture</a> on YouTube</p></li>
+<li><p>Decision trees and k Nearest Neighbors are covered practically in every ML book. We recommend “Pattern Recognition and Machine Learning” (C. Bishop) and “Machine Learning: A Probabilistic Perspective” (K. Murphy).</p></li>
+<li><p>The book “Machine Learning in Action” (P. Harrington) will walk you through implementations of classic ML algorithms in pure Python.</p></li>
+<li><p>Scikit-learn user guides on <a class="reference external" href="https://scikit-learn.org/stable/modules/tree.html">decision trees</a> and <a class="reference external" href="https://scikit-learn.org/stable/modules/neighbors.html">nearest neighbors</a>.</p></li>
+<li><p>Scipy 2017 <a class="reference external" href="https://github.com/amueller/scipy-2017-sklearn">scikit-learn tutorial</a> by Alex Gramfort and Andreas Mueller.</p></li>
+<li><p>One more <a class="reference external" href="https://github.com/diefimov/MTH594_MachineLearning">ML course</a> with very good materials.</p></li>
+<li><p><a class="reference external" href="https://github.com/rushter/MLAlgorithms">Implementations</a> of many ML algorithms. Good to search for decision trees and k-NN.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./book/topic03"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="topic03_intro.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Topic 3. Classification, Decision Trees, and k Nearest Neighbors</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="videolecture03.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Video Lecture 3. Decision trees</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#introduction">1. Introduction</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example">Example</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-tree">2. Decision Tree</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-to-build-a-decision-tree">How to Build a Decision Tree</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#entropy">Entropy</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#toy-example">Toy Example</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tree-building-algorithm">Tree-building Algorithm</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#other-quality-criteria-for-splits-in-classification-problems">Other Quality Criteria for Splits in Classification Problems</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Example</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#how-can-we-read-such-a-tree">How can we “read” such a tree?</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-a-decision-tree-works-with-numerical-features">How a Decision Tree Works with Numerical Features</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crucial-tree-parameters">Crucial Tree Parameters</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#class-decisiontreeclassifier-in-scikit-learn">Class DecisionTreeClassifier in Scikit-learn</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-tree-in-a-regression-problem">Decision Tree in a Regression Problem</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Example</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nearest-neighbors-method">3. Nearest Neighbors Method</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nearest-neighbors-method-in-real-applications">Nearest Neighbors Method in Real Applications</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#class-kneighborsclassifier-in-scikit-learn">Class <code class="docutils literal notranslate"><span class="pre">KNeighborsClassifier</span></code> in Scikit-learn</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-model-parameters-and-cross-validation">4. Choosing Model Parameters and Cross-Validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#application-examples-and-complex-cases">5. Application Examples and Complex Cases</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-trees-and-nearest-neighbors-method-in-a-customer-churn-prediction-task">Decision trees and nearest neighbors method in a customer churn prediction task</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#complex-case-for-decision-trees">Complex Case for Decision Trees</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-trees-and-k-nn-for-handwritten-digit-recognition">Decision Trees and k-NN for Handwritten Digit Recognition</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#complex-case-for-the-nearest-neighbors-method">Complex Case for the Nearest Neighbors Method</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pros-and-cons-of-decision-trees-and-the-nearest-neighbors-method">6. Pros and Cons of Decision Trees and the Nearest Neighbors Method</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#decision-trees">Decision trees</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-nearest-neighbors-method">The nearest neighbors method</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-resources">7. Useful resources</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yury Kashnitsky (yorko)
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2027.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
