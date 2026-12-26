@@ -1,17 +1,21 @@
 (videolecture03)=
 
-# Videolecture 3. Decision trees
+# Video Lecture 3. Decision trees
 
-In the 3rd lecture, we start with basics of Machine Learning, then supervised learning, and cover classification decision trees in detail.
+In the first part, we introduce supervised learning and show how decision trees solve classification problems. In the second, we train, tune, and visualize decision trees with scikit-learn.
 
-<p align="center">
-	<iframe width="560" height="315" style='' src="https://www.youtube.com/embed/H4XlBTPv5rQ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-	</iframe>
-</p>
+## Theory: classification trees
 
-In the practical part, we use Sklearn to train, tune and visualize decision trees.
+<div style="max-width: 560px; margin: 1em auto; aspect-ratio: 16 / 9;">
+  <iframe style="width: 100%; height: 100%; border: 0;" src="https://www.youtube.com/embed/H4XlBTPv5rQ" title="Theory: classification trees" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
 
-<p align="center">
-	<iframe width="560" height="315" style='' src="https://www.youtube.com/embed/RrVYO6Td9Js" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-	</iframe>
-</p>
+[Watch on YouTube](https://www.youtube.com/watch?v=H4XlBTPv5rQ).
+
+## Practice: decision trees in scikit-learn
+
+<div style="max-width: 560px; margin: 1em auto; aspect-ratio: 16 / 9;">
+  <iframe style="width: 100%; height: 100%; border: 0;" src="https://www.youtube.com/embed/RrVYO6Td9Js" title="Practice: decision trees in scikit-learn" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
+
+[Watch on YouTube](https://www.youtube.com/watch?v=RrVYO6Td9Js).
