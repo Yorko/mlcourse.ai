@@ -255,7 +255,7 @@ Luckily, `pandas` has a built-in functionality for this task. We will resample o
 
 
 ```{code-cell} ipython3
-daily_df = aggr_df.resample("D").apply(sum)
+daily_df = aggr_df.resample("D").sum()
 daily_df.head(n=3)
 ```
 
@@ -265,36 +265,34 @@ As always, it may be helpful and instructive to look at a graphical representati
 
 We will create a time series plot for the whole time range. Displaying data over such a long period of time can give clues about seasonality and conspicuous abnormal deviations.
 
-First, we import and initialize the `Plotly` library, which allows creating beautiful interactive plots:
+We use Plotly to create interactive charts and embed them in the book:
 
 
 ```{code-cell} ipython3
 from plotly import graph_objs as go
-from plotly.offline import init_notebook_mode, iplot, plot
 from IPython.display import display, IFrame
-
-# Initialize plotly
-init_notebook_mode(connected=True)
 ```
 
 We also define a helper function, which will plot our dataframes throughout the article:
 
 
 ```{code-cell} ipython3
+def display_plot(fig, title, width, height):
+    # Save a standalone chart for the static book. In a notebook, use fig.show().
+    plot_dir = Path("../../_static/plotly_htmls")
+    plot_dir.mkdir(parents=True, exist_ok=True)
+    plot_path = plot_dir / (title.replace(" ", "_") + ".html")
+    fig.write_html(plot_path, auto_open=False)
+    display(IFrame(plot_path.as_posix(), width=width, height=height))
+
+
 def plotly_df(df, title="", width=800, height=500):
     """Visualize all the dataframe columns as line plots."""
     common_kw = dict(x=df.index, mode="lines")
     data = [go.Scatter(y=df[c], name=c, **common_kw) for c in df.columns]
-    layout = dict(title=title)
-    fig = dict(data=data, layout=layout)
+    fig = go.Figure(data=data, layout=dict(title=title))
 
-    # in a Jupyter Notebook, the following should work
-    #iplot(fig, show_link=False)
-
-    # in a Jupyter Book, we save a plot offline and then render it with IFrame
-    plot_path = f"../../_static/plotly_htmls/{title}.html".replace(" ", "_")
-    plot(fig, filename=plot_path, show_link=False, auto_open=False);
-    display(IFrame(plot_path, width=width, height=height))
+    display_plot(fig, title, width, height)
 ```
 
 Let's try and plot our dataset *as is*:
@@ -312,7 +310,7 @@ We save our downsampled dataframe in a separate variable because further in this
 
 
 ```{code-cell} ipython3
-weekly_df = daily_df.resample("W").apply(sum)
+weekly_df = daily_df.resample("W").sum()
 ```
 
 Finally, we plot the result:
@@ -548,13 +546,7 @@ def show_forecast(cmp_df, num_predictions, num_values, title, width=800, height=
     layout = go.Layout(yaxis=dict(title="Posts"), title=title, showlegend=False)
     fig = go.Figure(data=data, layout=layout)
 
-    # in a Jupyter Notebook, the following should work
-    #iplot(fig, show_link=False)
-
-    # in a Jupyter Book, we save a plot offline and then render it with IFrame
-    plot_path = f"../../_static/plotly_htmls/{title}.html".replace(" ", "_")
-    plot(fig, filename=plot_path, show_link=False, auto_open=False);
-    display(IFrame(plot_path, width=width, height=height))
+    display_plot(fig, title, width, height)
 
 
 show_forecast(cmp_df, prediction_size, 100, "New posts on Medium")
@@ -610,7 +602,7 @@ Then, we apply the function `stats.boxcox` from `Scipy`, which applies the Boxâ€
 
 ```{code-cell} ipython3
 train_df2["y"], lambda_prophet = stats.boxcox(train_df2["y"])
-train_df2.reset_index(inplace=True)
+train_df2 = train_df2.reset_index()
 ```
 
 We create a new `Prophet` model and repeat the fit-predict cycle that we have already done above:

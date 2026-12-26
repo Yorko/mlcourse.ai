@@ -200,7 +200,7 @@ X_test = cv.transform(text_test)
 
 ```{code-cell} ipython3
 %%time
-logit = LogisticRegression(solver="lbfgs", n_jobs=-1, random_state=7, max_iter=500)
+logit = LogisticRegression(solver="lbfgs", random_state=7, max_iter=500)
 logit.fit(X_train, y_train)
 ```
 
@@ -227,7 +227,7 @@ def visualize_coefficients(classifier, feature_names, n_top_features=25):
     plt.bar(np.arange(2 * n_top_features), coef[interesting_coefficients], color=colors)
     feature_names = np.array(feature_names)
     plt.xticks(
-        np.arange(1, 1 + 2 * n_top_features),
+        np.arange(2 * n_top_features),
         feature_names[interesting_coefficients],
         rotation=60,
         ha="right",
@@ -247,7 +247,7 @@ def plot_grid_scores(grid, param_name):
         grid.param_grid[param_name],
         grid.cv_results_["mean_test_score"],
         color="red",
-        label="test",
+        label="validation",
     )
     plt.legend();
 ```
@@ -266,9 +266,7 @@ from sklearn.pipeline import make_pipeline
 
 text_pipe_logit = make_pipeline(
     CountVectorizer(),
-    # for some reason n_jobs > 1 won't work
-    # with GridSearchCV's n_jobs > 1
-    LogisticRegression(solver="lbfgs", n_jobs=1, random_state=7, max_iter=500),
+    LogisticRegression(solver="lbfgs", random_state=7, max_iter=500),
 )
 
 text_pipe_logit.fit(text_train, y_train)
@@ -280,7 +278,8 @@ print(text_pipe_logit.score(text_test, y_test))
 %%time
 from sklearn.model_selection import GridSearchCV
 
-param_grid_logit = {"logisticregression__C": np.logspace(-5, 0, 6)}
+# In scikit-learn 1.10+, alpha = 1 / C. Larger values mean stronger regularization.
+param_grid_logit = {"logisticregression__alpha": np.logspace(0, 5, 6)}
 grid_logit = GridSearchCV(
     text_pipe_logit, param_grid_logit, return_train_score=True, cv=3, n_jobs=-1
 )
@@ -288,7 +287,7 @@ grid_logit = GridSearchCV(
 grid_logit.fit(text_train, y_train)
 ```
 
-**Let's print best $C$ and cv-score using this hyperparameter:**
+**Let's print the best regularization strength $\alpha$ and its mean cross-validation accuracy:**
 
 
 ```{code-cell} ipython3
@@ -297,10 +296,12 @@ grid_logit.best_params_, grid_logit.best_score_
 
 
 ```{code-cell} ipython3
-plot_grid_scores(grid_logit, "logisticregression__C")
+plot_grid_scores(grid_logit, "logisticregression__alpha")
+plt.xscale("log")
+plt.xlabel("Regularization strength (alpha)");
 ```
 
-For the validation set:
+For the held-out test set:
 
 
 ```{code-cell} ipython3
@@ -362,7 +363,7 @@ Obviously, one cannot draw a single straight line to separate one class from ano
 def plot_boundary(clf, X, y, plot_title):
     xx, yy = np.meshgrid(np.linspace(-3, 3, 50), np.linspace(-3, 3, 50))
     clf.fit(X, y)
-    # plot the decision function for each datapoint on the grid
+    # The decision boundary is where the positive-class probability is 0.5.
     Z = clf.predict_proba(np.vstack((xx.ravel(), yy.ravel())).T)[:, 1]
     Z = Z.reshape(xx.shape)
 
@@ -374,7 +375,7 @@ def plot_boundary(clf, X, y, plot_title):
         origin="lower",
         cmap=plt.cm.PuOr_r,
     )
-    contours = plt.contour(xx, yy, Z, levels=[0], linewidths=2)
+    plt.contour(xx, yy, Z, levels=[0.5], linewidths=2)
     plt.scatter(X[:, 0], X[:, 1], s=30, c=y, cmap=plt.cm.Paired)
     plt.xticks(())
     plt.yticks(())
