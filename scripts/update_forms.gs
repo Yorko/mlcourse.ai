@@ -4,17 +4,17 @@
  *
  * Usage:
  *   1. Open https://script.google.com and create a new project.
- *   2. Paste this file and run previewForms1To4() to check the matches and keys.
- *   3. Review the logs, then run updateForms1To4() to apply only those four quizzes.
- *      updateAllForms() also updates the other assignments listed below.
+ *   2. Paste this file and run previewForms5To10() to check the matches and keys.
+ *   3. Review the logs, then run updateForms5To10() for quizzes 05, 07 and 09.
+ *      Demos 06, 08 and 10 are open-ended exercises without graded forms.
+ *      For earlier quizzes use previewForms1To4() and updateForms1To4().
+ *      updateAllForms() applies both groups.
  *
- * Assignments 01–04 use numbered title prefixes from the public forms. Keep
- * the complete option lists: setChoices replaces every existing choice.
- * Optional titles clarify the question and must still match on the next run.
+ * Match title prefixes from the public forms. Keep the complete option lists:
+ * setChoices replaces every existing choice. Replacement titles must retain
+ * the prefix so a second run still matches.
  *
  * NOTE: Form edits require edit permission on each Google Form ID below.
- * Topic 07 could not be re-executed locally because `UCI HAR Dataset.zip`
- * is not checked into `data/large_files/`.
  */
 
 const FORM_SPECS = [
@@ -283,12 +283,13 @@ const FORM_SPECS = [
     formId: "1gKt0DA4So8ohKAHZNCk58ezvg7K_tik26d9QND7WC6M",
     questions: [
       {
-        match: "5 jurors",
-        options: ["70.00%", "83.20%", "83.70%", "87.50%"],
-        correct: ["83.70%"],
+        match: "5.1. There are 5 jurors",
+        options: ["70.00%", "83.20%", "83.69%", "87.50%"],
+        correct: ["83.69%"],
       },
       {
-        match: "interval estimate",
+        match: "5.2. What is the interval estimate",
+        title: "5.2. What is the interval estimate for the mean age of customers with serious delinquency? Use the 90% bootstrap percentile interval from the assignment.",
         options: [
           "52.59 – 52.86",
           "45.71 – 46.13",
@@ -298,17 +299,20 @@ const FORM_SPECS = [
         correct: ["45.71 – 46.13"],
       },
       {
-        match: "parameter C is optimal",
+        match: "5.3. Which value of parameter C",
+        title: "5.3. Which value of parameter C gives the highest mean validation ROC AUC for logistic regression?",
         options: ["0.0001", "0.001", "0.01", "0.1", "1", "10"],
         correct: ["10"],
       },
       {
-        match: "best model stable",
+        match: "5.4. Can we consider the best model stable",
+        title: "5.4. Can we consider the best model stable, meaning the standard deviation of validation ROC AUC across folds is below 0.005?",
         options: ["Yes", "No"],
         correct: ["Yes"],
       },
       {
-        match: "most important feature for the best logistic regression",
+        match: "5.5. What is the most important feature",
+        title: "5.5. What is the most important feature by absolute coefficient after refitting logistic regression on standardized features at the selected C?",
         options: [
           "age",
           "NumberOfTime30-59DaysPastDueNotWorse",
@@ -321,22 +325,26 @@ const FORM_SPECS = [
         correct: ["NumberOfTime30-59DaysPastDueNotWorse"],
       },
       {
-        match: "DebtRatio",
-        options: ["0.38", "-0.02", "0.11", "0.24"],
-        correct: ["0.11"],
+        match: "5.6. What is the DebtRatio",
+        title: "5.6. What is the DebtRatio entry in the softmax of the signed coefficients of the standardized logistic regression, rounded to two decimals?",
+        options: ["0.38", "-0.02", "0.02", "0.24"],
+        correct: ["0.02"],
       },
       {
-        match: "adding 20 years",
+        match: "5.7. You'll have two estimates",
+        title: "5.7. You'll have two estimates of the odds of serious delinquency. What is the ratio of the odds after increasing age by 20 years to the original odds, holding the other features fixed?",
         options: ["-0.01", "0.55", "8.32", "0.66"],
         correct: ["0.55"],
       },
       {
-        match: "How much higher is the ROC AUC",
+        match: "5.8. How much higher",
+        title: "5.8. How much higher is the best random forest's mean validation ROC AUC than the best logistic regression's? Select the closest answer.",
         options: ["0.05", "0.04", "0.03", "0.02"],
         correct: ["0.05"],
       },
       {
-        match: "weakest impact in Random Forest",
+        match: "5.9. What feature has the weakest influence",
+        title: "5.9. What feature has the weakest influence according to the best random forest's impurity-based feature importances?",
         options: [
           "age",
           "NumberOfTime30-59DaysPastDueNotWorse",
@@ -349,60 +357,65 @@ const FORM_SPECS = [
         correct: ["NumberOfDependents"],
       },
       {
-        match: "most significant advantage",
+        match: "5.10. What is the most important advantage",
+        title: "5.10. What is the most important advantage of logistic regression over a random forest when explaining how each feature affects the predicted log odds?",
         options: [
-          "Spent less time for model fitting;",
-          "Fewer variables to iterate;",
-          "Feature interpretability;",
-          "Linear properties of the algorithm.",
+          "Shorter fitting time",
+          "Fewer hyperparameters to tune",
+          "Feature interpretability",
+          "A linear decision boundary",
         ],
-        correct: ["Feature interpretability;"],
+        correct: ["Feature interpretability"],
       },
       {
-        match: "best ROC AUC you achieve",
-        options: ["80.75%", "80.12%", "79.62%", "76.50%"],
-        correct: ["80.75%"],
+        match: "5.11. What",
+        title: "5.11. What is the best mean validation ROC AUC for bagging with logistic regression as the base estimator? Round the percentage to two decimal places.",
+        options: ["80.59%", "80.12%", "79.62%", "76.50%"],
+        correct: ["80.59%"],
       },
       {
-        match: "Why are these values of max_features",
+        match: "5.12. Give the interpretation",
+        title: "5.12. Give the interpretation of the bagging parameters. What benefit can varying the features and observations across estimators provide?",
         options: [
-          "For bagging it's important to use as few features as possible;",
-          "Bagging works better on small samples;",
-          "Less correlation between single models;",
-          "The higher the number of features, the lower the loss of information.",
+          "Using as few features as possible is always best",
+          "Smaller samples always produce more accurate models",
+          "Less correlation between single models",
+          "Using more features always improves the ensemble",
         ],
-        correct: ["Less correlation between single models;"],
+        correct: ["Less correlation between single models"],
       },
     ],
   },
   {
-    name: "Assignment 07 (Unsupervised Learning - not re-executed locally)",
+    name: "Assignment 07 (Unsupervised Learning)",
     formId: "1wBf5UoRndv6PpzIwYnM9f0ysoGa4Yqcqle-HBlBP5QQ",
     questions: [
       {
-        match: "minimum number of principal components",
+        match: "1. What is the minimum number of principal components",
         options: ["56", "65", "66", "193"],
         correct: ["65"],
       },
       {
-        match: "first principal component",
+        match: "2. What percentage of the variance",
         options: ["45", "51", "56", "61"],
         correct: ["51"],
       },
       {
-        match: "What types of activity are included",
+        match: "3. If everything worked out correctly",
+        title: "3. If everything worked out correctly, which broad groups of activities do you see in the first two principal components?",
         options: [
           "1 cluster: all 6 activities",
-          "2 clusters: (walking, walking upstairs, walking downstairs) and (sitting, standing, laying)",
-          "3 clusters: (walking), (walking upstairs, walking downstairs) and (sitting, standing, laying)",
+          "2 clusters: (walking, walking upstairs, walking downstairs) and (sitting, standing, lying down)",
+          "3 clusters: (walking), (walking upstairs, walking downstairs) and (sitting, standing, lying down)",
           "6 clusters",
         ],
         correct: [
-          "2 clusters: (walking, walking upstairs, walking downstairs) and (sitting, standing, laying)",
+          "2 clusters: (walking, walking upstairs, walking downstairs) and (sitting, standing, lying down)",
         ],
       },
       {
-        match: "Which activity is separated",
+        match: "4. Which activity",
+        title: "4. Which activity has the highest fraction of its windows assigned to a single K-means cluster?",
         options: [
           "walking",
           "standing",
@@ -412,55 +425,63 @@ const FORM_SPECS = [
         correct: ["all three options are incorrect"],
       },
       {
-        match: "elbow method",
+        match: "5. How many clusters",
+        title: "5. How many clusters does the elbow method suggest here (smallest D(k))?",
         options: ["1", "2", "3", "4"],
         correct: ["2"],
       },
       {
-        match: "ARI",
+        // The original sixth question has no number; question 10 is numbered.
+        match: "Select all correct statements.",
+        title: "Select all correct statements. Use the adjusted Rand index (ARI) for the two six-cluster solutions.",
         type: "CHECKBOX",
         options: [
-          "According to ARI, KMeans handled clustering worse than Agglomerative Clustering",
-          "For ARI, it does not matter which tags are assigned to the cluster, only the partitioning of instances into clusters matters",
-          "In case of random partitioning into clusters, ARI will be close to zero",
+          "On these data, K-means has a lower ARI than agglomerative clustering.",
+          "Renumbering clusters without changing their membership leaves ARI unchanged.",
+          "For random partitions with fixed cluster sizes, ARI is zero on average.",
+          "Identical partitions have an ARI of 0.",
         ],
         correct: [
-          "According to ARI, KMeans handled clustering worse than Agglomerative Clustering",
-          "For ARI, it does not matter which tags are assigned to the cluster, only the partitioning of instances into clusters matters",
-          "In case of random partitioning into clusters, ARI will be close to zero",
+          "On these data, K-means has a lower ARI than agglomerative clustering.",
+          "Renumbering clusters without changing their membership leaves ARI unchanged.",
+          "For random partitions with fixed cluster sizes, ARI is zero on average.",
         ],
       },
       {
-        match: "hyperparameter C",
+        match: "7. Which value of the hyperparameter C",
+        title: "7. Which value of the hyperparameter C gives the highest mean cross-validation accuracy for LinearSVC without PCA?",
         options: ["0.001", "0.01", "0.1", "1", "10"],
         correct: ["0.1"],
       },
       {
-        match: "worst detected by SVM",
+        match: "8. Which activity type",
+        title: "8. Which activity type has the lowest test precision? Which has the lowest test recall?",
         options: [
-          "precision – going up the stairs, recall – laying",
-          "precision – laying, recall – sitting",
+          "precision – walking upstairs, recall – lying down",
+          "precision – lying down, recall – sitting",
           "precision – walking, recall – walking",
           "precision – standing, recall – sitting",
         ],
         correct: ["precision – standing, recall – sitting"],
       },
       {
-        match: "difference between the best quality",
-        options: ["quality is the same", "2%", "4%", "10%", "20%"],
-        correct: ["4%"],
+        match: "9. What is the difference",
+        title: "9. What is the difference in best mean cross-validation accuracy between all 561 features and PCA? Round to the nearest percentage point.",
+        options: ["0", "2", "4", "10", "20"],
+        correct: ["4"],
       },
       {
-        match: "Principal component analysis in this case",
+        match: "10. Select all correct statements",
+        title: "10. Select all correct statements about PCA and its effect on cross-validation accuracy in this exercise.",
         type: "CHECKBOX",
         options: [
-          "Principal component analysis in this case allowed us to reduce the model training time, while the quality (mean cross-validation accuracy) suffered greatly, by more than 10%",
-          "PCA can be used to visualize data, but there are better methods for this task, for example, tSNE. However, PCA has lower computational complexity",
-          "PCA builds linear combinations of initial features, and in some applications they might be poorly interpreted by humans",
+          "Adding PCA reduced mean cross-validation accuracy by more than 10 percentage points.",
+          "PCA is often faster than t-SNE for visualization, but t-SNE can reveal nonlinear structure that PCA misses.",
+          "PCA forms linear combinations of the original features that can be hard to interpret.",
         ],
         correct: [
-          "PCA can be used to visualize data, but there are better methods for this task, for example, tSNE. However, PCA has lower computational complexity",
-          "PCA builds linear combinations of initial features, and in some applications they might be poorly interpreted by humans",
+          "PCA is often faster than t-SNE for visualization, but t-SNE can reveal nonlinear structure that PCA misses.",
+          "PCA forms linear combinations of the original features that can be hard to interpret.",
         ],
       },
     ],
@@ -470,39 +491,44 @@ const FORM_SPECS = [
     formId: "1UYQ_WYSpsV3VSlZAzhSN_YXmyjV7YlTP8EYMg8M8SoM",
     questions: [
       {
-        match: "January 20",
-        options: ["4947", "3426", "5229", "2744"],
-        correct: ["3426"],
+        match: "1. What is the prediction",
+        title: "1. What is the prediction from Prophet for the number of page views on January 20, 2016? Select the closest answer.",
+        options: ["4947", "3428", "5229", "2744"],
+        correct: ["3428"],
       },
       {
-        match: "MAPE",
-        options: ["34.5", "42.42", "5.39", "65.91"],
-        correct: ["34.5"],
+        match: "2. What is MAPE",
+        title: "2. What is MAPE (in percent) for the last 30 days with Prophet? Select the closest answer.",
+        options: ["34.58", "42.42", "5.39", "65.91"],
+        correct: ["34.58"],
       },
       {
-        match: "MAE",
-        options: ["355", "4007", "600", "903"],
-        correct: ["600"],
+        match: "3. What is MAE",
+        title: "3. What is MAE (in page views) for the last 30 days with Prophet? Select the closest answer.",
+        options: ["355", "4007", "601", "903"],
+        correct: ["601"],
       },
       {
-        match: "Dickey-Fuller",
+        match: "4. Let's verify",
+        title: "4. Let's verify whether the augmented Dickey–Fuller test rejects the unit-root null at the 5% level for the daily training series after interpolation (before differencing). What is the conclusion and p-value?",
         options: [
-          "Series is stationary, p_value = 0.107",
-          "Series is not stationary, p_value = 0.107",
-          "Series is stationary, p_value = 0.001",
-          "Series is not stationary, p_value = 0.001",
+          "Reject the unit-root null, p = 0.102",
+          "Fail to reject the unit-root null, p = 0.102",
+          "Reject the unit-root null, p = 0.001",
+          "Fail to reject the unit-root null, p = 0.001",
         ],
-        correct: ["Series is not stationary, p_value = 0.107"],
+        correct: ["Fail to reject the unit-root null, p = 0.102"],
       },
       {
-        match: "SARIMAX",
+        match: "5. What parameters",
+        title: "5. What parameters give the lowest AIC among the four listed SARIMAX models on the Box–Cox transformed training series? Use the fitting procedure in the assignment.",
         options: [
           "D = 1, d = 0, Q = 0, q = 2, P = 3, p = 1",
           "D = 2, d = 1, Q = 1, q = 2, P = 3, p = 1",
           "D = 1, d = 1, Q = 1, q = 2, P = 3, p = 1",
           "D = 0, d = 0, Q = 0, q = 2, P = 3, p = 1",
         ],
-        correct: ["D = 2, d = 1, Q = 1, q = 2, P = 3, p = 1"],
+        correct: ["D = 1, d = 0, Q = 0, q = 2, P = 3, p = 1"],
       },
     ],
   },
@@ -514,6 +540,14 @@ function previewForms1To4() {
 
 function updateForms1To4() {
   syncForms_(FORM_SPECS.slice(0, 4), false);
+}
+
+function previewForms5To10() {
+  syncForms_(FORM_SPECS.slice(4), true);
+}
+
+function updateForms5To10() {
+  syncForms_(FORM_SPECS.slice(4), false);
 }
 
 function updateAllForms() {
@@ -536,12 +570,7 @@ function syncForms_(specs, preview) {
     // Validate the whole quiz before changing any of its items.
     for (const q of spec.questions) {
       const needle = normalizeTitle_(q.match);
-      const numbered = /^\d+\./.test(needle);
-      const matches = items.filter((item) => {
-        const title = normalizeTitle_(item.getTitle());
-        // Later assignments still use unnumbered fragments.
-        return numbered ? title.startsWith(needle) : title.includes(needle);
-      });
+      const matches = items.filter((item) => normalizeTitle_(item.getTitle()).startsWith(needle));
       if (matches.length !== 1 || used.has(matches[0])) {
         Logger.log(`  [SKIP] Expected one unused item for "${q.match}"; found ${matches.length}.`);
         continue;
@@ -552,7 +581,7 @@ function syncForms_(specs, preview) {
       const type = item.getType();
       const checkbox = type === FormApp.ItemType.CHECKBOX;
       if ((!checkbox && type !== FormApp.ItemType.MULTIPLE_CHOICE) ||
-          (numbered && checkbox !== (q.type === "CHECKBOX")) ||
+          checkbox !== (q.type === "CHECKBOX") ||
           (!checkbox && q.correct.length !== 1)) {
         Logger.log(`  [SKIP] Unexpected item type ${type} for "${q.match}".`);
         continue;

@@ -14,492 +14,385 @@ kernelspec:
 
 # Assignment #7 (demo). Unsupervised learning. Solution
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="mlcourse.ai" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
 
 Authors: [Olga Daykhovskaya](https://www.linkedin.com/in/odaykhovskaya/), [Yury Kashnitsky](https://yorko.github.io). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
 
-**Same assignment as a [Kaggle Notebook](https://www.kaggle.com/kashnitsky/a7-demo-unsupervised-learning) + [solution](https://www.kaggle.com/kashnitsky/a7-demo-unsupervised-learning-solution).**
+**On Kaggle:** [Assignment](https://www.kaggle.com/code/kashnitsky/a7-demo-unsupervised-learning) and [solution](https://www.kaggle.com/code/kashnitsky/a7-demo-unsupervised-learning-solution).
 
-In this task, we will look at how data dimensionality reduction and clustering methods work. At the same time, we'll practice solving classification task again.
+Can we recognize what someone is doing from their phone's motion sensors? We'll try dimensionality reduction and clustering first, then use the activity labels to train a classifier.
 
-We will work with the [Samsung Human Activity Recognition](https://archive.ics.uci.edu/ml/datasets/Human+Activity+Recognition+Using+Smartphones) dataset. The data comes from accelerometers and gyros of Samsung Galaxy S3 mobile phones (you can find more info about the features using the link above), the type of activity of a person with a phone in his/her pocket is also known – whether he/she walked, stood, lay, sat or walked up or down the stairs.
+In the [UCI Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones), 30 volunteers wore a Samsung Galaxy S II at the waist while performing six activities. Each observation describes a 2.56-second window of accelerometer and gyroscope measurements. We're clustering **time windows**, not people.
 
-First, we pretend that the type of activity is unknown to us, and we will try to cluster people purely on the basis of available features. Then we solve the problem of determining the type of physical activity as a classification problem.
-
-Fill the code where needed ("Your code is here") and answer the questions in the [web form](https://docs.google.com/forms/d/1wBf5UoRndv6PpzIwYnM9f0ysoGa4Yqcqle-HBlBP5QQ/edit).
-
+Compare your answers with the results below. You can submit your answers in the [web form](https://docs.google.com/forms/d/1wBf5UoRndv6PpzIwYnM9f0ysoGa4Yqcqle-HBlBP5QQ/viewform).
 
 ```{code-cell} ipython3
-import os
-from zipfile import ZipFile
+from io import BytesIO
 from pathlib import Path
-import requests
+from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
-import seaborn as sns
-from tqdm.notebook import tqdm
-
-%matplotlib inline
+import requests
 from matplotlib import pyplot as plt
+from sklearn import metrics
+from sklearn.cluster import AgglomerativeClustering, KMeans
+from sklearn.decomposition import PCA
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import LinearSVC
 
 plt.style.use("seaborn-v0_8-darkgrid")
 plt.rcParams["figure.figsize"] = (12, 9)
 plt.rcParams["font.family"] = "DejaVu Sans"
 
-from sklearn import metrics
-from sklearn.cluster import AgglomerativeClustering, KMeans, SpectralClustering
-from sklearn.decomposition import PCA
-from sklearn.model_selection import GridSearchCV
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import LinearSVC
-
 RANDOM_STATE = 17
 ```
 
-
-```{code-cell} ipython3
-def load_har_dataset(url, extract_path: Path, filename: str, overwrite=False):
-    # check if existed already
-    filepath = extract_path / filename
-    if filepath.exists() and not overwrite:
-        print("The dataset is already in place.")
-        return
-
-    print("Downloading the dataset from:  ", url)
-    response = requests.get(url)
-
-    with open(filepath, 'wb') as f:
-        f.write(response.content)
-
-    with ZipFile(filepath, 'r') as zipObj:
-        # Extract all the contents of zip file in current directory
-        zipObj.extractall(extract_path)
-```
+Use the local data if available. Otherwise, download the archive from UCI and read the four required files directly from it.
 
 ```{code-cell} ipython3
 FILE_URL = "https://archive.ics.uci.edu/ml/machine-learning-databases/00240/UCI%20HAR%20Dataset.zip"
-FILE_NAME = "UCI HAR Dataset.zip"
 DATA_PATH = Path("../../../data/large_files")
-
-load_har_dataset(url=FILE_URL, extract_path=DATA_PATH, filename=FILE_NAME)
-
-PATH_TO_SAMSUNG_DATA = DATA_PATH / FILE_NAME.strip('.zip')
 ```
 
 ```{code-cell} ipython3
-X_train = np.loadtxt(PATH_TO_SAMSUNG_DATA / "train" / "X_train.txt")
-y_train = np.loadtxt(PATH_TO_SAMSUNG_DATA / "train" / "y_train.txt").astype(int)
+def load_har_dataset(data_path):
+    folder = data_path / "UCI HAR Dataset"
+    files = ["train/X_train.txt", "train/y_train.txt", "test/X_test.txt", "test/y_test.txt"]
+    if all((folder / name).is_file() for name in files):
+        return [np.loadtxt(folder / name) for name in files]
 
-X_test = np.loadtxt(PATH_TO_SAMSUNG_DATA / "test" / "X_test.txt")
-y_test = np.loadtxt(PATH_TO_SAMSUNG_DATA / "test" / "y_test.txt").astype(int)
+    archive = folder.with_suffix(".zip")
+    if not archive.is_file():
+        response = requests.get(FILE_URL, timeout=60)
+        response.raise_for_status()
+        archive = BytesIO(response.content)
+
+    arrays = []
+    with ZipFile(archive) as dataset:
+        for name in files:
+            with dataset.open(f"{folder.name}/{name}") as source:
+                arrays.append(np.loadtxt(source))
+    return arrays
 ```
 
+```{code-cell} ipython3
+X_train, y_train, X_test, y_test = load_har_dataset(DATA_PATH)
+y_train = y_train.astype(int)
+y_test = y_test.astype(int)
+```
 
 ```{code-cell} ipython3
-# Checking dimensions
 assert X_train.shape == (7352, 561) and y_train.shape == (7352,)
 assert X_test.shape == (2947, 561) and y_test.shape == (2947,)
 ```
 
-For clustering, we do not need a target vector, so we'll work with the combination of training and test samples. Merge `X_train` with `X_test`, and `y_train` with `y_test`.
+## Exploring the data with PCA
 
+For this exploratory analysis only, combine `X_train` and `X_test` into `X` and concatenate `y_train` and `y_test` into `y` in the same order. We'll use the labels to interpret and evaluate the clusters, not to fit PCA or assign clusters. For classification we'll start again from the original split.
 
 ```{code-cell} ipython3
-# Your code here
 X = np.vstack([X_train, X_test])
 y = np.hstack([y_train, y_test])
 ```
 
-Define the number of unique values of the labels of the target class.
-
+Find the distinct activity labels and count them.
 
 ```{code-cell} ipython3
 np.unique(y)
 ```
 
-
 ```{code-cell} ipython3
 n_classes = np.unique(y).size
 ```
 
-[These labels correspond to:](https://archive.ics.uci.edu/ml/machine-learning-databases/00240/UCI%20HAR%20Dataset.names)
+The dataset uses the following activity codes:
+
 - 1 – walking
 - 2 – walking upstairs
 - 3 – walking downstairs
 - 4 – sitting
 - 5 – standing
-- 6 – laying down
+- 6 – lying down (called `LAYING` in the dataset)
 
-Scale the sample using `StandardScaler` with default parameters.
-
+Standardize `X` with `StandardScaler` using its default settings. Store the result in `X_scaled`.
 
 ```{code-cell} ipython3
-# Your code here
 scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
 ```
 
-Reduce the number of dimensions using PCA, leaving as many components as necessary to explain at least 90% of the variance of the original (scaled) data. Use the scaled dataset and fix `random_state` (RANDOM_STATE constant).
-
+Apply `PCA` to `X_scaled`, retaining enough components to explain at least 90% of the variance. Set `random_state=RANDOM_STATE` and call the transformed data `X_pca`.
 
 ```{code-cell} ipython3
-# Your code here
 pca = PCA(n_components=0.9, random_state=RANDOM_STATE).fit(X_scaled)
 X_pca = pca.transform(X_scaled)
 ```
 
-**Question 1:** <br>
-What is the minimum number of principal components required to cover the 90% of the variance of the original (scaled) data?
-
+**Question 1:** What is the minimum number of principal components needed to explain at least 90% of the variance in the standardized data?
 
 ```{code-cell} ipython3
-# Your code here
 X_pca.shape
 ```
 
 **Answer options:**
+
 - 56
 - 65 **[+]**
 - 66
 - 193
 
-**Question 2:**<br>
-What percentage of the variance is covered by the first principal component? Round to the nearest percent.
+**Question 2:** What percentage of the variance does the first principal component explain? Round to the nearest whole percent.
 
 **Answer options:**
+
 - 45
 - 51 **[+]**
 - 56
 - 61
 
-
 ```{code-cell} ipython3
-# Your code here
-round(float(pca.explained_variance_ratio_[0] * 100))
+print(f"{pca.explained_variance_ratio_[0]:.0%}")
 ```
 
-Visualize data in projection on the first two principal components.
-
+Plot the first two principal components, coloring each point by its activity label.
 
 ```{code-cell} ipython3
-# Your code here
-plt.scatter(X_pca[:, 0], X_pca[:, 1], c=y, s=20, cmap="viridis");
+plt.scatter(X_pca[:, 0], X_pca[:, 1], c=y, s=20, cmap="viridis")
+plt.xlabel("PC1")
+plt.ylabel("PC2")
+plt.colorbar(ticks=np.unique(y), label="Activity code");
 ```
 
-**Question 3:**<br>
-If everything worked out correctly, you will see a number of clusters, almost perfectly separated from each other. What types of activity are included in these clusters? <br>
+**Question 3:** Which broad groups of activities can you distinguish in the two-dimensional plot?
 
 **Answer options:**
+
 - 1 cluster: all 6 activities
-- 2 clusters: (walking, walking upstairs, walking downstairs) and (sitting, standing, laying) **[+]**
-- 3 clusters: (walking), (walking upstairs, walking downstairs) and (sitting, standing, laying)
+- 2 clusters: (walking, walking upstairs, walking downstairs) and (sitting, standing, lying down) **[+]**
+- 3 clusters: (walking), (walking upstairs, walking downstairs) and (sitting, standing, lying down)
 - 6 clusters
 
-------------------------------
+The first component almost separates the three walking activities from the three stationary activities. This does not mean that the individual activities within each group are easy to distinguish.
 
-Perform clustering with the `KMeans` method, training the model on data with reduced dimensionality (by PCA). In this case, we will give a clue to look for exactly 6 clusters, but in the general case we will not know how many clusters we should be looking for.
+## Clustering activity windows
 
-Options:
-
-- `n_clusters` = n_classes (number of unique labels of the target class)
-- `n_init` = 100
-- `random_state` = RANDOM_STATE (for reproducibility of the result)
-
-Other parameters should have default values.
-
+Fit `KMeans` on **all retained components** in `X_pca`. Use `n_clusters=n_classes`, `n_init=100` and `random_state=RANDOM_STATE`, leaving other parameters at their defaults. Store the assignments in `cluster_labels`. Here we know the number of activities, but in general we won't know how many clusters to look for.
 
 ```{code-cell} ipython3
-# Your code here
 kmeans = KMeans(n_clusters=n_classes, n_init=100, random_state=RANDOM_STATE)
 kmeans.fit(X_pca)
 cluster_labels = kmeans.labels_
 ```
 
-Visualize data in projection on the first two principal components. Color the dots according to the clusters obtained.
-
+Plot the first two principal components again, this time coloring points by their assigned cluster.
 
 ```{code-cell} ipython3
-# Your code here
-plt.scatter(X_pca[:, 0], X_pca[:, 1], c=cluster_labels, s=20, cmap="viridis");
+plt.scatter(X_pca[:, 0], X_pca[:, 1], c=cluster_labels, s=20, cmap="viridis")
+plt.xlabel("PC1")
+plt.ylabel("PC2")
+plt.colorbar(ticks=np.unique(cluster_labels), label="Cluster");
 ```
 
-Look at the correspondence between the cluster marks and the original class labels and what kinds of activities the `KMeans` algorithm is confused at.
-
+Compare the assigned clusters with the known activities. Cluster numbers are arbitrary: cluster 1 need not correspond to activity 1.
 
 ```{code-cell} ipython3
+activities = ["walking", "walking upstairs", "walking downstairs", "sitting", "standing", "lying down"]
 tab = pd.crosstab(y, cluster_labels, margins=True)
-tab.index = [
-    "walking",
-    "going up the stairs",
-    "going down the stairs",
-    "sitting",
-    "standing",
-    "laying",
-    "all",
-]
-tab.columns = ["cluster" + str(i + 1) for i in range(6)] + ["all"]
+tab.index = activities + ["all"]
+tab.columns = [f"cluster {i}" for i in range(n_classes)] + ["all"]
 tab
 ```
 
-We see that for each class (i.e., each activity) there are several clusters. Let's look at the maximum percentage of objects in a class that are assigned to a single cluster. This will be a simple metric that characterizes how easily the class is separated from others when clustering.
+For each activity, divide the largest count in its row (excluding the total) by the row total. This measures how concentrated the activity is in a single cluster, **not** how pure that cluster is. For example, if the 1,406 windows of walking downstairs were split across three clusters with counts of 900, 500 and 6, the fraction would be $900/1406 \approx 0.64$.
 
-Example: if for class "walking downstairs" (with 1406 instances belonging to it), the distribution of clusters is:
- - cluster 1 - 900
- - cluster 3 - 500
- - cluster 6 - 6,
-
-then such a share will be 900/1406 $ \approx $ 0.64.
-
-
-**Question 4:** <br>
-Which activity is separated from the rest better than others based on the simple metric described above? <br>
+**Question 4:** Which activity has the highest fraction of its windows assigned to a single cluster?
 
 **Answer options:**
+
 - walking
 - standing
 - walking downstairs
 - all three options are incorrect **[+]**
 
-
 ```{code-cell} ipython3
-pd.Series(
-    tab.iloc[:-1, :-1].max(axis=1).values / tab.iloc[:-1, -1].values,
-    index=tab.index[:-1],
-)
+counts = tab.iloc[:-1, :-1]
+concentration = counts.max(axis=1) / counts.sum(axis=1)
+concentration.sort_values(ascending=False)
 ```
 
-It can be seen that kMeans does not distinguish activities very well. Use the elbow method to select the optimal number of clusters. Parameters of the algorithm and the data we use are the same as before, we change only `n_clusters`.
+Walking upstairs has the highest concentration (about 80.38%), just ahead of lying down (80.14%). Neither appears among the first three choices.
 
+Use the {ref}`elbow method <topic07_elbow>` to explore other cluster counts. Vary only `n_clusters` from 1 to 6. Plot the inertia (the sum of squared distances to the assigned centroids) against $k$, then compute the ratio of successive drops for $k=2,3,4,5$. With $J_k$ denoting the inertia for $k$ clusters, use
+
+$$D(k) = \frac{|J_k - J_{k+1}|}{|J_{k-1} - J_k|}.$$
 
 ```{code-cell} ipython3
-# Your code here
 inertia = []
-for k in tqdm(range(1, n_classes + 1)):
-    kmeans = KMeans(n_clusters=k, n_init=100, random_state=RANDOM_STATE).fit(
-        X_pca
-    )
-    inertia.append(np.sqrt(kmeans.inertia_))
+for k in range(1, n_classes + 1):
+    model = KMeans(n_clusters=k, n_init=100, random_state=RANDOM_STATE)
+    model.fit(X_pca)
+    inertia.append(model.inertia_)
 ```
-
 
 ```{code-cell} ipython3
-plt.plot(range(1, 7), inertia, marker="s");
+plt.plot(range(1, n_classes + 1), inertia, marker="s")
+plt.xlabel("Number of clusters")
+plt.ylabel("Inertia");
 ```
-
-We calculate $ D(k) $, as described in [this](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-7-unsupervised-learning-pca-and-clustering-db7879568417) article in the section "Choosing the number of clusters for K-means".
-
 
 ```{code-cell} ipython3
-d = {}
-for k in range(2, 6):
-    i = k - 1
-    d[k] = (inertia[i] - inertia[i + 1]) / (inertia[i - 1] - inertia[i])
+drops = np.abs(np.diff(inertia))
+ratios = pd.Series(drops[1:] / drops[:-1], index=range(2, n_classes), name="D(k)")
+ratios
 ```
 
-
-```{code-cell} ipython3
-d
-```
-
-**Question 5:** <br>
-How many clusters can we choose according to the elbow method? <br>
+**Question 5:** Which number of clusters does the elbow method suggest here (smallest $D(k)$)?
 
 **Answer options:**
+
 - 1
 - 2 **[+]**
 - 3
 - 4
 
-------------------------
-
-Let's try another clustering algorithm, described in the article – agglomerative clustering.
-
+Now fit an agglomerative clustering model with Ward linkage and six clusters on `X_pca`.
 
 ```{code-cell} ipython3
 ag = AgglomerativeClustering(n_clusters=n_classes, linkage="ward").fit(X_pca)
 ```
 
-Calculate the Adjusted Rand Index (`sklearn.metrics`) for the resulting clustering and for ` KMeans` with the parameters from the 4th question.
-
+Compare both six-cluster partitions with the true activity labels using the adjusted Rand index (ARI) from `sklearn.metrics`. Use the original `cluster_labels` from Question 4 for K-means.
 
 ```{code-cell} ipython3
-# Your code here
-print("KMeans: ARI =", metrics.adjusted_rand_score(y, cluster_labels))
-print("Agglomerative CLustering: ARI =", metrics.adjusted_rand_score(y, ag.labels_))
+print("K-means: ARI =", metrics.adjusted_rand_score(y, cluster_labels))
+print("Agglomerative clustering: ARI =", metrics.adjusted_rand_score(y, ag.labels_))
 ```
 
-**Question 6:** <br>
-Select all the correct statements. <br>
+**Question 6:** Select all the correct statements.
 
 **Answer options:**
-- According to ARI, KMeans handled clustering worse than Agglomerative Clustering **[+]**
-- For ARI, it does not matter which tags are assigned to the cluster, only the partitioning of instances into clusters matters **[+]**
-- In case of random partitioning into clusters, ARI will be close to zero **[+]**
 
-**Comment:**
-1. Yes, the higher ARI, the better
-2. Yes, if you renumber clusters differently, ARI will not change
-3. True
+- On these data, K-means has a lower ARI than agglomerative clustering. **[+]**
+- Renumbering clusters without changing their membership leaves ARI unchanged. **[+]**
+- For random partitions with fixed cluster sizes, ARI is zero on average. **[+]**
+- Identical partitions have an ARI of 0.
 
--------------------------------
+ARI compares pairs of observations, not the numeric cluster labels. The higher score here means better agreement with the activity labels. The adjustment subtracts the expected agreement under random permutations, so the chance baseline is zero. Identical partitions score **1**, not 0.
 
-You can notice that the task is not very well solved when we try to detect several clusters (> 2). Now, let's solve the classification problem, given that the data is labeled.
+## Classification with a linear support vector machine
 
-For classification, use the support vector machine – class `sklearn.svm.LinearSVC`. In this course, we didn't study this algorithm separately, but it is well-known and you can read about it, for example [here](http://cs231n.github.io/linear-classify/#svmvssoftmax).
+Return to the original train/test split. We'll use a [linear support vector classifier](https://scikit-learn.org/stable/modules/generated/sklearn.svm.LinearSVC.html) to predict activities from all 561 features. Select `C` by mean accuracy in three-fold cross-validation (`GridSearchCV` with `cv=3`).
 
-Choose the `C` hyperparameter for` LinearSVC` using `GridSearchCV`.
+Use a `Pipeline` with a `StandardScaler` followed by the classifier (name the classifier step `svc`). Fit the search on **unscaled** `X_train` and `y_train`. This way the scaler learns the means and standard deviations from each training fold only. The search then refits the best pipeline on the whole training set. Use `%%time` at the top of each search cell to compare runtimes.
 
-- Train the new `StandardScaler` on the training set (with all original features), apply scaling to the test set
-- In `GridSearchCV`, specify `cv` = 3.
-
+The original test set contains different volunteers from the training set. The three validation folds need not separate volunteers, though. If you wanted to estimate performance on new volunteers during cross-validation, you would group windows by volunteer.
 
 ```{code-cell} ipython3
-# Your code here
-scaler = StandardScaler()
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
+svc = LinearSVC(random_state=RANDOM_STATE, max_iter=5000)
+svc_params = {"svc__C": [0.001, 0.01, 0.1, 1, 10]}
 ```
-
 
 ```{code-cell} ipython3
-svc = LinearSVC(random_state=RANDOM_STATE)
-svc_params = {"C": [0.001, 0.01, 0.1, 1, 10]}
+model = Pipeline([("scale", StandardScaler()), ("svc", svc)])
 ```
-
 
 ```{code-cell} ipython3
 %%time
-# Your code here
-best_svc = GridSearchCV(svc, svc_params, n_jobs=4, cv=3, verbose=1)
-best_svc.fit(X_train_scaled, y_train);
+best_svc = GridSearchCV(model, svc_params, cv=3)
+best_svc.fit(X_train, y_train);
 ```
-
 
 ```{code-cell} ipython3
 best_svc.best_params_, best_svc.best_score_
 ```
 
-**Question 7**<br>
-Which value of the hyperparameter `C` was chosen the best on the basis of cross-validation? <br>
+**Question 7:** Which value of `C` gives the highest mean cross-validation accuracy?
 
 **Answer options:**
+
 - 0.001
 - 0.01
 - 0.1 **[+]**
 - 1
 - 10
 
+Predict the test labels with the fitted pipeline. In the confusion matrix, rows represent true activities and columns represent predictions. For each activity, divide its diagonal count by the column total for precision and by the row total for recall.
 
 ```{code-cell} ipython3
-y_predicted = best_svc.predict(X_test_scaled)
+y_predicted = best_svc.predict(X_test)
 ```
-
 
 ```{code-cell} ipython3
 tab = pd.crosstab(y_test, y_predicted, margins=True)
-tab.index = [
-    "walking",
-    "climbing up the stairs",
-    "going down the stairs",
-    "sitting",
-    "standing",
-    "laying",
-    "all",
-]
-tab.columns = [
-    "walking",
-    "climbing up the stairs",
-    "going down the stairs",
-    "sitting",
-    "standing",
-    "laying",
-    "all",
-]
+tab.index = activities + ["all"]
+tab.columns = activities + ["all"]
 tab
 ```
 
-As you can see, the classification problem is solved quite well.
+```{code-cell} ipython3
+print(metrics.classification_report(y_test, y_predicted, target_names=activities, digits=4))
+```
 
-**Question 8:** <br>
-Which activity type is worst detected by SVM in terms of precision? Recall?<br>
+**Question 8:** Which activity has the lowest test precision? Which has the lowest test recall?
 
 **Answer options:**
-- precision – going up the stairs, recall – laying
-- precision – laying, recall – sitting
+
+- precision – walking upstairs, recall – lying down
+- precision – lying down, recall – sitting
 - precision – walking, recall – walking
 - precision – standing, recall – sitting **[+]**
 
-**Comment:**
-The classifier solved the problem well, but not ideally.
+Standing has the lowest precision (87.78%), and sitting has the lowest recall (86.76%). Many sitting windows are classified as standing, which hurts both scores.
 
-Finally, do the same thing as in Question 7, but add PCA.
-
-- Use `X_train_scaled` and` X_test_scaled`
-- Train the same PCA as before, on the scaled training set, apply scaling to the test set
-- Choose the hyperparameter `C` via cross-validation on the training set with PCA-transformation. You will notice how much faster it works now.
-
-**Question 9:** <br>
-What is the difference between the best quality (accuracy) for cross-validation in the case of all 561 initial characteristics and in the second case, when the principal component method was applied? Round to the nearest percent. <br>
-
-**Answer options:**
-- quality is the same
-- 2%
-- 4% **[+]**
-- 10%
-- 20%
-
+Repeat the search with a `PCA` step between the scaler and the classifier. Use `n_components=0.9` and `random_state=RANDOM_STATE`. Fit the whole pipeline within each fold; do not reuse the PCA fitted during clustering. Keep the same `C` grid and folds. Compare the elapsed times and the best mean validation accuracies.
 
 ```{code-cell} ipython3
-# Your code here
-scaler = StandardScaler()
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
-
-pca = PCA(n_components=0.9, random_state=RANDOM_STATE)
-X_train_pca = pca.fit_transform(X_train_scaled)
-X_test_pca = pca.transform(X_test_scaled)
+model_pca = Pipeline([
+    ("scale", StandardScaler()),
+    ("pca", PCA(n_components=0.9, random_state=RANDOM_STATE)),
+    ("svc", svc),
+])
 ```
-
-
-```{code-cell} ipython3
-svc = LinearSVC(random_state=RANDOM_STATE, max_iter=5000)
-svc_params = {"C": [0.001, 0.01, 0.1, 1, 10]}
-```
-
 
 ```{code-cell} ipython3
 %%time
-best_svc_pca = GridSearchCV(svc, svc_params, n_jobs=4, cv=3, verbose=1)
-best_svc_pca.fit(X_train_pca, y_train);
+best_svc_pca = GridSearchCV(model_pca, svc_params, cv=3)
+best_svc_pca.fit(X_train, y_train);
 ```
-
 
 ```{code-cell} ipython3
 best_svc_pca.best_params_, best_svc_pca.best_score_
 ```
 
-The result with PCA is worse by 4%, comparing accuracy on cross-validation.
-
-
-```{code-cell} ipython3
-round(100 * (best_svc_pca.best_score_ - best_svc.best_score_))
-```
-
-**Question 10:** <br>
-Select all the correct statements:
+**Question 9:** By how many percentage points does the best mean cross-validation accuracy drop when we add PCA? Round to the nearest whole percentage point.
 
 **Answer options:**
-- Principal component analysis in this case allowed us to reduce the model training time, while the quality (mean cross-validation accuracy) suffered greatly, by more than 10%
-- PCA can be used to visualize data, but there are better methods for this task, for example, tSNE. However, PCA has lower computational complexity **[+]**
-- PCA builds linear combinations of initial features, and in some applications they might be poorly interpreted by humans **[+]**
 
-**Comment:**
-1. The first statement is true, principal component analysis in this case allowed us to significantly reduce the training time of the model, but the quality suffered not so much – by only 4%
-2. For multidimensional data visualization it is better to use manifold learning methods, in particular, tSNE. At the same time, metrics assessing the quality of visualization have not really been invented yet, but tSNE is widely used precisely because in some cases it builds "good" pictures showing the data structure, as in the case of MNIST
-3. Linear combinations of features, that PCA builds, are often poorly interpreted by humans, for example, 0.574 \* salary + 0.234 \* num_children
+- 0
+- 2
+- 4 **[+]**
+- 10
+- 20
+
+```{code-cell} ipython3
+drop = 100 * (best_svc.best_score_ - best_svc_pca.best_score_)
+print(f"Accuracy drop: {drop:.2f} percentage points")
+```
+
+**Question 10:** Select all the correct statements.
+
+**Answer options:**
+
+- Adding PCA reduced mean cross-validation accuracy by more than 10 percentage points.
+- PCA is often faster than t-SNE for visualization, but t-SNE can reveal nonlinear structure that PCA misses. **[+]**
+- PCA forms linear combinations of the original features that can be hard to interpret. **[+]**
+
+The first statement is false: the best mean accuracy falls from about 93.95% to 89.88%, a drop of 4.07 percentage points. The search with PCA is faster in this run, but timings depend on the machine. PCA prioritizes directions of high variance, not necessarily those most useful for predicting the activity. The nonlinear method t-SNE focuses on local neighborhoods, but it isn't always a better visualization. A principal component can mix many sensor measurements, making its physical meaning hard to explain.
 
 ```{admonition} Ready for the real challenge? Next step: Bonus Assignment 7
 :class: tip

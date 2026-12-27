@@ -6,17 +6,17 @@
 :width: 200px
 ```
 
-You can purchase a Bonus Assignments pack with the best non-demo versions of [mlcourse.ai](https://mlcourse.ai/) assignments. Select the ["Bonus Assignments" tier](https://www.patreon.com/ods_mlcourse) on Patreon or a [similar tier](https://boosty.to/ods_mlcourse/purchase/1142055?ssource=DIRECT&share=subscription_link) on Boosty (rus).
+You can purchase a Bonus Assignments pack with the best non-demo versions of [mlcourse.ai](https://mlcourse.ai/) assignments. Select the ["Bonus Assignments" tier](https://www.patreon.com/cw/ods_mlcourse) on Patreon or a [similar tier](https://boosty.to/ods_mlcourse/purchase/1142055?ssource=DIRECT&share=subscription_link) on Boosty (in Russian).
 
 <div class="row">
   <div class="col-md-8" markdown="1">
   <p align="center">
-  <a href="https://www.patreon.com/ods_mlcourse">
-         <img src="../../_static/img/become_a_patron.png">
+  <a href="https://www.patreon.com/cw/ods_mlcourse">
+         <img src="../../_static/img/become_a_patron.png" alt="Become a patron">
   </a>
   &nbsp;&nbsp;
   <a href="https://boosty.to/ods_mlcourse">
-         <img src="../../_static/img/boosty_logo.png" width=200px >
+         <img src="../../_static/img/boosty_logo.png" width="200" alt="Boosty">
   </a>
   </p>
   </div>
@@ -31,7 +31,7 @@ mlcourse.ai is never supposed to go fully monetized (it's created in the wonderf
   </div>
 </div><br>
 
-In this assignment, we are attacking a times series prediction task with a method that has proven to work well in practice providing quality comparable to ARIMA models. Namely, feature engineering, feature selection and linear models.
+In this assignment, you will engineer and select features for a time series forecasting task. You will then fit linear models, which can achieve accuracy comparable to ARIMA on some series.
 
 ```{figure} /_static/img/bonus_assignment09_teaser.png
 :width: 800px

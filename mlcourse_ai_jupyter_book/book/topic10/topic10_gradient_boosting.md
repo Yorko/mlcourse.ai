@@ -14,346 +14,351 @@ kernelspec:
 
 # Topic 10. Gradient Boosting
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="mlcourse.ai" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
 
-Author: [Alexey Natekin](https://www.linkedin.com/in/natekin/), OpenDataScience founder, Machine Learning Evangelist. Translated and edited by [Olga Daykhovskaya](https://www.linkedin.com/in/odaykhovskaya/), [Anastasia Manokhina](https://www.linkedin.com/in/anastasiamanokhina/), [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
+Author: [Alexey Natekin](https://www.linkedin.com/in/natekin/), OpenDataScience founder, Machine Learning Evangelist. Translated and edited by [Olga Daykhovskaya](https://www.linkedin.com/in/odaykhovskaya/), [Anastasia Manokhina](https://www.linkedin.com/in/anastasiamanokhina/), [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license.
 
+<img src="https://habrastorage.org/web/4a9/edb/082/4a9edb082408442ea47a12b75f19d122.jpg" style="float: right; width: 40%" alt="" />
 
-<img src='https://habrastorage.org/web/4a9/edb/082/4a9edb082408442ea47a12b75f19d122.jpg' align='right' width=40%>
-
-
-Today we are going to have a look at one of the most popular and practical machine learning algorithms: gradient boosting.
+Today we're going to look at one of the most popular and practical machine learning algorithms: gradient boosting.
 
 ## Article outline
-We recommend going over this article in the order described below, but feel free to jump around between sections.  
+
+We recommend going through the article in order, but feel free to jump between sections.
 
 ```{contents}
 ```
 
-## 1.  Introduction and history of boosting
-Almost everyone in machine learning has heard about gradient boosting. Many data scientists include this algorithm in their data scientist's toolbox because of the good results it yields on any given (unknown) problem.  
+## 1. Introduction and history of boosting
 
-Furthermore, XGBoost is often the standard recipe for [winning](https://github.com/dmlc/xgboost/blob/master/demo/README.md#usecases) [ML competitions](http://blog.kaggle.com/tag/xgboost/). It is so popular that the idea of stacking XGBoosts has become a meme. Moreover, boosting is an important component in [many recommender systems](https://en.wikipedia.org/wiki/Learning_to_rank#Practical_usage_by_search_engines); sometimes, it is even considered a [brand](https://yandex.com/company/technologies/matrixnet/).
-Let's look at the history and development of boosting.
+Gradient boosting is a favorite tool of many data scientists, especially for problems involving tabular data. XGBoost is so popular in [machine learning competitions](https://arxiv.org/abs/1603.02754) that the idea of stacking XGBoost models has become a meme. Boosting also plays a role in [learning to rank](https://en.wikipedia.org/wiki/Learning_to_rank#Practical_usage_by_search_engines), for example in search engines and recommender systems.
 
-Boosting was born out of [the question:](http://www.cis.upenn.edu/~mkearns/papers/boostnote.pdf) is it possible to get one strong model from a large amount of relatively weak and simple models? By saying "weak models", we do not mean simple basic models like decision trees but models with poor accuracy performance, where poor is a little bit better than random.
+Boosting grew out of a question: **can we combine many weak models into one strong model?** Here, *weak* describes performance, not model complexity. For binary classification, the idea is that the learner can do at least a little better than random guessing under each distribution of examples it encounters.
 
-A positive mathematical answer to this question was found (see ["The Strength of Weak Learnability"](http://rob.schapire.net/papers/strengthofweak.pdf) by Robert Schapire), but it took a few years to develop fully functioning algorithms based on this solution e.g. AdaBoost. These algorithms take a greedy approach: first, they build a linear combination of simple models (basic algorithms) by re-weighing the input data. Then, the model (usually a decision tree) is built on earlier incorrectly predicted objects, which are now given larger weights.  
+Robert Schapire gave a positive mathematical answer in [The Strength of Weak Learnability](https://www.schapire.net/papers/strengthofweak.pdf). It took a few more years to develop practical algorithms such as AdaBoost. AdaBoost builds a weighted vote one classifier at a time. Each classifier sees the training examples with new weights that put more emphasis on examples the previous classifier got wrong.
 
-<spoiler title="More about AdaBoost">
-Many machine learning courses study AdaBoost - the ancestor of GBM (Gradient Boosting Machine). However, since AdaBoost merged with GBM, it has become apparent that AdaBoost is just a particular variation of GBM.  
+### More about AdaBoost
 
-The algorithm itself has a very clear visual interpretation and intuition for defining weights. Let's have a look at the following toy classification problem where we are going to split the data between the trees of depth 1 (also known as 'stumps') on each iteration of AdaBoost. For the first two iterations, we have the following picture:
+Let's look at a toy classification problem. At each iteration we'll fit a decision tree of depth one, also known as a *stump*. Here are the first two iterations:
 
-<img src='https://habrastorage.org/web/d28/78f/7ba/d2878f7bad0340fc8002e5ba6d0879a5.jpg' width=70%>
+<img src="https://habrastorage.org/web/d28/78f/7ba/d2878f7bad0340fc8002e5ba6d0879a5.jpg" style="width: 70%" alt="Decision stumps fitted to successively reweighted observations" />
 
-The size of point corresponds to its weight, which was assigned for an incorrect prediction.  On each iteration, we can see that these weights are growing -- the stumps cannot cope with this problem. Although, if we take a weighted vote for the stumps, we will get the correct classifications:
+The size of each point represents its weight. Misclassified points gain weight relative to correctly classified points. No single stump can solve this problem, but a weighted vote of several stumps can:
 
-<img src='https://habrastorage.org/web/b2b/029/d89/b2b029d898f64bbbb158e15d29595969.png' width=70%>
+<img src="https://habrastorage.org/web/b2b/029/d89/b2b029d898f64bbbb158e15d29595969.png" style="width: 70%" alt="Combined decision boundary from a weighted vote of stumps" />
 
-Pseudocode:
-- Initialize sample weights $\Large w_i^{(0)} = \frac{1}{l}, i = 1, \dots, l$.
-- For all $t = 1, \dots, T$
-    * Train base algo $\Large b_t$, let $\epsilon_t$ be its training error.
-    * $\Large \alpha_t = \frac{1}{2}ln\frac{1 - \epsilon_t}{\epsilon_t}$.
-    * Update sample weights: $\Large w_i^{(t)} = w_i^{(t-1)} e^{-\alpha_t y_i b_t(x_i)}, i = 1, \dots, l$.
-    * Normalize sample weights: $\Large w_0^{(t)} = \sum_{j = 1}^l w_j^{(t)}, w_i^{(t)} = \frac{w_i^{(t)}}{w_0^{(t)}}, i = 1, \dots, l$.
-- Return $\sum_t^{T}\alpha_tb_t$
+Here is the pseudocode for binary AdaBoost, with labels and base predictions in $\{-1,1\}$:
 
+1. Initialize the weights of the $n$ observations: $w_i^{(0)} = 1/n$.
+2. For each round $t = 1, \dots, T$:
+   - Train a classifier $b_t$ using the current weights. Calculate its **weighted** training error $\epsilon_t = \sum_{i=1}^n w_i^{(t-1)}\mathbf{1}\{y_i \ne b_t(x_i)\}$.
+   - If $\epsilon_t=0$, return $b_t$ directly: it correctly classifies every training point with positive weight. If $\epsilon_t\geq 1/2$, try another weak learner or stop without adding it.
+   - Otherwise set $\alpha_t = \tfrac12\ln((1-\epsilon_t)/\epsilon_t)$.
+   - Update the weights: $u_i = w_i^{(t-1)}\exp(-\alpha_t y_i b_t(x_i))$.
+   - Normalize: $w_i^{(t)} = u_i / \sum_{j=1}^n u_j$.
+3. Predict by the sign of the score $\sum_t \alpha_t b_t(x)$ over the accepted rounds.
 
-[Here](https://www.youtube.com/watch?v=k4G2VCuOMMg) is more detailed example of AdaBoost where, as we iterate, we can see the weights increase, especially on the border between classes.
+In [this example](https://www.youtube.com/watch?v=k4G2VCuOMMg), watch how the weights change near the boundary between the classes.
 
-AdaBoost works well, but [the lack](https://www.cs.princeton.edu/courses/archive/spring07/cos424/papers/boosting-survey.pdf) of explanation for why the algorithm is successful sowed the seeds of doubt. Some considered it a super-algorithm, a silver bullet, but others were skeptical and believed AdaBoost was just overfitting.
+AdaBoost's success prompted [questions about why it works](https://www.cs.princeton.edu/courses/archive/spring07/cos424/papers/boosting-survey.pdf). In particular, why doesn't it always overfit as we add more classifiers? Overfitting is possible: an example with an incorrect label can receive more and more weight, distracting the learner from the rest of the data.
 
-The overfitting problem did indeed exist, especially when data had strong outliers. Therefore, in those types of problems, AdaBoost was unstable. Fortunately, a few professors in the statistics department at Stanford, who had created Lasso, Elastic Net, and Random Forest, started researching the algorithm. In 1999, Jerome Friedman came up with the generalization of boosting algorithms development - Gradient Boosting (Machine), also known as GBM. With this work, Friedman set up the statistical foundation for many algorithms providing the general approach of boosting for optimization in the functional space.
+In 1999, Jerome Friedman proposed a general approach to boosting as optimization in function space, published in 2001 as *Greedy Function Approximation: A Gradient Boosting Machine*. This perspective also helps explain AdaBoost: its reweighting rule arises from fitting an additive model with exponential loss.
 
-CART, bootstrap, and many other algorithms have originated from Stanford's statistics department. In doing so, the department has solidified their names in future textbooks. These algorithms are very practical, and some recent works have yet to be widely adopted. For example, check out [glinternet](https://arxiv.org/abs/1308.2719).  
+For more on the history of statistical learning, see [Friedman's interview](https://www.youtube.com/watch?v=8hupHmBVvb0) on the development of classification and regression trees (CART) and [Trevor Hastie's retrospective](https://www.youtube.com/watch?v=zBk3PK3g-Fc) on data analysis. Another example of work from Stanford's statistics department is [glinternet](https://arxiv.org/abs/1308.2719), a method for learning interactions.
 
-Not many video recordings of Friedman are available. Although, there is a very interesting [interview](https://www.youtube.com/watch?v=8hupHmBVvb0) with him about the creation of CART and how they solved statistics problems (which is similar to data analysis and data science today) more than 40 years ago.
+We still build an ensemble one model at a time. What changes in a gradient boosting machine (GBM) is how we decide what the next model should learn: we fit it to the **negative gradient of the loss** with respect to the current predictions. This lets us apply the same idea to many different objectives.
 
-There is also a great [lecture](https://www.youtube.com/watch?v=zBk3PK3g-Fc) from Hastie, a retrospective on data analysis from one of the creators of methods that we use everyday.
-
-In general, there has been a transition from engineering and algorithmic research to a full-fledged approach to building and studying algorithms. From a mathematical perspective, this is not a big change - we are still adding (or boosting) weak algorithms and enlarging our ensemble with gradual improvements for parts of the data where the model was inaccurate. But, this time, the next simple model is not just built on re-weighted objects but improves its approximation of the gradient of overall objective function. This concept greatly opens up our algorithms for imagination and extensions.
-
-<img src="https://habrastorage.org/webt/h2/v4/k9/h2v4k9r-4yn4jwvwz99fbss4ghi.png" />
+<img src="https://habrastorage.org/webt/h2/v4/k9/h2v4k9r-4yn4jwvwz99fbss4ghi.png" alt="" />
 
 ### History of GBM
 
-It took more than 10 years after the introduction of GBM for it to become an essential part of the data science toolbox.  
-GBM was extended to apply to different statistics problems: GLMboost and GAMboost for strengthening already existing GAM models, CoxBoost for survival curves, and RankBoost and LambdaMART for ranking.  
-Many realizations of GBM also appeared under different names and on different platforms: Stochastic GBM, GBDT (Gradient Boosted Decision Trees), GBRT (Gradient Boosted Regression Trees), MART (Multiple Additive Regression Trees), and more. In addition, the ML community was very segmented and dissociated, which made it hard to track just how widespread boosting had become.  
+Boosting methods have been developed for generalized linear and additive models (GLMboost and GAMboost), survival analysis (CoxBoost), and ranking (RankBoost and LambdaMART). You'll encounter several names for tree-based boosting, including gradient boosted decision trees (GBDT), gradient boosted regression trees (GBRT), and multiple additive regression trees (MART). Stochastic gradient boosting trains each successive model on a sample of the training data.
 
-At the same time, boosting had been actively used in search ranking. This problem was rewritten in terms of a loss function that penalizes errors in the output order, so it became convenient to simply insert it into GBM. AltaVista was one of the first companies who introduced boosting to ranking. Soon, the ideas spread to Yahoo, Yandex, Bing, etc. Once this happened, boosting became one of the main algorithms that was used not only in research but also in core technologies in industry.
+Search engines such as Yahoo, Yandex, and Bing helped popularize boosting in industry. To rank search results, for example, we can penalize a model for putting a less relevant document ahead of a more relevant one.
 
-<img src='https://habrastorage.org/web/48a/ea4/fff/48aea4fffdbe4e5f9205ba81110e6061.jpg' align='right' width=30%> ML competitions, especially Kaggle, played a major role in boosting's popularization. Now, researchers had a common platform where they could compete in different data science problems with large number of participants from around the world. With Kaggle, one could test new algorithms on the real data, giving algorithms an opportunity to "shine", and provide full information in sharing model performance results across competition data sets. This is exactly what happened to boosting when it was used at [Kaggle](http://blog.kaggle.com/2011/12/21/score-xavier-conort-on-coming-second-in-give-me-some-credit/) (check interviews with Kaggle winners starting from 2011 who mostly used boosting). The [XGBoost](https://github.com/dmlc/xgboost) library quickly gained popularity after its appearance. XGBoost is not a new, unique algorithm; it is just an extremely effective realization of classic GBM with additional heuristics.
+<img src="https://habrastorage.org/web/48a/ea4/fff/48aea4fffdbe4e5f9205ba81110e6061.jpg" style="float: right; width: 30%" alt="" />
 
-This algorithm has gone through a very typical path for ML algorithms today: mathematical problem and algorithmic crafts to successful practical applications and mass adoption years after its first appearance.
+Machine learning competitions, especially on Kaggle, gave researchers and practitioners a common platform to compare algorithms on real data. The [XGBoost](https://github.com/dmlc/xgboost) library quickly gained popularity. It's based on gradient boosting, with improvements such as a regularized objective, second-order loss approximations, and efficient algorithms for finding tree splits.
 
 ## 2. GBM algorithm
+
 ### ML problem statement
 
-We are going to solve the problem of function approximation in a general supervised learning setting. We have a set of features $ \large x $ and target variables $\large y, \large \left\{ (x_i, y_i) \right\}_{i=1, \ldots,n}$ which we use to restore the dependence $\large y = f(x) $. We restore the dependence by approximating $ \large \hat{f}(x) $ and by understanding which approximation is better when we use the loss function $ \large L(y,f) $, which we want to minimize: $ \large y \approx \hat{f}(x), \large \hat{f}(x) = \underset{f(x)}{\arg\min} \ L(y,f(x)) $.  
+Let's start with a supervised learning problem. Given training pairs $\{(x_i,y_i)\}_{i=1}^n$, we want to learn a function $f$ that predicts the target $y$ from the features $x$. A loss function $L(y,f(x))$ measures how costly a prediction is.
 
-<img src='../../_static/img/topic10_help_with_func_compressed.png'  align='center'>
+<img src="../../_static/img/topic10_help_with_func_compressed.png" alt="Illustration of function approximation" />
 
-At this moment, we do not make any assumptions regarding the type of dependence $ \large f(x) $, the model of our approximation $ \large \hat{f}(x) $, or the distribution of the target variable $ \large y $. We only expect the function $ \large L(y,f) $ to be differentiable. Our approach is very general: we define $ \large \hat {f}(x) $ by minimizing the loss:  
+Our goal is to minimize the expected loss on new observations from the same distribution:
 
-$$\large  \hat{f}(x) = \underset{f(x)}{\arg\min} \ \mathbb {E} _{x,y}[L(y,f(x))]$$
+$$
+f^* \in \underset{f}{\arg\min}\; \mathbb{E}_{X,Y}[L(Y,f(X))].
+$$
 
-Unfortunately, the number of functions $ \large f(x) $ is not just large, but its functional space is infinite-dimensional. That is why it is acceptable for us to limit the search space by some family of functions $ \large f(x, \theta), \theta \in \mathbb{R}^d $. This simplifies the objective a lot because now we have a solvable optimization of parameter values:
-$\large \hat{f}(x) = f(x, \hat{\theta}),$
+We don't know that distribution, so we'll work with the sum of losses on the training data. Dividing by $n$ would give the empirical mean and would not change the minimizer. For now, assume that the loss is differentiable with respect to its second argument.
 
-$$\large \hat{\theta} = \underset{\theta}{\arg\min} \ \mathbb {E} _{x,y}[L(y,f(x,\theta))]$$
+One way to simplify the search is to choose a family of functions $f(x,\theta)$ with parameters $\theta \in \mathbb{R}^d$. The problem is now to find a parameter vector that minimizes
 
-Simple analytical solutions for finding the optimal parameters $ \large \hat{\theta} $ often do not exist, so the parameters are usually approximated iteratively. To start, we write down the empirical loss function $ \large L_{\theta}(\hat{\theta}) $ that will allow us to evaluate our parameters using our data. Additionally, let's write out our approximation $ \large \hat{\theta} $ for a number of $ \large M $ iterations as a sum:  
+$$
+J(\theta) = \sum_{i=1}^n L(y_i,f(x_i,\theta)).
+$$
 
-$ \large \hat{\theta} = \sum_{i = 1}^M \hat{\theta_i}, \\
-\large L_{\theta}(\hat{\theta}) =  \sum_{i = 1}^N L(y_i,f(x_i, \hat{\theta}))$  
+An analytical solution often doesn't exist. If the model is differentiable in its parameters, we can try **gradient descent**:
 
-Then, the only thing left is to find a suitable, iterative algorithm to minimize $\large L_{\theta}(\hat{\theta})$. Gradient descent is the simplest and most frequently used option. We define the gradient as $\large \nabla L_{\theta}(\hat{\theta})$ and add our iterative evaluations $\large \hat{\theta_i}$ to it (since we are minimizing the loss, we add the minus sign). Our last step is to initialize our first approximation $\large \hat{\theta_0}$ and choose the number of iterations $\large M$. Let's review the steps for this inefficient and naive algorithm for approximating $\large \hat{\theta}$:
+1. Choose starting parameters $\theta_0$, a step size $\eta>0$, and a number of iterations $M$.
+2. For $t = 1,\dots,M$, calculate the gradient of the **whole training objective** at the current parameters and take a step in the opposite direction:
 
-1. Define the initial approximation of the parameters $\large \hat{\theta} = \hat{\theta_0}$
-2. For every iteration $\large t = 1, \dots, M$ repeat steps 3-7:
-1. Calculate the gradient of the loss function $\large \nabla L_{\theta}(\hat{\theta})$ for the current approximation $\large \hat{\theta}$
-$\large \nabla L_{\theta}(\hat{\theta}) = \left[\frac{\partial L(y, f(x, \theta))}{\partial \theta}\right]_{\theta = \hat{\theta}}$
-2. Set the current iterative approximation $\large \hat{\theta_t}$ based on the calculated gradient
-$\large \hat{\theta_t} \leftarrow −\nabla L_{\theta}(\hat{\theta})$
-3. Update the approximation of the parameters $\large \hat{\theta}$:
-$\large \hat{\theta} \leftarrow \hat{\theta} + \hat{\theta_t} = \sum_{i = 0}^t \hat{\theta_i} $
-3. Save the result of approximation $\large \hat{\theta}$:
-$\large \hat{\theta} = \sum_{i = 0}^M \hat{\theta_i} $
-4. Use the function that was found $\large \hat{f}(x) = f(x, \hat{\theta})$
+   $$
+   \Delta\theta_t = -\eta\nabla J(\theta_{t-1}), \qquad
+   \theta_t = \theta_{t-1} + \Delta\theta_t.
+   $$
 
-<img src='https://habrastorage.org/web/2b5/5d6/90d/2b55d690d99e4ec0976b360aae6ce4df.jpg'   align='center'>
+3. Use the fitted model $\hat f(x)=f(x,\theta_M)$, where $\theta_M = \theta_0 + \sum_{t=1}^M \Delta\theta_t$.
+
+<img src="https://habrastorage.org/web/2b5/5d6/90d/2b55d690d99e4ec0976b360aae6ce4df.jpg" alt="" />
 
 ### Functional gradient descent
 
-Let's imagine for a second that we can perform optimization in the function space and iteratively search for the approximations $\large \hat{f}(x)$ as functions themselves. We will express our approximation as a sum of incremental improvements, each being a function. For convenience, we will immediately start with the sum from the initial approximation $\large \hat{f_0}(x)$:
+What if, instead of updating a parameter vector, we updated the function itself? Start with an initial prediction $F_0(x)$ and add a sequence of corrections, each a function of $x$:
 
-$$\large \hat{f}(x) = \sum_{i = 0}^M \hat{f_i}(x)$$
+$$
+F_M(x) = F_0(x) + \sum_{t=1}^M \rho_t h_t(x).
+$$
 
-Nothing has happened yet; we have only decided that we will search for our approximation $\large \hat{f}(x)$ not as a big model with plenty of parameters (as an example, neural network), but as a sum of functions, pretending we move in functional space.
+Each $h_t$ belongs to a family of base learners $h(x,\theta)$, such as shallow decision trees. Their sum can be much more flexible than any single member of the family. At step $t$, keep the previous model $F_{t-1}$ fixed. Ideally, we'd choose the next learner and its coefficient together:
 
-In order to accomplish this task, we need to limit our search to some function family $\large \hat{f}(x) = h(x, \theta)$. There are a few issues here -- first, the sum of models can be more complicated than any model from this family; second, the general objective is still in functional space. Let's note that, on every step, we will need to select an optimal coefficient $\large \rho \in \mathbb{R}$. For step $\large t$, the problem is the following:
+$$
+(\rho_t,\theta_t) \in \underset{\rho,\theta}{\arg\min}\;
+\sum_{i=1}^n L\big(y_i,F_{t-1}(x_i)+\rho h(x_i,\theta)\big).
+$$
 
-$$\large \hat{f}(x) = \sum_{i = 0}^{t-1} \hat{f_i}(x), \\
-\large (\rho_t,\theta_t) = \underset{\rho,\theta}{\arg\min} \ \mathbb {E} _{x,y}[L(y,\hat{f}(x) +  \rho \cdot h(x, \theta))], \\
-\large \hat{f_t}(x) = \rho_t \cdot h(x, \theta_t)$$
+Solving this problem directly for every combination of loss and base learner would be difficult. Here's the key idea: on the training data, the model is represented by its $n$ predictions. We can differentiate the loss with respect to each prediction, even when we can't differentiate the base learner with respect to its parameters. This is why we can use decision trees.
 
-Here is where the magic happens. We have defined all of our objectives in general terms, as if we could have trained any kind of model $\large h(x, \theta)$ for any type of loss functions $\large L(y, f(x, \theta))$. In practice, this is extremely difficult, but, fortunately, there is a simple way to solve this task.
+The negative derivatives tell us how we'd like to change the predictions. We call these numbers **pseudo-residuals**:
 
-Knowing the expression of loss function's gradient, we can calculate its value on our data. So, let's train the models such that our predictions will be more correlated with this gradient (with a minus sign). In other words, we will use least squares to correct the predictions with these residuals. For classification, regression, and ranking tasks, we will minimize the squared difference between pseudo-residuals $\large r$ and our predictions. For step $\large t$, the final problem looks like the following:
+$$
+r_{it} = -\left.\frac{\partial L(y_i,z)}{\partial z}\right|_{z=F_{t-1}(x_i)},
+\qquad i=1,\ldots,n.
+$$
 
-$$ \large \hat{f}(x) = \sum_{i = 0}^{t-1} \hat{f_i}(x), \\
-\large r_{it} = -\left[\frac{\partial L(y_i, f(x_i))}{\partial f(x_i)}\right]_{f(x)=\hat{f}(x)}, \quad \mbox{for } i=1,\ldots,n ,\\
-\large \theta_t = \underset{\theta}{\arg\min} \ \sum_{i = 1}^{n} (r_{it} - h(x_i, \theta))^2, \\
-\large \rho_t = \underset{\rho}{\arg\min} \ \sum_{i = 1}^{n} L(y_i, \hat{f}(x_i) + \rho \cdot h(x_i, \theta_t))$$
+We only have these numbers at the training points. To get a correction we can apply to new observations, fit a regression model to them by least squares:
 
-<img src='../../_static/img/topic10_regression_for_everybody.jpg'   align='center' width=60%>
+$$
+\theta_t \in \underset{\theta}{\arg\min}\; \sum_{i=1}^n (r_{it} - h(x_i,\theta))^2,
+\qquad h_t(x) = h(x,\theta_t).
+$$
+
+In practice, a greedy tree-building algorithm only approximates this minimization. Once we have a direction $h_t$, we choose how far to move along it by minimizing the **original loss**, not the squared error of the pseudo-residuals:
+
+$$
+\rho_t \in \underset{\rho}{\arg\min}\; \sum_{i=1}^n L\big(y_i,F_{t-1}(x_i) + \rho h_t(x_i)\big).
+$$
+
+This is a one-dimensional optimization problem, often called a *line search*. Notice that we fit a regression model even when the original task is classification.
+
+<img src="../../_static/img/topic10_regression_for_everybody.jpg" style="width: 60%" alt="Regression for everybody" />
 
 ### Friedman's classic GBM algorithm
 
-We can now define the classic GBM algorithm suggested by Jerome Friedman in 1999. It is a supervised algorithm that has the following components:
+Let's put it all together. We need a training set, a number of iterations $M$, a loss function, and a family of base learners with a training procedure and hyperparameters, such as the maximum depth of a tree.
 
-- dataset $\large \left\{ (x_i, y_i) \right\}_{i=1, \ldots,n}$;
-- number of iterations $\large M$;
-- choice of loss function $\large L(y, f)$ with a defined gradient;
-- choice of function family of base algorithms $\large h(x, \theta)$ with the training procedure;
-- additional hyperparameters $\large h(x, \theta)$ (for example, in decision trees, the tree depth);
+1. Start with the best constant prediction $F_0(x)=\gamma$, where $\gamma \in \arg\min_c \sum_{i=1}^n L(y_i,c)$.
+2. For $t=1,\ldots,M$:
+   - Compute the pseudo-residuals $r_{it}$ at the current predictions $F_{t-1}(x_i)$.
+   - Fit a base learner $h_t$ to the pairs $(x_i,r_{it})$.
+   - Find the coefficient $\rho_t$ by line search, or use a closed-form solution when one is available.
+   - Update the model: $F_t(x)=F_{t-1}(x)+\rho_t h_t(x)$.
+3. Return $\hat f(x)=F_M(x)=\gamma+\sum_{t=1}^M \rho_t h_t(x)$.
+4. Conquer Kaggle and the rest of the world!
 
-The only thing left is the initial approximation $\large f_0(x)$. For simplicity, for an initial approximation, a constant value $\large \gamma$ is used. The constant value, as well as the optimal coefficient $\large \rho $, are identified via binary search or another line search algorithm over the initial loss function (not a gradient). So, we have our GBM algorithm described as follows:
+### Step-by-step example: how GBM works
 
-1. Initialize GBM with a constant value $\Large \hat{f}(x) = \hat{f}_0, \hat{f}_0 = \gamma,  \gamma \in \mathbb{R}$
-$\large \hat{f}_0 = \underset{\gamma}{\arg\min} \ \sum_{i = 1}^{n} L(y_i, \gamma)$
-2. For each iteration $\large t = 1, \dots, M$, repeat:
-1. Calculate pseudo-residuals $\large r_t$
-$\large r_{it} = -\left[\frac{\partial L(y_i, f(x_i))}{\partial f(x_i)}\right]_{f(x)=\hat{f}(x)}, \quad \mbox{for } i=1,\ldots,n$
-2. Build new base algorithm $\large h_t(x)$ as regression on pseudo-residuals $\large \left\{ (x_i, r_{it}) \right\}_{i=1, \ldots,n}$
-3. Find optimal coefficient $\large \rho_t $ at $\large h_t(x)$ regarding initial loss function
-$\large \rho_t = \underset{\rho}{\arg\min} \ \sum_{i = 1}^{n} L(y_i, \hat{f}(x_i) +  \rho \cdot h(x_i, \theta))$
-4. Save $\large \hat{f_t}(x) = \rho_t \cdot h_t(x)$
-5. Update current approximation $\large \hat{f}(x)$
-$\large \hat{f}(x) \leftarrow \hat{f}(x) + \hat{f_t}(x) = \sum_{i = 0}^{t} \hat{f_i}(x)$
-3. Compose final GBM model $\large \hat{f}(x)$
-$\large \hat{f}(x) = \sum_{i = 0}^M \hat{f_i}(x) $
-4. Conquer Kaggle and the rest of the world
+Let's try to recover a cosine curve from 300 noisy observations. We take $x \in [-5,5]$ and $y=\cos(x)+\epsilon$, where $\epsilon$ is independent Gaussian noise with mean zero and **standard deviation** $1/5$.
 
-### Step-By-Step example: How GBM Works
+<img src="https://habrastorage.org/web/9fe/04d/7ba/9fe04d7ba5a645d49fc6aa3e875c8c41.jpg" alt="Noisy observations around a cosine curve" />
 
-Let's see an example of how GBM works. In this toy example, we will restore a noisy function $\large y = cos(x) + \epsilon, \epsilon \sim \mathcal{N}(0, \frac{1}{5}), x \in [-5,5]$.
+We'll fit three regression trees of depth two, one per iteration. To minimize mean squared error, it is convenient to use **half the squared error** per observation:
 
-<img src='https://habrastorage.org/web/9fe/04d/7ba/9fe04d7ba5a645d49fc6aa3e875c8c41.jpg'   align='center'>
+$$
+L(y,f)=\tfrac12(y-f)^2, \qquad -\frac{\partial L}{\partial f}=y-f.
+$$
 
-This is a regression problem with a real-valued target, so we will choose to use the mean squared error loss function. We will generate 300 pairs of observations and approximate them with decision trees of depth 2. Let's put together everything we need to use GBM:
-- Toy data $\large \left\{ (x_i, y_i) \right\}_{i=1, \ldots,300}$ ✓
-- Number of iterations $\large M = 3$ ✓;
-- The mean squared error loss function $\large L(y, f) = (y-f)^2$ ✓
-- Gradient of $\large L(y, f) = L_2$ loss is just residuals $\large r = (y - f)$ ✓;
-- Decision trees as base algorithms $\large h(x)$ ✓;
-- Hyperparameters of the decision trees: trees depth is equal to 2 ✓;
+The factor of $1/2$ doesn't change the minimizer. It makes the pseudo-residuals exactly the ordinary residuals, rather than twice the residuals.
 
-For the mean squared error, both initialization $\large \gamma$ and coefficients $\large \rho_t$ are simple. We will initialize GBM with the average value $\large \gamma = \frac{1}{n} \cdot \sum_{i = 1}^n y_i$, and set all coefficients $\large \rho_t$ to 1.
+The best constant is the sample mean $\gamma = \frac{1}{n}\sum_{i=1}^n y_i$. At each step, a least-squares regression tree predicts the mean residual in each leaf. Adding this mean is already the optimal constant correction in that leaf, so we can set $\rho_t=1$ without a line search.
 
-We will run GBM and draw two types of graphs: the current approximation $\large \hat{f}(x)$ (blue graph) and every tree $\large \hat{f_t}(x)$ built on its pseudo-residuals (green graph). The graph's number corresponds to the iteration number:
+The blue plots show the current approximation, and the green plots show the individual trees fitted to the residuals. The numbers indicate the iterations:
 
-<img src='https://habrastorage.org/web/edb/328/98a/edb32898ad014d8d95782759d11f63fb.png'   align='center'>
+<img src="https://habrastorage.org/web/edb/328/98a/edb32898ad014d8d95782759d11f63fb.png" alt="Three boosting steps: regression trees fit the residuals left by the previous approximation" />
 
-By the second iteration, our trees have recovered the basic form of the function. However, at the first iteration, we see that the algorithm has built only the "left branch" of the function ($\large x \in [-5, -4]$). This was due to the fact that our trees simply did not have enough depth to build a symmetrical branch at once, and it focused on the left branch with the larger error. Therefore, the right branch appeared only after the second iteration.
+The first shallow tree captures the branch on the left ($x \in [-5,-4]$) but misses its counterpart on the right. The next tree can focus on what the first one missed. By the second iteration, the ensemble has recovered the basic shape of the curve.
 
-The rest of the process goes as expected -- on every step, our pseudo-residuals decreased, and GBM approximated the original function better and better with each iteration. However, by construction, trees cannot approximate a continuous function, which means that GBM is not ideal in this example. To play with GBM function approximations, you can use the awesome interactive demo in this blog called [Brilliantly wrong](http://arogozhnikov.github.io/2016/06/24/gradient_boosting_explained.html):
+The **sum** of squared residuals falls in this example, although an individual observation's error can increase. A finite sum of trees with constant leaf values is a step function. It can approximate a smooth curve closely without reproducing it exactly. Try changing the number and depth of trees in the interactive demo on [Brilliantly Wrong](https://arogozhnikov.github.io/2016/06/24/gradient_boosting_explained.html).
 
-<img src='https://habrastorage.org/web/779/3e0/e66/7793e0e66b7d4871b6391a94cd5d4cf2.jpg'   align='center'>
+<img src="https://habrastorage.org/web/779/3e0/e66/7793e0e66b7d4871b6391a94cd5d4cf2.jpg" alt="Interactive illustration of successive boosting steps" />
 
 ## 3. Loss functions
 
-If we want to solve a classification problem instead of regression, what would change? We only need to choose a suitable loss function $\large L(y, f)$. This is the most important, high-level moment that determines exactly how we will optimize and what characteristics we can expect in the final model.
-
-As a rule, we do not need to invent this ourselves – researchers have already done it for us. Today, we will explore loss functions for the two most common objectives: regression $\large y \in \mathbb{R}$ and binary classification $\large y \in \left\{-1, 1\right\}$.
+What if we want the 75th percentile instead of the mean? Or a classifier instead of a regressor? Changing the loss changes the best initial constant, the pseudo-residuals, and the line search. We can keep the same procedure for fitting the next tree.
 
 ### Regression loss functions
 
-Let's start with a regression problem for $\large y \in \mathbb{R}$. In order to choose the appropriate loss function, we need to consider which of the properties of the conditional distribution $\large (y|x)$ we want to restore. The most common options are:
+For a real-valued target, choose the loss according to the property of the conditional distribution of $Y$ given $X=x$ that you want to estimate:
 
-- $\large L(y, f) = (y - f)^2$ a.k.a. $\large L_2$ loss or Gaussian loss. It is the classical conditional mean, which is the simplest and most common case. If we do not have any additional information or requirements for a model to be robust, we can use the Gaussian loss.
-- $\large L(y, f) = |y - f|$ a.k.a. $\large L_1$ loss or Laplacian loss. At the first glance, this function does not seem to be differentiable, but it actually defines the conditional median. Median, as we know, is robust to outliers, which is why this loss function is better in some cases. The penalty for big variations is not as heavy as it is in $\large L_2$.
-- $ \large \begin{equation}  L(y, f) =\left\{   \begin{array}{@{}ll@{}}     (1 - \alpha) \cdot |y - f|, & \text{if}\ y-f \leq 0 \\     \alpha \cdot |y - f|, & \text{if}\ y-f >0  \end{array}\right. \end{equation}, \alpha \in (0,1)
-$ a.k.a. $\large L_q$ loss or Quantile loss.  Instead of median, it uses quantiles. For example, $\large \alpha = 0.75$ corresponds to the 75%-quantile. We can see that this function is asymmetric and penalizes the observations which are on the right side of the defined quantile.
+- **Squared error** $L(y,f)=(y-f)^2$ targets the conditional mean. Large errors receive a quadratic penalty.
+- **Absolute error** $L(y,f)=|y-f|$ targets a conditional median. It penalizes large errors less heavily and is less sensitive to outliers. It isn't differentiable at $y=f$, but we can choose a subgradient there.
+- **Quantile loss** targets a conditional quantile at level $\alpha \in (0,1)$:
 
-<img src='https://habrastorage.org/web/6d5/e3a/09c/6d5e3a09c703491b947fde851e412ac0.png' width=60%>
+$$
+L_{\alpha}(y,f)=
+\begin{cases}
+(1-\alpha)|y-f|, & y \leq f, \\
+\alpha |y-f|, & y > f.
+\end{cases}
+$$
 
-Let's use loss function $\large L_q$ on our data. The goal is to restore the conditional 75%-quantile of cosine. Let us put everything together for GBM:
-- Toy data $\large \left\{ (x_i, y_i) \right\}_{i=1, \ldots,300}$ ✓
-- A number of iterations $\large M = 3$ ✓;
-- Loss function for quantiles $ \large \begin{equation}   L_{0.75}(y, f) =\left\{
-\begin{array}{@{}ll@{}}    0.25 \cdot |y - f|, & \text{if}\ y-f \leq 0 \\     0.75 \cdot |y - f|, & \text{if}\ y-f >0   \end{array}\right. \end{equation} $ ✓;
-- Gradient $\large L_{0.75}(y, f)$ - function weighted by $\large \alpha = 0.75$. We are going to train tree-based model for classification:
-$\large r_{i} = -\left[\frac{\partial L(y_i, f(x_i))}{\partial f(x_i)}\right]_{f(x)=\hat{f}(x)} = $
-$\large = \alpha I(y_i > \hat{f}(x_i) ) - (1 - \alpha)I(y_i \leq \hat{f}(x_i) ), \quad \mbox{for } i=1,\ldots,300$ ✓;
-- Decision tree as a basic algorithm $\large h(x)$ ✓;
-- Hyperparameter of trees: depth =  2 ✓;
+At $\alpha=0.5$ this is half the absolute error. At $\alpha=0.75$, underpredicting by one unit costs three times as much as overpredicting by one unit.
 
-For our initial approximation, we will take the needed quantile of $\large y$. However, we do not know anything about optimal coefficients $\large \rho_t$, so we'll use standard line search. The results are the following:
+<img src="https://habrastorage.org/web/6d5/e3a/09c/6d5e3a09c703491b947fde851e412ac0.png" style="width: 60%" alt="Squared, absolute and asymmetric quantile losses" />
 
-<img src='https://habrastorage.org/web/0e6/7dd/614/0e67dd614076499e91c8c4238457ae4d.png'   align='center'>
+Let's estimate the conditional 75th percentile of the noisy cosine data. We'll keep the same 300 observations, three iterations, and depth-two regression trees. With $\alpha=0.75$, the pseudo-residuals are
 
-We can observe that, on each iteration, $\large r_{i} $ take only 2 possible values, but GBM is still able to restore our initial function.
+$$
+r_{it} =
+\begin{cases}
+-0.25, & y_i \leq F_{t-1}(x_i), \\
+\phantom{-}0.75, & y_i > F_{t-1}(x_i).
+\end{cases}
+$$
 
-The overall results of GBM with quantile loss function are the same as the results with quadratic loss function offset by $\large \approx 0.135$. But if we were to use the 90%-quantile, we would not have enough data due to the fact that classes would become unbalanced. We need to remember this when we deal with non-standard problems.
+At equality we've chosen one of the valid negative subgradients. Even though the pseudo-residuals take just two values, we still fit a **regression** tree. Its leaf means depend on the proportion of observations above the current estimate. We initialize with the sample 75th percentile of $y$ and use a line search for $\rho_t$.
 
-*"A few words on regression loss functions"*
+<img src="https://habrastorage.org/web/0e6/7dd/614/0e67dd614076499e91c8c4238457ae4d.png" alt="Quantile boosting with two possible pseudo-residual values at each step" />
 
-For regression tasks, many loss functions have been developed, some of them with extra properties. For example, they can be robust like in the [Huber loss function](https://en.wikipedia.org/wiki/Huber_loss). For a small number of outliers, the loss function works as $\large L_2$, but after a defined threshold, the function changes to $\large L_1$. This allows for decreasing the effect of outliers and focusing on the overall picture.
+Why does the fitted curve look like a shifted cosine? The noise has the same distribution at every $x$. If $\Phi$ is the standard normal distribution function, the **true** conditional 75th percentile is
 
-We can illustrate this with the following example. Data is generated from the function  $\large y = \frac{sin(x)}{x}$ with added noise, a mixture from normal and Bernoulli distributions. We show the functions on graphs A-D and the relevant GBM on F-H (graph E represents the initial function):
+$$
+Q_{0.75}(Y\mid X=x) = \cos(x) + 0.2\,\Phi^{-1}(0.75) \approx \cos(x)+0.135.
+$$
 
-<img src='https://habrastorage.org/web/130/05b/222/13005b222e8a4eb68c3936216c05e276.jpg'   align='center'> [Original size](https://habrastorage.org/web/130/05b/222/13005b222e8a4eb68c3936216c05e276.jpg).
+The fitted mean and quantile curves need not differ by exactly this amount in a finite sample. Estimating the 90th percentile can be harder: near the true quantile only about 10% of observations lie above it, so a small leaf may contain very few such observations.
 
+**A few more words on regression losses.** The [Huber loss](https://en.wikipedia.org/wiki/Huber_loss) is quadratic for small **residuals** and linear in their absolute value beyond a threshold. The transition depends on the size of each residual, not the number of outliers.
 
-In this example, we used splines as the base algorithm. See, it does not always have to be trees for boosting?
+In the next example, the data come from $y=\sin(x)/x$ (with value 1 at zero) plus noise with a Gaussian component and occasional outliers. The figure compares loss functions and their fits to the noisy data.
 
-We can clearly see the difference between the functions $\large L_2$, $\large L_1$, and Huber loss. If we choose optimal parameters for the Huber loss, we can get the best possible approximation among all our options. The difference can be seen as well in the 10%, 50%, and 90%-quantiles.
+<img src="https://habrastorage.org/web/130/05b/222/13005b222e8a4eb68c3936216c05e276.jpg" alt="Boosted spline fits for different losses on a noisy sinc curve" />
 
-Unfortunately, Huber loss function is supported only by very few popular libraries/packages; h2o supports it, but XGBoost does not. It is relevant to other things that are more exotic like [conditional expectiles](https://www.slideshare.net/charthur/quantile-and-expectile-regression), but it may still be interesting knowledge.
+[View the original figure](https://habrastorage.org/web/130/05b/222/13005b222e8a4eb68c3936216c05e276.jpg).
+
+Here, the base learners are splines. See, boosting doesn't always have to use trees! Compare the squared-error, absolute-error, and Huber fits near the outliers. Notice also how the 10th, 50th, and 90th percentile curves differ: they estimate different properties of the same conditional distribution.
+
+Several libraries support robust losses. For instance, scikit-learn's `GradientBoostingRegressor` supports `loss="huber"`. XGBoost offers `reg:pseudohubererror`, a smooth approximation to Huber loss. Another alternative to quantiles is [conditional expectiles](https://www.slideshare.net/slideshow/quantile-and-expectile-regression/69699681), which use asymmetric squared errors.
 
 ### Classification loss functions
 
-Now, let's look at the binary classification problem $\large y \in \left\{-1, 1\right\}$. We saw that GBM can even optimize non-differentiable loss functions. Technically, it is possible to solve this problem with a regression $\large L_2$ loss, but it wouldn't be correct.
+For binary classification we'll use labels $y\in\{-1,1\}$ and a real-valued score $f$. A positive margin $yf$ means a correct classification; a negative margin means a mistake. Squared loss is possible here, but two common losses that directly reward larger margins are:
 
-The distribution of the target variable requires us to use log-likelihood, so we need to have different loss functions for targets multiplied by their predictions:  $\large y \cdot f$. The most common choices would be the following:
+- **Logistic loss** $L(y,f)=\log(1+\exp(-2yf))$. With this convention, $f$ is **half** the log odds, so the predicted probability of class $+1$ is $1/(1+\exp(-2f))$. Even a correctly classified observation has positive loss at a finite margin.
+- **Exponential loss** $L(y,f)=\exp(-yf)$. Binary AdaBoost can be derived by minimizing this loss one classifier at a time. For large negative margins, exponential loss grows much faster than logistic loss.
 
-- $\large L(y, f) = log(1 + exp(-2yf))$ a.k.a. Logistic loss or Bernoulli loss. This has an interesting property that penalizes even correctly predicted classes, which not only helps to optimize loss but also to move the classes apart further, even if all classes are predicted correctly.
-- $\large L(y, f) = exp(-yf)$ a.k.a. AdaBoost loss. The classic AdaBoost is equivalent to GBM with this loss function. Conceptually, this function is very similar to logistic loss, but it has a bigger exponential penalization if the prediction is wrong.
+<img src="https://habrastorage.org/web/bf5/9de/dcf/bf59dedcfd9d49b18e89ce342b09ce69.png" style="width: 60%" alt="Logistic and exponential losses as functions of the classification margin" />
 
-<img src='https://habrastorage.org/web/bf5/9de/dcf/bf59dedcfd9d49b18e89ce342b09ce69.png' width=60%>
+Let's generate a binary target by taking the sign of the noisy cosine. We've added a little vertical jitter to the plotted labels so that overlapping observations are easier to see.
 
-Let's generate some new toy data for our classification problem. As a basis, we will take our noisy cosine, and we will use the sign function for classes of the target variable. Our toy data looks like the following (jitter-noise is added for clarity):
+<img src="https://habrastorage.org/web/e72/513/78b/e7251378bf6d459ab1aeea7a1f1996a1.jpg" alt="Binary labels obtained from the sign of the noisy cosine" />
 
-<img src='https://habrastorage.org/web/e72/513/78b/e7251378bf6d459ab1aeea7a1f1996a1.jpg'>
+Again we'll use 300 observations and three depth-two regression trees. The **negative gradient** of the logistic loss gives us the pseudo-residuals
 
+$$
+r_{it}=\frac{2y_i}{1+\exp(2y_i F_{t-1}(x_i))}.
+$$
 
-We will use logistic loss to look for what we actually boost. So, again, we put together what we will use for GBM:
-- Toy data $\large \left\{ (x_i, y_i) \right\}_{i=1, \ldots,300}, y_i \in \left\{-1, 1\right\}$ ✓
-- Number of iterations $\large M = 3$ ✓;
-- Logistic loss as the loss function, its gradient is computed the following way:
-$\large r_{i} = \frac{2 \cdot y_i}{1 + exp(2 \cdot y_i \cdot \hat{f}(x_i)) }, \quad \mbox{for } i=1,\ldots,300$ ✓;
-- Decision trees as base algorithms $\large h(x)$ ✓;
-- Hyperparameters of the decision trees: tree's depth is equal to 2 ✓;
+How should we initialize the ensemble? Let $p$ be the fraction of positive labels, with $0<p<1$. For a constant score $\gamma$, the mean loss is
 
-This time, the initialization of the algorithm is a little bit harder. First, our classes are imbalanced  (63% versus 37%). Second, there is no known analytical formula for the initialization of our loss function, so we have to look for $\large \hat{f_0} = \gamma$ via search:
+$$
+p\log(1+\exp(-2\gamma)) + (1-p)\log(1+\exp(2\gamma)).
+$$
 
-<img src='https://habrastorage.org/web/f8a/054/702/f8a05470271448d9bc0d4dc3e524a571.png' width=60%>
+Setting the derivative to zero gives $\exp(2\gamma)=p/(1-p)$. The optimal constant is therefore
 
+$$
+F_0(x)=\gamma=\tfrac12\log\frac{p}{1-p}.
+$$
 
-Our optimal initial approximation is around -0.273. You could have guessed that it was negative because it is more profitable to predict everything as the most popular class, but there is no formula for the exact value. Now let's finally start GBM, and look what actually happens under the hood:
+<img src="https://habrastorage.org/web/f8a/054/702/f8a05470271448d9bc0d4dc3e524a571.png" style="width: 60%" alt="The logistic loss for the initial score has a minimum near minus 0.27" />
 
-<img src='https://habrastorage.org/web/7b4/ab0/5fa/7b4ab05fa0a543bfad94950e47f91568.png'   align='center'>
+About 37% of the labels are positive and 63% negative. The initial score is therefore negative, around $-0.27$, consistent with the minimum in the plot. Let's see what happens as we add trees:
 
-The algorithm successfully restored the separation between our classes. You can see how the "lower" areas are separating because the trees are more confident in the correct prediction of the negative class and how the two steps of mixed classes are forming. It is clear that we have a lot of correctly classified observations and some amount of observations with large errors that appeared due to the noise in the data.
+<img src="https://habrastorage.org/web/7b4/ab0/5fa/7b4ab05fa0a543bfad94950e47f91568.png" alt="Three boosting steps for classification, with larger corrections for confidently misclassified observations" />
+
+The scores become more negative in regions dominated by the negative class. Where both labels occur, the model has less reason to be confident. Notice how the pseudo-residuals shrink for confidently correct predictions but remain large for confidently wrong ones.
 
 ### Weights
 
-Sometimes, there is a situation where we want a more specific loss function for our problem. For example, in financial time series, we may want to give bigger weight to large movements in the time series; for churn prediction, it is more useful to predict the churn of clients with high LTV (or lifetime value: how much money a client will bring in the future).
+Sometimes mistakes on particular observations matter more than others. For instance, we might care most about large movements in a financial time series, or about churn among customers with high lifetime value.
 
-<img src='https://habrastorage.org/web/0c0/ad0/3a4/0c0ad03a4c4b46bfa5bcd5101678c9c4.jpg'   align='center'>
+<img src="https://habrastorage.org/web/0c0/ad0/3a4/0c0ad03a4c4b46bfa5bcd5101678c9c4.jpg" alt="" />
 
-The statistical warrior would invent their own loss function, write out the gradient for it (for more effective training, include the Hessian), and carefully check whether this function satisfies the required properties. However, there is a high probability of making a mistake somewhere, running up against computational difficulties, and spending an inordinate amount of time on research.
+One option is to design a new loss and derive its gradient (and perhaps its Hessian). A simpler alternative is to assign greater weight to the observations we care about. Class weighting is one familiar example. We can choose fixed weights $w_i=w(x_i,y_i)$, provided that $w_i \geq 0$ and $\sum_i w_i>0$.
 
-In lieu of this, a very simple instrument was invented (which is rarely remembered in practice): weighing observations and assigning weight functions. The simplest example of such weighting is the setting of weights for class balance. In general, if we know that some subset of data, both in the input variables $\large x$ and in the target variable $\large y$, has greater importance for our model, then we just assign them a larger weight $\large w(x,y)$. The main goal is to fulfill the general requirements for weights:
+In the version of functional gradient descent above, multiplying each observation's loss by its weight also multiplies its pseudo-residual by that weight:
 
-$$ \large w_i \in \mathbb{R}, \\
-\large w_i \geq 0 \quad \mbox{for } i=1,\ldots,n, \\
-\large \sum_{i = 1}^n w_i > 0 $$
+$$
+L_i(z) = w_i L(y_i,z), \qquad
+r_{it} = -w_i\left.\frac{\partial L(y_i,z)}{\partial z}\right|_{z=F_{t-1}(x_i)}.
+$$
 
-Weights can significantly reduce the time spent adjusting the loss function for the task we are solving and also encourage experiments with the target models' properties. Assigning these weights is entirely a function of creativity. We simply add scalar weights:
+We fit these scaled pseudo-residuals by ordinary least squares and use the weighted loss for initialization and line search. Some implementations instead fit the unscaled pseudo-residuals by weighted least squares. These are different procedures; don't apply the weights twice.
 
-$$ \large L_{w}(y,f) = w \cdot L(y,f), \\
-\large r_{it} =   - w_i \cdot \left[\frac{\partial L(y_i, f(x_i))}{\partial f(x_i)}\right]_{f(x)=\hat{f}(x)}, \quad \mbox{for } i=1,\ldots,n $$
+Weights that depend on the target can change what the model estimates. For example, weighting absolute error by $|y|$ does **not** give squared error. For $y\ne f$, the negative gradient is $|y|\operatorname{sign}(y-f)$: its magnitude depends on the target, not on the size of the residual.
 
-It is clear that, for arbitrary weights, we do not know the statistical properties of our model. Often, linking the weights to the values $\large y$ can be too complicated. For example, the usage of weights proportional to $\large |y|$ in $\large L_1$ loss function is not equivalent to $\large L_2$ loss because the gradient will not take into account the values of the predictions themselves: $\large \hat{f}(x)$.
+Let's try an asymmetric weight function on our binary classification example:
 
-We mention all of this so that we can understand our possibilities better. Let's create some very exotic weights for our toy data. We will define a strongly asymmetric weight function as follows:
+$$
+w(x) =
+\begin{cases}
+0.1, & x \leq 0, \\
+0.1 + |\cos(x)|, & x > 0.
+\end{cases}
+$$
 
-$$ \large \begin{equation} w(x) =\left\{   \begin{array}{@{}ll@{}}     0.1, & \text{if}\ x \leq 0 \\     0.1 + |cos(x)|, & \text{if}\ x >0 \end{array}\right. \end{equation} $$
+<img src="https://habrastorage.org/web/8c2/1b1/aa4/8c21b1aa47134f7aa46b15ef910369b2.png" alt="Weights stay low on the left and vary with the absolute cosine on the right" />
 
-<img src='https://habrastorage.org/web/8c2/1b1/aa4/8c21b1aa47134f7aa46b15ef910369b2.png'   align='center'>
+We expect the model to spend less of its limited capacity on negative values of $x$. On the right, the largest weights occur near the peaks and troughs of the cosine. We'll keep the other settings from the classification example, including the line search.
 
-With these weights, we expect to get two properties: less detailing for negative values of $\large x$ and the form of the function, similar to the initial cosine. We take the other GBM's tunings from our previous example with classification including the line search for optimal coefficients. Let's look what we've got:
+<img src="https://habrastorage.org/web/afc/cca/72a/afccca72a0774990b685de37b0fe9d9f.png" alt="Weighted pseudo-residuals and boosted scores with more detail on the right" />
 
-<img src='https://habrastorage.org/web/afc/cca/72a/afccca72a0774990b685de37b0fe9d9f.png'   align='center'>
+Look at the first set of pseudo-residuals. Their magnitudes now reflect the shape of the weight function. By the third iteration, the model has devoted more detail to the right side of the plot than to the left.
 
-We achieved the result that we expected. First, we can see how strongly the pseudo-residuals differ; on the initial iteration, they look almost like the original cosine. Second, the left part of the function's graph was often ignored in favor of the right one, which had larger weights. Third, the function that we got on the third iteration received enough attention and started looking similar to the original cosine (also started to slightly overfit).
-
-Weights are a powerful but risky tool that we can use to control the properties of our model. If you want to optimize your loss function, it is worth trying to solve a more simple problem first but add weights to the observations at your discretion.
+Before designing a custom loss, consider whether weighting a simpler one would capture the costs that matter to you. Check the result on held-out data using a metric that reflects those costs.
 
 ## 4. Conclusion
 
-Today, we learned the theory behind gradient boosting. GBM is not just some specific algorithm but a common methodology for building ensembles of models. In addition, this methodology is sufficiently flexible and expandable -- it is possible to train a large number of models, taking into consideration different loss-functions with a variety of weighting functions.
+Gradient boosting is a way of building an ensemble one correction at a time. The choice of loss tells us what to predict, the negative gradient tells us what the next learner should fit, and the line search determines how much of that correction to add.
 
-Practice and ML competitions show that, in standard problems (except for image, audio, and very sparse data), GBM is often the most effective algorithm (not to mention stacking and high-level ensembles, where GBM is almost always a part of them).  Also, there are many adaptations of GBM [for Reinforcement Learning](https://arxiv.org/abs/1603.04119) (Minecraft, ICML 2016). By the way, the Viola-Jones algorithm, which is still used in computer vision, [is based on AdaBoost](https://en.wikipedia.org/wiki/Viola%E2%80%93Jones_object_detection_framework#Learning_algorithm).
+Boosted trees are strong baselines for many tabular problems. Boosting has also been adapted for [reinforcement learning in Minecraft](https://arxiv.org/abs/1603.04119), and the [Viola–Jones object detector](https://en.wikipedia.org/wiki/Viola%E2%80%93Jones_object_detection_framework#Learning_algorithm) uses AdaBoost.
 
-In this article, we intentionally omitted questions concerning GBM’s regularization, stochasticity, and hyper-parameters. It was not accidental that we used a small number of iterations $\large M = 3$ throughout. If we used 30 trees instead of 3 and trained the GBM as described, the result would not be that predictable:
+We deliberately kept the examples to three iterations and left regularization, subsampling, and hyperparameter tuning for later. What if we used 30 trees instead of three? Extra trees can help the model follow the signal, but they can also fit noise. The illustrations below show a good regression fit and an overfit classifier. Use validation performance, not training loss alone, to decide when to stop.
 
-<img src='../../_static/img/topic10_good_fit.png'   align='center' width=60%>
-<img src='../../_static/img/topic10_overfitting.png'   align='center' width=60%>
+<img src="../../_static/img/topic10_good_fit.png" style="width: 60%" alt="A step function follows the trend of the noisy cosine" />
+<img src="../../_static/img/topic10_overfitting.png" style="width: 60%" alt="A classifier makes sharp changes near the edges of the data" />
 
+<img src="https://habrastorage.org/web/27f/0f5/3be/27f0f53be9424cb1afaffb9a0e32909f.jpg" alt="" />
 
-<img src='https://habrastorage.org/web/27f/0f5/3be/27f0f53be9424cb1afaffb9a0e32909f.jpg'   align='center'>
-
-[Interactive demo](http://arogozhnikov.github.io/2016/07/05/gradient_boosting_playground.html)
-
+[Experiment with the number of trees and the learning rate in this interactive demo](https://arogozhnikov.github.io/2016/07/05/gradient_boosting_playground.html).
 
 ## 5. Useful resources
-- Main course [site](https://mlcourse.ai), [course repo](https://github.com/Yorko/mlcourse.ai), and YouTube [channel](https://www.youtube.com/watch?v=QKTuw4PNOsU&list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX)
-- Course materials as a [Kaggle Dataset](https://www.kaggle.com/kashnitsky/mlcourse)
-- mlcourse.ai lectures on gradient boosting: [theory](https://youtu.be/g0ZOtzZqdqk) and [practice](https://youtu.be/V5158Oug4W8)
-- [Original article](https://statweb.stanford.edu/~jhf/ftp/trebst.pdf) about GBM from Jerome Friedman
-- “Gradient boosting machines, a tutorial”, [paper](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3885826/) by Alexey Natekin, and Alois Knoll
-- Chapter 10 in the [Elements of Statistical Learning](http://www.stat.ucla.edu/~ywu/research/documents/BOOKS/ElementsLearningII.pdf) from Hastie, Tibshirani, Friedman (page 337)
-- [Wiki](https://en.wikipedia.org/wiki/Gradient_boosting) article about Gradient Boosting
-- [Introduction to boosted trees (Xgboost docs)](https://xgboost.readthedocs.io/en/latest/tutorials/model.html)
-- [Video-lecture by Hastie](https://www.youtube.com/watch?v=wPqtzj5VZus) about GBM at h2o.ai conference
-- [CatBoost vs. Light GBM vs. XGBoost](https://towardsdatascience.com/catboost-vs-light-gbm-vs-xgboost-5f93620723db) on "Towards Data Science"
-- [Benchmarking and Optimization of
-Gradient Boosting Decision Tree Algorithms](https://arxiv.org/abs/1809.04559), [XGBoost: Scalable GPU Accelerated Learning](https://arxiv.org/abs/1806.11248) - benchmarking CatBoost, Light GBM, and XGBoost (no 100% winner)
+
+- Main course [site](https://mlcourse.ai), [course repo](https://github.com/Yorko/mlcourse.ai), and YouTube [playlist](https://www.youtube.com/watch?v=QKTuw4PNOsU&list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX)
+- Course materials as a [Kaggle Dataset](https://www.kaggle.com/datasets/kashnitsky/mlcourse)
+- mlcourse.ai {ref}`video lectures on gradient boosting <videolecture10>`
+- Jerome Friedman, [Greedy Function Approximation: A Gradient Boosting Machine](https://doi.org/10.1214/aos/1013203451)
+- Alexey Natekin and Alois Knoll, [Gradient boosting machines, a tutorial](https://pmc.ncbi.nlm.nih.gov/articles/PMC3885826/)
+- Trevor Hastie, Robert Tibshirani, and Jerome Friedman, [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), Chapter 10
+- [Gradient boosting](https://en.wikipedia.org/wiki/Gradient_boosting) on Wikipedia
+- [Introduction to boosted trees](https://xgboost.readthedocs.io/en/latest/tutorials/model.html) in the XGBoost documentation
+- [Video lecture by Trevor Hastie](https://www.youtube.com/watch?v=wPqtzj5VZus) on GBM at an H2O.ai conference
+- [CatBoost vs. LightGBM vs. XGBoost](https://towardsdatascience.com/catboost-vs-lightgbm-vs-xgboost-c80f40662924/) on Towards Data Science
+- [Benchmarking and Optimization of Gradient Boosting Decision Tree Algorithms](https://arxiv.org/abs/1809.04559) and [XGBoost: Scalable GPU Accelerated Learning](https://arxiv.org/abs/1806.11248)

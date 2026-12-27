@@ -14,9 +14,9 @@ kernelspec:
 
 # Topic 9. Part 1. Time series analysis in Python
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="Open Machine Learning Course" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
 
 
 Author: [Dmitriy Sergeyev](https://github.com/DmitrySerg), Data Scientist @ Zeptolab, lecturer in the Center of Mathematical Finance in MSU. Translated by: @borowis. This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
@@ -24,7 +24,7 @@ Author: [Dmitriy Sergeyev](https://github.com/DmitrySerg), Data Scientist @ Zept
 
 We continue our open machine learning course with a new article on time series.
 
-Let's take a look at how to work with time series in Python: what methods and models we can use for prediction, what double and triple exponential smoothing are, what to do if stationarity is not your favorite thing, how to build SARIMA and stay alive, how to make predictions using xgboost... In addition, all of this will be applied to (harsh) real world examples.
+Let's take a look at how to work with time series in Python: what methods and models we can use for prediction, what double and triple exponential smoothing are, what to do if stationarity is not your favorite thing, how to build SARIMA and stay alive, how to make predictions using XGBoost... In addition, all of this will be applied to (harsh) real-world examples.
 
 ## Article outline
 
@@ -40,7 +40,7 @@ We begin with a simple [definition](https://en.wikipedia.org/wiki/Time_series) o
 
 Therefore, the data is organized by relatively deterministic timestamps, and may, compared to random sample data, contain additional information that we can extract.
 
-Let's import some libraries. First, we will need the [statsmodels](https://www.statsmodels.org/stable/index.html/) library, which has many statistical modeling functions, including time series. For R aficionados who had to move to Python, `statsmodels` will definitely look more familiar since it supports model definitions like 'Wage ~ Age + Education'.
+Let's import some libraries. First, we will need the [statsmodels](https://www.statsmodels.org/stable/index.html) library, which has many statistical modeling functions, including time series. For R aficionados who had to move to Python, `statsmodels` will definitely look more familiar since it supports model definitions like 'Wage ~ Age + Education'.
 
 
 ```{code-cell} ipython3
@@ -49,23 +49,14 @@ import numpy as np  # vectors and matrices
 import pandas as pd  # tables and data manipulations
 import seaborn as sns  # more plots
 
-sns.set()
+from itertools import product
+from pathlib import Path
 
-import warnings  
-from itertools import product  # some useful functions
-
-import scipy.stats as scs
 import statsmodels.api as sm
-import statsmodels.formula.api as smf  # statistics and econometrics
 import statsmodels.tsa.api as smt
-from dateutil.relativedelta import \
-    relativedelta  # working with dates with style
-from scipy.optimize import minimize  # for function minimization
-from tqdm.notebook import tqdm
+from scipy.optimize import minimize
 
-warnings.filterwarnings("ignore") # `do not disturbe` mode
-
-%matplotlib inline
+sns.set_theme()
 %config InlineBackend.figure_format = 'retina'
 ```
 
@@ -73,17 +64,24 @@ As an example, let's look at real mobile game data. Specifically, we will look i
 
 
 ```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
-# you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
+# Prefer the local course data; fall back to GitHub in a standalone notebook.
+local_data = Path("../../../data")
 DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
 ```
 
 ```{code-cell} ipython3
-ads = pd.read_csv(DATA_PATH + "ads.csv", index_col=["Time"], parse_dates=["Time"])
-currency = pd.read_csv(
-    DATA_PATH + "currency.csv", index_col=["Time"], parse_dates=["Time"]
-)
+def read_series(filename, date_format, frequency):
+    path = local_data / filename
+    frame = pd.read_csv(
+        path if path.is_file() else DATA_PATH + filename,
+        index_col="Time", parse_dates=["Time"], date_format=date_format,
+    )
+    return frame.asfreq(frequency)
+
+
+ads = read_series("ads.csv", "ISO8601", "h")
+currency = read_series("currency.csv", "%m/%d/%y", "D")
+print(ads.isna().sum(), currency.isna().sum(), sep="\n")
 ```
 
 ```{code-cell} ipython3
@@ -106,7 +104,7 @@ plt.show()
 
 Before we begin forecasting, let's understand how to measure the quality of our predictions and take a look at the most commonly used metrics.
 
-- [R squared](http://scikit-learn.org/stable/modules/model_evaluation.html#r2-score-the-coefficient-of-determination): coefficient of determination (in econometrics, this can be interpreted as the percentage of variance explained by the model), $(-\infty, 1]$
+- [R squared](https://scikit-learn.org/stable/modules/model_evaluation.html#r2-score-the-coefficient-of-determination): coefficient of determination for nonconstant targets, relative to predicting their mean, $(-\infty, 1]$
 
 $R^2 = 1 - \frac{SS_{res}}{SS_{tot}}$
 
@@ -114,7 +112,7 @@ $R^2 = 1 - \frac{SS_{res}}{SS_{tot}}$
 sklearn.metrics.r2_score
 ```
 ---
-- [Mean Absolute Error](http://scikit-learn.org/stable/modules/model_evaluation.html#mean-absolute-error): this is an interpretable metric because it has the same unit of measurement as the initial series, $[0, +\infty)$
+- [Mean Absolute Error](https://scikit-learn.org/stable/modules/model_evaluation.html#mean-absolute-error): this is an interpretable metric because it has the same unit of measurement as the initial series, $[0, +\infty)$
 
 $MAE = \frac{\sum\limits_{i=1}^{n} |y_i - \hat{y}_i|}{n}$
 
@@ -122,15 +120,15 @@ $MAE = \frac{\sum\limits_{i=1}^{n} |y_i - \hat{y}_i|}{n}$
 sklearn.metrics.mean_absolute_error
 ```
 ---
-- [Median Absolute Error](http://scikit-learn.org/stable/modules/model_evaluation.html#median-absolute-error): again, an interpretable metric that is particularly interesting because it is robust to outliers, $[0, +\infty)$
+- [Median Absolute Error](https://scikit-learn.org/stable/modules/model_evaluation.html#median-absolute-error): again, an interpretable metric that is particularly interesting because it is robust to outliers, $[0, +\infty)$
 
-$MedAE = median(|y_1 - \hat{y}_1|, ... , |y_n - \hat{y}_n|)$
+$MedAE = \operatorname{median}(|y_1 - \hat{y}_1|, ... , |y_n - \hat{y}_n|)$
 
 ```python
 sklearn.metrics.median_absolute_error
 ```
 ---
-- [Mean Squared Error](http://scikit-learn.org/stable/modules/model_evaluation.html#mean-squared-error): the most commonly used metric that gives a higher penalty to large errors and vice versa, $[0, +\infty)$
+- [Mean Squared Error](https://scikit-learn.org/stable/modules/model_evaluation.html#mean-squared-error): the most commonly used metric that gives a higher penalty to large errors and vice versa, $[0, +\infty)$
 
 $MSE = \frac{1}{n}\sum\limits_{i=1}^{n} (y_i - \hat{y}_i)^2$
 
@@ -138,30 +136,20 @@ $MSE = \frac{1}{n}\sum\limits_{i=1}^{n} (y_i - \hat{y}_i)^2$
 sklearn.metrics.mean_squared_error
 ```
 ---
-- [Mean Squared Logarithmic Error](http://scikit-learn.org/stable/modules/model_evaluation.html#mean-squared-logarithmic-error): practically, this is the same as MSE, but we take the logarithm of the series. As a result, we give more weight to small errors as well. This is usually used when the data has exponential trends, $[0, +\infty)$
+- [Mean Squared Logarithmic Error](https://scikit-learn.org/stable/modules/model_evaluation.html#mean-squared-logarithmic-error): MSE on the log-one-plus scale. For nonnegative counts, this gives less weight to large absolute errors at high counts, $[0, +\infty)$
 
-$MSLE = \frac{1}{n}\sum\limits_{i=1}^{n} (log(1+y_i) - log(1+\hat{y}_i))^2$
+$MSLE = \frac{1}{n}\sum\limits_{i=1}^{n} (\log(1+y_i) - \log(1+\hat{y}_i))^2$
 
 ```python
 sklearn.metrics.mean_squared_log_error
 ```
 ---
-- Mean Absolute Percentage Error: this is the same as MAE but is computed as a percentage, which is very convenient when you want to explain the quality of the model to management, $[0, +\infty)$
+- Mean Absolute Percentage Error: average the absolute **relative** errors and express the result as a percentage. Each error is divided by the magnitude of its own actual value before averaging, so this is not simply a rescaled MAE. Its range is $[0, +\infty)$.
 
-$MAPE = \frac{100}{n}\sum\limits_{i=1}^{n} \frac{|y_i - \hat{y}_i|}{y_i}$
-
-```{code-cell} ipython3
-def mean_absolute_percentage_error(y_true, y_pred):
-    return np.mean(np.abs((y_true - y_pred) / y_true)) * 100
-```
-
+$MAPE = \frac{100}{n}\sum\limits_{i=1}^{n} \frac{|y_i - \hat{y}_i|}{|y_i|}$
 
 ```{code-cell} ipython3
-# Importing everything from above
-
-from sklearn.metrics import (mean_absolute_error, mean_squared_error,
-                             mean_squared_log_error, median_absolute_error,
-                             r2_score)
+from sklearn.metrics import mean_absolute_error, mean_squared_error, mean_squared_log_error
 
 
 def mean_absolute_percentage_error(y_true, y_pred):
@@ -169,12 +157,12 @@ def mean_absolute_percentage_error(y_true, y_pred):
 ```
 
 ```{note}
-You should be very careful with MAPE, MSLE and other metrics that are poorly defined around $y=0$. Formally, MAPE is not defined for any $y_i = 0$. In practice, these metrics can "explode" even for small values of $y_i$ around 0. The ways to go around this limitation should be clear for the end user. For example, simply ignoring actual values $y_i = 0$ is indeed a workaround but a bad one: thus, we'd ignore those cases where the prediction is high ($\hat{y}_i \gg 1$) and the actual value is 0 ($y_i = 0$). More of this is [discussed](https://stats.stackexchange.com/questions/299712/what-are-the-shortcomings-of-the-mean-absolute-percentage-error-mape) on CrossValidated.
+MAPE is undefined for any $y_i=0$ and can be dominated by small nonzero observations. Dropping zeros would hide errors on those days; consider MAE instead. MSLE, in contrast, is defined at zero because it uses $\log(1+y)$. Both datasets here have positive observations.
 ```
 
 Now that we know how to measure the quality of the forecasts, let's see what metrics we can use and how to translate the results for the boss. After that, one small detail remains - building the model.
 
-# Move, smoothe, evaluate
+# Move, smooth, evaluate
 
 Let's start with a naive hypothesis: "tomorrow will be the same as today". However, instead of a model like $\hat{y}_{t} = y_{t-1}$ (which is actually a great baseline for any time series prediction problems and sometimes is impossible to beat), we will assume that the future value of our variable depends on the average of its $k$ previous values. Therefore, we will use the **moving average**.
 
@@ -189,10 +177,10 @@ def moving_average(series, n):
     return np.average(series[-n:])
 
 
-moving_average(ads, 24)  # prediction for the last observed day (past 24 hours)
+moving_average(ads, 24)  # next-hour prediction from the last 24 hours
 ```
 
-Unfortunately, we cannot make predictions far in the future - in order to get the value for the next step, we need the previous values to be actually observed. But moving average has another use case - smoothing the original time series to identify trends. Pandas has an implementation available with [`DataFrame.rolling(window).mean()`](http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.rolling.html). The wider the window, the smoother the trend. In the case of very noisy data, which is often encountered in finance, this procedure can help detect common patterns.
+For a longer horizon we would have to substitute forecasts for observations not yet available, which can compound errors. But moving average has another use case - smoothing the original time series to identify trends. Pandas has an implementation available with [`DataFrame.rolling(window).mean()`](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.rolling.html). The wider the window, the smoother the trend. In the case of very noisy data, which is often encountered in finance, this procedure can help detect common patterns.
 
 
 ```{code-cell} ipython3
@@ -203,30 +191,28 @@ def plotMovingAverage(
     """
         series - dataframe with timeseries
         window - rolling window size
-        plot_intervals - show confidence intervals
+        plot_intervals - show heuristic bands
         plot_anomalies - show anomalies
 
     """
-    rolling_mean = series.rolling(window=window).mean()
+    rolling_mean = series.shift(1).rolling(window=window).mean()
 
     plt.figure(figsize=(15, 5))
     plt.title("Moving average\n window size = {}".format(window))
     plt.plot(rolling_mean, "g", label="Rolling mean trend")
 
-    # Plot confidence intervals for smoothed values
+    # Estimate descriptive bands from the historical errors
     if plot_intervals:
         mae = mean_absolute_error(series[window:], rolling_mean[window:])
-        deviation = np.std(series[window:] - rolling_mean[window:])
-        lower_bond = rolling_mean - (mae + scale * deviation)
-        upper_bond = rolling_mean + (mae + scale * deviation)
-        plt.plot(upper_bond, "r--", label="Upper Bond / Lower Bond")
-        plt.plot(lower_bond, "r--")
+        deviation = np.std((series - rolling_mean).iloc[window:].to_numpy())
+        lower_bound = rolling_mean - (mae + scale * deviation)
+        upper_bound = rolling_mean + (mae + scale * deviation)
+        plt.plot(upper_bound, "r--", label="Upper / lower bound")
+        plt.plot(lower_bound, "r--")
 
         # Having the intervals, find abnormal values
         if plot_anomalies:
-            anomalies = pd.DataFrame(index=series.index, columns=series.columns)
-            anomalies[series < lower_bond] = series[series < lower_bond]
-            anomalies[series > upper_bond] = series[series > upper_bond]
+            anomalies = series.where((series < lower_bound) | (series > upper_bound))
             plt.plot(anomalies, "ro", markersize=10)
 
     plt.plot(series[window:], label="Actual values")
@@ -255,10 +241,9 @@ Now smoothing with the previous 24 hours, we get the daily trend.
 plotMovingAverage(ads, 24)
 ```
 
-When we applied daily smoothing on hourly data, we could clearly see the dynamics of ads watched. During the weekends, the values are higher (more time to play on the weekends) while fewer ads are watched on weekdays.
+A 24-hour average smooths out much of the daily cycle. More ads were watched over the weekend in this short sample. With just one weekend, we cannot infer a general pattern or its cause.
 
-We can also plot confidence intervals for our smoothed values.
-
+We can draw bands around the rolling forecast using the mean absolute error plus a multiple of the error standard deviation. These are **heuristic thresholds**, not 95% confidence intervals. Here we estimate them retrospectively; in production, calibrate them on earlier data only.
 
 ```{code-cell} ipython3
 plotMovingAverage(ads, 4, plot_intervals=True)
@@ -293,7 +278,7 @@ Oh no, this was not as great! Here, we can see the downside of our simple approa
 **Weighted average** is a simple modification to the moving average. The weights sum up to `1` with larger weights assigned to more recent observations.
 
 
-$\hat{y}_{t} = \displaystyle\sum^{k}_{n=1} \omega_n y_{t+1-n}$
+$\hat{y}_{t} = \displaystyle\sum^{k}_{n=1} \omega_n y_{t-n}$
 
 
 ```{code-cell} ipython3
@@ -324,9 +309,9 @@ weighted_average(ads.Ads, [0.6, 0.3, 0.1])
 
 Now, let's see what happens if, instead of weighting the last $k$ values of the time series, we start weighting all available observations while exponentially decreasing the weights as we move further back in time. There exists a formula for **[exponential smoothing](https://en.wikipedia.org/wiki/Exponential_smoothing)** that will help us with this:
 
-$$\hat{y}_{t} = \alpha \cdot y_t + (1-\alpha) \cdot \hat y_{t-1} $$
+$$\ell_t = \alpha y_t + (1-\alpha)\ell_{t-1}, \qquad \hat y_{t+1}=\ell_t.$$
 
-Here the model value is a weighted average between the current true value and the previous model values. The $\alpha$ weight is called a smoothing factor. It defines how quickly we will "forget" the last available true observation. The smaller $\alpha$ is, the more influence the previous observations have and the smoother the series is.
+Here the smoothed level is a weighted average of the current observation and the previous level. It is the forecast for the *next* time step. The $\alpha$ weight is called a smoothing factor. It defines how quickly we will "forget" the last available true observation. The smaller $\alpha$ is, the more influence the previous observations have and the smoother the series is.
 
 Exponentiality is hidden in the recursiveness of the function – we multiply by $(1-\alpha)$ each time, which already contains a multiplication by $(1-\alpha)$ of previous model values.
 
@@ -379,7 +364,7 @@ plotExponentialSmoothing(currency.GEMS_GEMS_SPENT, [0.3, 0.05])
 
 ## Double exponential smoothing
 
-Up to now, the methods that we've discussed have been for a single future point prediction (with some nice smoothing). That is cool, but it is also not enough. Let's extend exponential smoothing so that we can predict two future points (of course, we will also include more smoothing).
+Simple exponential smoothing gives a flat forecast at all horizons. By adding a trend we can extrapolate changes. We will plot two future points as an example.
 
 Series decomposition will help us -- we obtain two components: intercept (i.e. level) $\ell$ and slope (i.e. trend) $b$. We have learned to predict intercept (or expected series value) with our previous methods; now, we will apply the same exponential smoothing to the trend by assuming that the future direction of the time series changes depend on the previous weighted changes. As a result, we get the following set of functions:
 
@@ -387,9 +372,9 @@ $$\ell_x = \alpha y_x + (1-\alpha)(\ell_{x-1} + b_{x-1})$$
 
 $$b_x = \beta(\ell_x - \ell_{x-1}) + (1-\beta)b_{x-1}$$
 
-$$\hat{y}_{x+1} = \ell_x + b_x$$
+$$\hat{y}_{x+m} = \ell_x + m b_x, \quad m \geq 1.$$
 
-The first one describes the intercept, which, as before, depends on the current value of the series. The second term is now split into previous values of the level and of the trend. The second function describes the trend, which depends on the level changes at the current step and on the previous value of the trend. In this case, the $\beta$ coefficient is a weight for exponential smoothing. The final prediction is the sum of the model values of the intercept and trend.
+The first one describes the intercept, which, as before, depends on the current value of the series. The second term is now split into previous values of the level and of the trend. The second function describes the trend, which depends on the level changes at the current step and on the previous value of the trend. In this case, the $\beta$ coefficient is a weight for exponential smoothing. For a horizon of $m$ steps, add $m$ times the trend to the current level.
 
 
 ```{code-cell} ipython3
@@ -399,19 +384,14 @@ def double_exponential_smoothing(series, alpha, beta):
         alpha - float [0.0, 1.0], smoothing parameter for level
         beta - float [0.0, 1.0], smoothing parameter for trend
     """
-    # first value is same as series
     series = np.asarray(series)
-    result = [series[0]]
-    for n in range(1, len(series) + 1):
-        if n == 1:
-            level, trend = series[0], series[1] - series[0]
-        if n >= len(series):  # forecasting
-            value = result[-1]
-        else:
-            value = series[n]
+    level, trend = series[0], series[1] - series[0]
+    result = [level]  # initialize at the first observation
+    for value in series[1:]:
+        result.append(level + trend)  # forecast before observing this value
         last_level, level = level, alpha * value + (1 - alpha) * (level + trend)
         trend = beta * (level - last_level) + (1 - beta) * trend
-        result.append(level + trend)
+    result.extend([level + trend, level + 2 * trend])
     return result
 
 
@@ -467,36 +447,36 @@ $$b_x = \beta(\ell_x - \ell_{x-1}) + (1-\beta)b_{x-1}$$
 
 $$s_x = \gamma(y_x - \ell_x) + (1-\gamma)s_{x-L}$$
 
-$$\hat{y}_{x+m} = \ell_x + mb_x + s_{x-L+1+(m-1)modL}$$
+$$\hat{y}_{x+m} = \ell_x + mb_x + s_{x-L+1+((m-1)\bmod L)}$$
 
-The intercept now depends on the current value of the series minus any corresponding seasonal component. Trend remains unchanged, and the seasonal component depends on the current value of the series minus the intercept and on the previous value of the component. Take into account that the component is smoothed through all the available seasons; for example, if we have a Monday component, then it will only be averaged with other Mondays. You can read more on how averaging works and how the initial approximation of the trend and seasonal components is done [here](http://www.itl.nist.gov/div898/handbook/pmc/section4/pmc435.htm). Now that we have the seasonal component, we can predict not just one or two steps ahead but an arbitrary $m$ future steps ahead, which is very encouraging.
+The intercept now depends on the current value of the series minus any corresponding seasonal component. Trend remains unchanged, and the seasonal component depends on the current value of the series minus the intercept and on the previous value of the component. Take into account that the component is smoothed through all the available seasons; for example, if we have a Monday component, then it will only be averaged with other Mondays. You can read more on how averaging works and how the initial approximation of the trend and seasonal components is done [here](https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc435.htm). As with double exponential smoothing we can predict any number of steps ahead, now repeating the most recent seasonal pattern.
 
-Below is the code for a triple exponential smoothing model, which is also known by the last names of its creators, Charles Holt and his student Peter Winters. Additionally, the Brutlag method was included in the model to produce confidence intervals:
+Below is the code for a triple exponential smoothing model, which is also known by the last names of its creators, Charles Holt and his student Peter Winters. For anomaly detection we use Brutlag-style bands. For a one-step forecast and a chosen multiplier $c$, use the deviation from the same position in the previous season:
 
-$$\hat y_{max_x}=\ell_{x−1}+b_{x−1}+s_{x−T}+m⋅d_{t−T}$$
+$$\hat y_t = \ell_{t-1}+b_{t-1}+s_{t-L}, \qquad \text{bounds}_t = \hat y_t \pm c d_{t-L}.$$
 
-$$\hat y_{min_x}=\ell_{x−1}+b_{x−1}+s_{x−T}-m⋅d_{t−T}$$
+After observing $y_t$, update the deviation for that seasonal position:
 
-$$d_t=\gamma∣y_t−\hat y_t∣+(1−\gamma)d_{t−T},$$
+$$d_t=\delta |y_t-\hat y_t|+(1-\delta)d_{t-L}.$$
 
-where $T$ is the length of the season, $d$ is the predicted deviation. Other parameters were taken from triple exponential smoothing.
+We use $\delta=0.3$ for deviations, independently of the seasonal smoothing parameter $\gamma$, which can be zero. We initialize the seasonal pattern using complete training seasons, so the historical fits are retrospective. For future steps we widen each seasonal deviation by 1% per additional step as a heuristic, not a calibrated probability statement.
 
 
 ```{code-cell} ipython3
 class HoltWinters:
 
     """
-    Holt-Winters model with the anomalies detection using Brutlag method
+    Holt-Winters model with Brutlag-style anomaly detection
 
     # series - initial time series
     # slen - length of a season
     # alpha, beta, gamma - Holt-Winters model coefficients
     # n_preds - predictions horizon
-    # scaling_factor - sets the width of the confidence interval by Brutlag (usually takes values from 2 to 3)
+    # scaling_factor - sets the width of the anomaly bands (usually takes values from 2 to 3)
 
     """
 
-    def __init__(self, series, slen, alpha, beta, gamma, n_preds, scaling_factor=1.96):
+    def __init__(self, series, slen, alpha, beta, gamma, n_preds, scaling_factor=1.96, delta=0.3):
         self.series = np.asarray(series)
         self.slen = slen
         self.alpha = alpha
@@ -504,6 +484,7 @@ class HoltWinters:
         self.gamma = gamma
         self.n_preds = n_preds
         self.scaling_factor = scaling_factor
+        self.delta = delta
 
     def initial_trend(self):
         sum = 0.0
@@ -537,94 +518,58 @@ class HoltWinters:
         self.Season = []
         self.Trend = []
         self.PredictedDeviation = []
-        self.UpperBond = []
-        self.LowerBond = []
+        self.UpperBound = []
+        self.LowerBound = []
 
         seasonals = self.initial_seasonal_components()
 
+        deviations = np.zeros(self.slen)
+        smooth = self.series[0] - seasonals[0]
+        trend = self.initial_trend()
         for i in range(len(self.series) + self.n_preds):
-            if i == 0:  # components initialization
-                smooth = self.series[0]
-                trend = self.initial_trend()
-                self.result.append(self.series[0])
-                self.Smooth.append(smooth)
-                self.Trend.append(trend)
-                self.Season.append(seasonals[i % self.slen])
+            position = i % self.slen
+            # Predict from the previous state, before seeing the new observation.
+            horizon = max(1, i - len(self.series) + 1)
+            forecast = smooth + horizon * trend + seasonals[position]
+            deviation = deviations[position] * 1.01 ** (horizon - 1)
+            self.result.append(self.series[0] if i == 0 else forecast)
+            self.PredictedDeviation.append(deviation)
+            self.UpperBound.append(self.result[-1] + self.scaling_factor * deviation)
+            self.LowerBound.append(self.result[-1] - self.scaling_factor * deviation)
 
-                self.PredictedDeviation.append(0)
-
-                self.UpperBond.append(
-                    self.result[0] + self.scaling_factor * self.PredictedDeviation[0]
-                )
-
-                self.LowerBond.append(
-                    self.result[0] - self.scaling_factor * self.PredictedDeviation[0]
-                )
-                continue
-
-            if i >= len(self.series):  # predicting
-                m = i - len(self.series) + 1
-                self.result.append((smooth + m * trend) + seasonals[i % self.slen])
-
-                # when predicting we increase uncertainty on each step
-                self.PredictedDeviation.append(self.PredictedDeviation[-1] * 1.01)
-
-            else:
+            if 0 < i < len(self.series):
                 val = self.series[i]
-                last_smooth, smooth = (
-                    smooth,
-                    self.alpha * (val - seasonals[i % self.slen])
-                    + (1 - self.alpha) * (smooth + trend),
-                )
+                last_smooth = smooth
+                smooth = self.alpha * (val - seasonals[position]) + (1 - self.alpha) * (smooth + trend)
                 trend = self.beta * (smooth - last_smooth) + (1 - self.beta) * trend
-                seasonals[i % self.slen] = (
-                    self.gamma * (val - smooth)
-                    + (1 - self.gamma) * seasonals[i % self.slen]
-                )
-                self.result.append(smooth + trend + seasonals[i % self.slen])
-
-                # Deviation is calculated according to Brutlag algorithm.
-                self.PredictedDeviation.append(
-                    self.gamma * np.abs(self.series[i] - self.result[i])
-                    + (1 - self.gamma) * self.PredictedDeviation[-1]
-                )
-
-            self.UpperBond.append(
-                self.result[-1] + self.scaling_factor * self.PredictedDeviation[-1]
-            )
-
-            self.LowerBond.append(
-                self.result[-1] - self.scaling_factor * self.PredictedDeviation[-1]
-            )
+                seasonals[position] = self.gamma * (val - smooth) + (1 - self.gamma) * seasonals[position]
+                deviations[position] = self.delta * abs(val - forecast) + (1 - self.delta) * deviation
 
             self.Smooth.append(smooth)
             self.Trend.append(trend)
-            self.Season.append(seasonals[i % self.slen])
+            self.Season.append(seasonals[position])
 ```
 
 ## Time series cross validation
 
 Before we start building a model, let's first discuss how to estimate model parameters automatically.
 
-There is nothing unusual here; as always, we have to choose a loss function suitable for the task that will tell us how closely the model approximates the data. Then, using cross-validation, we will evaluate our chosen loss function for the given model parameters, calculate the gradient, adjust the model parameters, and so on, eventually descending to the global minimum.
+Choose a loss function and evaluate it on later observations that were not used to fit the model. We will minimize this cross-validation loss numerically; convergence does not guarantee a global minimum.
 
-You may be asking how to do cross-validation for time series because time series have this temporal structure and one cannot randomly mix values in a fold while preserving this structure. With randomization, all time dependencies between observations will be lost. This is why we will have to use a more tricky approach in optimizing the model parameters. I don't know if there's an official name to this, but on [CrossValidated](https://stats.stackexchange.com/questions/14099/using-k-fold-cross-validation-for-time-series-model-selection), where one can find all answers but the Answer to the Ultimate Question of Life, the Universe, and Everything, the proposed name for this method is "cross-validation on a rolling basis".
+Random splits can let future information leak into training. Instead we use **expanding-window cross-validation**. Train through time $t$, predict the next $n$ observations (from $t+1$ through $t+n$), then extend the training window through $t+n$ and predict the following $n$ observations. Keep the final test period out of this process.
 
-The idea is rather simple -- we train our model on a small segment of the time series from the beginning until some $t$, make predictions for the next $t+n$ steps, and calculate an error. Then, we expand our training sample to $t+n$ value, make predictions from $t+n$ until $t+2*n$, and continue moving our test segment of the time series until we hit the last available observation. As a result, we have as many folds as $n$ will fit between the initial training sample and the last observation.
-
-<img src="../../_static/img/topic9_time_series_cv.png"/>
+<img src="../../_static/img/topic9_time_series_cv.png" alt="Expanding training windows followed by non-overlapping validation blocks" />
 
 Now, knowing how to set up cross-validation, we can find the optimal parameters for the Holt-Winters model. Recall that we have daily seasonality in ads, hence the `slen=24` parameter.
 
 
 ```{code-cell} ipython3
-from sklearn.model_selection import \
-    TimeSeriesSplit  # you have everything done for you
+from sklearn.model_selection import TimeSeriesSplit
 
 
 def timeseriesCVscore(params, series, loss_function=mean_squared_error, slen=24):
     """
-        Returns error on CV  
+        Returns error on CV
 
         params - vector of parameters for optimization
         series - dataset with timeseries
@@ -654,10 +599,10 @@ def timeseriesCVscore(params, series, loss_function=mean_squared_error, slen=24)
 
         predictions = model.result[-len(test) :]
         actual = values[test]
-        error = loss_function(predictions, actual)
+        error = loss_function(actual, predictions)
         errors.append(error)
 
-    return np.mean(np.array(errors))
+    return np.mean(errors)
 ```
 
 In the Holt-Winters model, as well as in the other models of exponential smoothing, there's a constraint on how large the smoothing parameters can be, each of them ranging from 0 to 1. Therefore, in order to minimize our loss function, we have to choose an algorithm that supports constraints on model parameters. In our case, we will use the truncated Newton conjugate gradient.
@@ -676,12 +621,13 @@ opt = minimize(
     x0=x,
     args=(data, mean_squared_log_error),
     method="TNC",
+    options={"maxfun": 1000},
     bounds=((0, 1), (0, 1), (0, 1)),
 )
 
 # Take optimal values...
 alpha_final, beta_final, gamma_final = opt.x
-print(alpha_final, beta_final, gamma_final)
+print(opt.message, alpha_final, beta_final, gamma_final)
 
 # ...and train the model with them, forecasting for the next 50 hours
 model = HoltWinters(
@@ -700,47 +646,45 @@ Let's add some code to render plots.
 
 
 ```{code-cell} ipython3
-def plotHoltWinters(series, plot_intervals=False, plot_anomalies=False):
+def plotHoltWinters(series, model, plot_intervals=False, plot_anomalies=False):
     """
         series - dataset with timeseries
-        plot_intervals - show confidence intervals
+        plot_intervals - show heuristic bands
         plot_anomalies - show anomalies
     """
 
     plt.figure(figsize=(20, 10))
     plt.plot(model.result, label="Model")
     plt.plot(series.values, label="Actual")
-    error = mean_absolute_percentage_error(series.values, model.result[: len(series)])
-    plt.title("Mean Absolute Percentage Error: {0:.2f}%".format(error))
+    start = len(model.series)
+    actual = series.to_numpy()[start:]
+    error = mean_absolute_percentage_error(actual, model.result[start:len(series)])
+    plt.title(f"Held-out MAPE ({len(actual)} steps): {error:.2f}%")
 
     if plot_anomalies:
-        anomalies = np.array([np.nan] * len(series))
-        anomalies[series.values < model.LowerBond[: len(series)]] = series.values[
-            series.values < model.LowerBond[: len(series)]
-        ]
-        anomalies[series.values > model.UpperBond[: len(series)]] = series.values[
-            series.values > model.UpperBond[: len(series)]
-        ]
+        anomalies = np.full(len(series), np.nan)
+        outside = (actual < model.LowerBound[start:len(series)]) | (actual > model.UpperBound[start:len(series)])
+        anomalies[start:] = np.where(outside, actual, np.nan)
         plt.plot(anomalies, "o", markersize=10, label="Anomalies")
 
     if plot_intervals:
-        plt.plot(model.UpperBond, "r--", alpha=0.5, label="Up/Low confidence")
-        plt.plot(model.LowerBond, "r--", alpha=0.5)
+        plt.plot(model.UpperBound, "r--", alpha=0.5, label="Upper / lower band")
+        plt.plot(model.LowerBound, "r--", alpha=0.5)
         plt.fill_between(
             x=range(0, len(model.result)),
-            y1=model.UpperBond,
-            y2=model.LowerBond,
+            y1=model.UpperBound,
+            y2=model.LowerBound,
             alpha=0.2,
             color="grey",
         )
 
     plt.vlines(
         len(series),
-        ymin=min(model.LowerBond),
-        ymax=max(model.UpperBond),
+        ymin=min(model.LowerBound),
+        ymax=max(model.UpperBound),
         linestyles="dashed",
     )
-    plt.axvspan(len(series) - 20, len(model.result), alpha=0.3, color="lightgrey")
+    plt.axvspan(start, len(model.result), alpha=0.3, color="lightgrey", label="Forecast")
     plt.grid(True)
     plt.axis("tight")
     plt.legend(loc="best", fontsize=13);
@@ -748,16 +692,15 @@ def plotHoltWinters(series, plot_intervals=False, plot_anomalies=False):
 
 
 ```{code-cell} ipython3
-plotHoltWinters(ads.Ads)
+plotHoltWinters(ads.Ads, model)
 ```
 
 
 ```{code-cell} ipython3
-plotHoltWinters(ads.Ads, plot_intervals=True, plot_anomalies=True)
+plotHoltWinters(ads.Ads, model, plot_intervals=True, plot_anomalies=True)
 ```
 
-Judging by the plots, our model was able to successfully approximate the initial time series, capturing the daily seasonality, overall downwards trend, and even some anomalies. If you look at the model deviations, you can clearly see that the model reacts quite sharply to changes in the structure of the series but then quickly returns the deviation to the normal values, essentially "forgetting" the past. This feature of the model allows us to quickly build anomaly detection systems, even for noisy series data, without spending too much time and money on preparing the data and training the model.
-
+The shaded area starts at the end of training. We can score the first 20 forecast hours against observed values; beyond the dashed line we have no observations. Only held-out points outside the heuristic bands are marked. These flags warrant investigation, not automatic classification as errors.
 
 ```{code-cell} ipython3
 plt.figure(figsize=(25, 5))
@@ -782,11 +725,12 @@ opt = minimize(
     x0=x,
     args=(data, mean_absolute_percentage_error, slen),
     method="TNC",
+    options={"maxfun": 1000},
     bounds=((0, 1), (0, 1), (0, 1)),
 )
 
 alpha_final, beta_final, gamma_final = opt.x
-print(alpha_final, beta_final, gamma_final)
+print(opt.message, alpha_final, beta_final, gamma_final)
 
 model = HoltWinters(
     data,
@@ -802,14 +746,14 @@ model.triple_exponential_smoothing()
 
 
 ```{code-cell} ipython3
-plotHoltWinters(currency.GEMS_GEMS_SPENT)
+plotHoltWinters(currency.GEMS_GEMS_SPENT, model)
 ```
 
-Looks good! The model caught both upwards trend and seasonal spikes and fits the data quite nicely.
+This time the forecast extends 100 days and we can score its first 50. Compare the timing and size of the predicted seasonal spikes with the observed ones.
 
 
 ```{code-cell} ipython3
-plotHoltWinters(currency.GEMS_GEMS_SPENT, plot_intervals=True, plot_anomalies=True)
+plotHoltWinters(currency.GEMS_GEMS_SPENT, model, plot_intervals=True, plot_anomalies=True)
 ```
 
 
@@ -827,21 +771,21 @@ plt.title("Brutlag's predicted deviation");
 
 Before we start modeling, we should mention such an important property of time series: [**stationarity**](https://en.wikipedia.org/wiki/Stationary_process).
 
-If a process is stationary, that means it does not change its statistical properties over time, namely its mean and variance. (The constancy of variance is called [homoscedasticity](https://en.wikipedia.org/wiki/Homoscedasticity))The covariance function does not depend on time; it should only depend on the distance between observations. You can see this visually on the images in the post by [Sean Abu](http://www.seanabu.com/2016/03/22/time-series-seasonal-ARIMA-model-in-python/):
+A **weakly stationary** process has a constant finite mean and variance, and the covariance between two observations depends only on the lag separating them, not on their dates. You can see this visually on the images in the post by [Sean Abu](https://www.seanabu.com/2016/03/22/time-series-seasonal-ARIMA-model-in-python/):
 
 - The red graph below is not stationary because the mean increases over time.
 
-<img src="https://habrastorage.org/files/20c/9d8/a63/20c9d8a633ec436f91dccd4aedcc6940.png"/>
+<img src="https://habrastorage.org/files/20c/9d8/a63/20c9d8a633ec436f91dccd4aedcc6940.png" alt="Increasing mean over time" />
 
 - We were unlucky with the variance and see the varying spread of values over time
 
-<img src="https://habrastorage.org/files/b88/eec/a67/b88eeca676d642449cab135273fd5a95.png"/>
+<img src="https://habrastorage.org/files/b88/eec/a67/b88eeca676d642449cab135273fd5a95.png" alt="Changing variance over time" />
 
-- Finally, the covariance of the i th term and the (i + m) th term should not be a function of time. In the following graph, you will notice that the spread becomes closer as time increases. Hence, the covariance is not constant with time in the right chart.
+- Finally, the covariance of terms $i$ and $i+m$ should not be a function of time. In the following graph, you will notice that the spread becomes closer as time increases. Hence, the covariance is not constant with time in the right chart.
 
-<img src="https://habrastorage.org/files/2f6/1ee/cb2/2f61eecb20714352840748b826e38680.png"/>
+<img src="https://habrastorage.org/files/2f6/1ee/cb2/2f61eecb20714352840748b826e38680.png" alt="Changing dependence between successive observations" />
 
-So why is stationarity so important? Because it is easy to make predictions on a stationary series since we can assume that the future statistical properties will not be different from those currently observed. Most of the time-series models, in one way or the other, try to predict those properties (mean or variance, for example). Future predictions would be wrong if the original series were not stationary. Unfortunately, most of the time series that we see outside of textbooks are non-stationary, but we can (and should) change this.
+Stationarity allows us to estimate common statistical properties across time. It does not guarantee predictability: independent white noise is stationary but unpredictable. Nor does a nonstationary series rule out forecasting; some models explicitly account for trend or seasonality.
 
 So, in order to combat non-stationarity, we have to know our enemy, so to speak. Let's see how we can detect it. We will look at white noise and random walks to learn how to get from one to another for free.
 
@@ -849,42 +793,43 @@ White noise chart:
 
 
 ```{code-cell} ipython3
-white_noise = np.random.normal(size=1000)
+rng = np.random.default_rng(42)
+white_noise = rng.normal(size=1000)
 with plt.style.context("bmh"):
     plt.figure(figsize=(15, 5))
     plt.plot(white_noise)
 ```
 
-The process generated by the standard normal distribution is stationary and oscillates around 0 with with deviation of 1. Now, based on this process, we will generate a new one where each subsequent value will depend on the previous one: $x_t = \rho x_{t-1} + e_t$
+These independent standard normal draws form a stationary process with mean 0 and standard deviation 1. Now, based on this process, we will generate a new one where each subsequent value will depend on the previous one: $x_t = \rho x_{t-1} + e_t$
 
 Here is the code to render the plots.
 
 
 ```{code-cell} ipython3
-def plotProcess(n_samples=1000, rho=0):
-    x = w = np.random.normal(size=n_samples)
-    for t in range(n_samples):
-        x[t] = rho * x[t - 1] + w[t]
+def plotProcess(noise, rho=0):
+    x = noise.copy()
+    for t in range(1, len(x)):
+        x[t] = rho * x[t - 1] + noise[t]
 
     with plt.style.context("bmh"):
         plt.figure(figsize=(10, 3))
         plt.plot(x)
         plt.title(
-            "Rho {}\n Dickey-Fuller p-value: {}".format(
-                rho, round(sm.tsa.stattools.adfuller(x)[1], 3)
+            "Rho {}\n Augmented Dickey–Fuller p-value: {}".format(
+                rho, round(sm.tsa.stattools.adfuller(x, result_object=True).pvalue, 3)
             )
         )
 
 
 for rho in [0, 0.6, 0.9, 1]:
-    plotProcess(rho=rho)
+    plotProcess(white_noise, rho=rho)
 ```
 
 On the first plot, you can see the same stationary white noise as before. On the second plot with $\rho$ increased to 0.6, wider cycles appeared, but it still appears stationary overall. The third plot deviates even more from the 0 mean but still oscillates about the mean. Finally, with $\rho=1$, we have a random walk process i.e. a non-stationary time series.
 
-This happens because, after reaching the critical value, the series $x_t = \rho x_{t-1} + e_t$ does not return to its mean value. If we subtract $x_{t-1}$ from both sides, we will get $x_t - x_{t-1} = (\rho - 1) x_{t-1} + e_t$, where the expression on the left is referred to as the first difference. If $\rho=1$, then the first difference gives us stationary white noise $e_t$. This is the main idea behind the [Dickey-Fuller test](https://en.wikipedia.org/wiki/Dickey%E2%80%93Fuller_test) for stationarity of time series (testing the presence of a unit root). If we can get a stationary series from a non-stationary series using the first difference, we call those series integrated of order 1. The null hypothesis of the test is that the time series is non-stationary, which was rejected on the first three plots and finally accepted on the last one. We have to say that the first difference is not always enough to get a stationary series as the process might be integrated of order d, d > 1 (and have multiple unit roots). In such cases, the augmented Dickey-Fuller test is used, which checks multiple lags at once.
+This happens because, after reaching the critical value, the series $x_t = \rho x_{t-1} + e_t$ does not return to its mean value. If we subtract $x_{t-1}$ from both sides, we will get $x_t - x_{t-1} = (\rho - 1) x_{t-1} + e_t$, where the expression on the left is referred to as the first difference. If $\rho=1$, then the first difference gives us stationary white noise $e_t$. This is the main idea behind the [Dickey-Fuller test](https://en.wikipedia.org/wiki/Dickey%E2%80%93Fuller_test) for stationarity of time series (testing the presence of a unit root). If we can get a stationary series from a non-stationary series using the first difference, we call those series integrated of order 1. The null hypothesis is a unit root. At 5%, the augmented Dickey–Fuller (ADF) test rejects the null in the first three examples but fails to reject it for the random walk. In the augmented test, lagged first differences help account for autocorrelation in the errors. This is not a test for several unit roots at once. A process integrated of order $d$ requires $d$ differences to become stationary.
 
-We can fight non-stationarity using different approaches: various order differences, trend and seasonality removal, smoothing, and transformations like Box-Cox or logarithmic.
+Differences or explicit trend and seasonal components can address a changing mean. A logarithm or Box–Cox transformation may help stabilize variance. Smoothing alone does not generally remove a unit root.
 
 ## Getting rid of non-stationarity and building SARIMA
 
@@ -912,12 +857,12 @@ def tsplot(y, lags=None, figsize=(12, 7), style="bmh"):
         pacf_ax = plt.subplot2grid(layout, (1, 1))
 
         ts_ax.plot(y)
-        p_value = sm.tsa.stattools.adfuller(y)[1]
+        p_value = sm.tsa.stattools.adfuller(y, result_object=True).pvalue
         ts_ax.set_title(
-            "Time Series Analysis Plots\n Dickey-Fuller: p={0:.5f}".format(p_value)
+            "Time Series Analysis Plots\n Augmented Dickey–Fuller: p={0:.3g}".format(p_value)
         )
         smt.graphics.plot_acf(y, lags=lags, ax=acf_ax)
-        smt.graphics.plot_pacf(y, lags=lags, ax=pacf_ax)
+        smt.graphics.plot_pacf(y, lags=lags, ax=pacf_ax, method="ywm")
         plt.tight_layout()
 ```
 
@@ -926,9 +871,7 @@ def tsplot(y, lags=None, figsize=(12, 7), style="bmh"):
 tsplot(ads.Ads, lags=60)
 ```
 
-_this outlier on partial autocorrelation plot looks like a statsmodels bug, partial autocorrelation shall be <= 1 like any correlation._
-
-Surprisingly, the initial series are stationary; the Dickey-Fuller test rejected the null hypothesis that a unit root is present. Actually, we can see this on the plot itself – we do not have a visible trend, so the mean is constant and the variance is pretty much stable. The only thing left is seasonality, which we have to deal with prior to modeling. To do so, let's take the "seasonal difference", which means a simple subtraction of the series from itself with a lag that equals the seasonal period.
+The ADF test rejects the unit-root null, but this alone does not establish stationarity. The series has a visible daily cycle. To explore how to model it, take a seasonal difference: subtract the observation 24 hours earlier. We use the unadjusted Yule–Walker estimator (`method="ywm"`) for the partial autocorrelations; some finite-sample estimators can yield values outside $[-1, 1]$.
 
 
 ```{code-cell} ipython3
@@ -936,22 +879,21 @@ ads_diff = ads.Ads - ads.Ads.shift(24)
 tsplot(ads_diff[24:], lags=60)
 ```
 
-It is now much better with the visible seasonality gone. However, the autocorrelation function still has too many significant lags. To remove them, we'll take first differences, subtracting the series from itself with lag 1.
-
+The daily pattern is less pronounced, but there is still serial correlation. As an illustration we will also take a first difference. Autocorrelation itself does not imply a need for more differencing; in practice, check for overdifferencing and consider models without this step.
 
 ```{code-cell} ipython3
 ads_diff = ads_diff - ads_diff.shift(1)
 tsplot(ads_diff[24 + 1 :], lags=60)
 ```
 
-Perfect! Our series now looks like something indescribable, oscillating around zero. The Dickey-Fuller test indicates that it is stationary, and the number of significant peaks in ACF has dropped. We can finally start modeling!
+Perfect! Our series now looks like something indescribable, oscillating around zero. The ADF test rejects a unit root, and the number of significant peaks in ACF has dropped. We can finally start modeling!
 
 ## ARIMA-family Crash-Course
 
-We will explain this model by building up letter by letter. $SARIMA(p, d, q)(P, D, Q, s)$, Seasonal Autoregression Moving Average model:
+We will explain this model by building up letter by letter. $SARIMA(p, d, q)(P, D, Q, s)$, seasonal autoregressive integrated moving average model:
 
 - $AR(p)$ - autoregression model i.e. regression of the time series onto itself. The basic assumption is that the current series values depend on its previous values with some lag (or several lags). The maximum lag in the model is referred to as $p$. To determine the initial $p$, you need to look at the PACF plot and find the biggest significant lag after which **most** other lags become insignificant.
-- $MA(q)$ - moving average model. Without going into too much detail, this models the error of the time series, again with the assumption that the current error depends on the previous with some lag, which is referred to as $q$. The initial value can be found on the ACF plot with the same logic as before.
+- $MA(q)$ - moving average model. This expresses the current value in terms of the current innovation (unpredictable shock) and up to $q$ lagged innovations. A cutoff in the ACF suggests the order of a pure MA process. Likewise, a PACF cutoff suggests the order of a pure AR process. For mixed models these are only clues.
 
 Let's combine our first 4 letters:
 
@@ -971,7 +913,7 @@ With this, we have three parameters: $(P, D, Q)$
 
 - $Q$ - similar logic using the ACF plot instead.
 
-- $D$ - order of seasonal integration. This can be equal to 1 or 0, depending on whether seasonal differences were applied or not.
+- $D$ - order of seasonal integration. This counts seasonal differences, often zero or one.
 
 Now that we know how to set the initial parameters, let's have a look at the final plot once again and set the parameters:
 
@@ -980,11 +922,11 @@ Now that we know how to set the initial parameters, let's have a look at the fin
 tsplot(ads_diff[24 + 1 :], lags=60)
 ```
 
-- $p$ is most probably 4 since it is the last significant lag on the PACF, after which, most others are not significant.
+- $p$ could be around 4 given the PACF spikes at lags 3 and 4.
 - $d$ equals 1 because we had first differences
 - $q$ should be somewhere around 4 as well as seen on the ACF
-- $P$ might be 2, since 24-th and 48-th lags are somewhat significant on the PACF
-- $D$ again equals 1 because we performed seasonal differentiation
+- $P$ could be 2 given the PACF at lags 24 and 48. To limit computation, our small search below only tries 0 and 1.
+- $D$ again equals 1 because we performed seasonal differencing
 - $Q$ is probably 1. The 24-th lag on ACF is significant while the 48-th is not.
 
 Let's test various models and see which one is better.
@@ -1008,51 +950,37 @@ len(parameters_list)
 
 
 ```{code-cell} ipython3
-def optimizeSARIMA(parameters_list, d, D, s):
-    """
-        Return dataframe with parameters and corresponding AIC
-
-        parameters_list - list with (p, q, P, Q) tuples
-        d - integration order in ARIMA model
-        D - seasonal integration order
-        s - length of season
-    """
-
-    results = []
-    best_aic = float("inf")
-
-    for param in tqdm(parameters_list):
-        # we need try-except because on some combinations model fails to converge
-        try:
-            model = sm.tsa.statespace.SARIMAX(
-                ads.Ads,
-                order=(param[0], d, param[1]),
-                seasonal_order=(param[2], D, param[3], s),
-            ).fit(disp=-1)
-        except:
-            continue
-        aic = model.aic
-        # saving best model, AIC and parameters
-        if aic < best_aic:
-            best_model = model
-            best_aic = aic
-            best_param = param
-        results.append([param, model.aic])
-
-    result_table = pd.DataFrame(results)
-    result_table.columns = ["parameters", "aic"]
-    # sorting in ascending order, the lower AIC is - the better
-    result_table = result_table.sort_values(by="aic", ascending=True).reset_index(
-        drop=True
+def fitSARIMA(series, params, d, D, s):
+    p, q, P, Q = params
+    model = sm.tsa.statespace.SARIMAX(
+        series, order=(p, d, q), seasonal_order=(P, D, Q, s)
     )
+    # Start with zero AR and MA terms and an estimated innovation variance.
+    start = np.zeros(model.k_params)
+    start[-1] = series.diff(s).diff().var()  # here d = D = 1
+    return model.fit(start_params=start, maxiter=150, disp=False)
 
-    return result_table
+
+def optimizeSARIMA(series, parameters_list, d, D, s):
+    """Rank converged fits by AIC, reporting unsuccessful candidates."""
+    results = []
+    for params in parameters_list:
+        try:
+            fit = fitSARIMA(series, params, d, D, s)
+        except (ValueError, np.linalg.LinAlgError) as error:
+            print(f"Skipping {params}: {error}")
+            continue
+        if fit.mle_retvals["converged"] and np.isfinite(fit.aic):
+            results.append((params, fit.aic))
+        else:
+            print(f"Skipping {params}: invalid fit")
+    return pd.DataFrame(results, columns=["parameters", "aic"]).sort_values("aic")
 ```
 
 
 ```{code-cell} ipython3
 %%time
-result_table = optimizeSARIMA(parameters_list, d, D, s)
+result_table = optimizeSARIMA(ads.Ads, parameters_list, d, D, s)
 ```
 
 
@@ -1063,22 +991,19 @@ result_table.head()
 
 ```{code-cell} ipython3
 # set the parameters that give the lowest AIC
-p, q, P, Q = result_table.parameters[0]
-
-best_model = sm.tsa.statespace.SARIMAX(
-    ads.Ads, order=(p, d, q), seasonal_order=(P, D, Q, s)
-).fit(disp=-1)
+best_params = result_table.parameters.iloc[0]
+best_model = fitSARIMA(ads.Ads, best_params, d, D, s)
 print(best_model.summary())
 ```
 
-Let's inspect the residuals of the model.
+The summary flags a nearly singular covariance matrix. Even though the optimizer converged, the reported coefficient standard errors may be unreliable. Rescaling large counts or simplifying the model can help. Let's inspect the residuals next.
 
 
 ```{code-cell} ipython3
 tsplot(best_model.resid[24 + 1 :], lags=60)
 ```
 
-It is clear that the residuals are stationary, and there are no apparent autocorrelations. Let's make predictions using our model.
+Inspect the residual ACF for any remaining autocorrelation. A low ADF p-value is not a test of independence. Let’s make predictions using our model.
 
 
 ```{code-cell} ipython3
@@ -1095,20 +1020,21 @@ def plotSARIMA(series, model, n_steps):
     data = series.copy()
     data.columns = ["actual"]
     data["arima_model"] = model.fittedvalues
-    # making a shift on s+d steps, because these values were unobserved by the model
-    # due to the differentiating
-    data.loc[data.index[: s + d], "arima_model"] = np.nan
+    # Exclude the initial observations needed for differencing.
+    burn = model.loglikelihood_burn
+    data.loc[data.index[:burn], "arima_model"] = np.nan
 
     # forecasting on n_steps forward
-    forecast = model.predict(start=data.shape[0], end=data.shape[0] + n_steps)
-    # calculate error, again having shifted on s+d steps from the beginning
+    forecast = model.forecast(steps=n_steps)
+    # Measure the historical one-step fit, not future accuracy.
     error = mean_absolute_percentage_error(
-        data["actual"][s + d :], data["arima_model"][s + d :]
+        data["actual"].iloc[burn:], data["arima_model"].iloc[burn:]
     )
 
     plt.figure(figsize=(15, 7))
-    plt.title("Mean Absolute Percentage Error: {0:.2f}%".format(error))
-    plt.plot(forecast, color="r", label="model")
+    plt.title(f"In-sample MAPE: {error:.2f}%")
+    plt.plot(data.arima_model, label="fitted")
+    plt.plot(forecast, color="r", label="forecast")
     plt.axvspan(data.index[-1], forecast.index[-1], alpha=0.5, color="lightgrey")
     plt.plot(data.actual, label="actual")
     plt.legend()
@@ -1120,13 +1046,13 @@ def plotSARIMA(series, model, n_steps):
 plotSARIMA(ads, best_model, 50)
 ```
 
-In the end, we got very adequate predictions. Our model was wrong by 4.01% on average, which is very, very good. However, the overall costs of preparing data, making the series stationary, and selecting parameters might not be worth this accuracy.
+The shaded area shows the next 50 hours. We have no observations there, so the plotted MAPE describes only the **in-sample fit**. To assess accuracy, refit on an earlier period and score predictions on held-out dates. Parameter selection and model fitting can be expensive; next we will try simpler alternatives.
 
 # Linear (and not only) models for time series
 
-Often, in my job, I have to build models with [*fast, good, cheap*](http://fastgood.cheap) as my only guiding principle. That means that some of these models will never be considered "production ready" as they demand too much time for data preparation (as in SARIMA) or require frequent re-training on new data (again, SARIMA) or are difficult to tune (good example - SARIMA). Therefore, it's very often much easier to select a few features from the existing time series and build a simple linear regression model or, say, a random forest. It is good and cheap.
+Often, in my job, I have to build models with [*fast, good, cheap*](https://fastgood.cheap) as my only guiding principle. That means that some of these models will never be considered "production ready" as they demand too much time for data preparation (as in SARIMA) or require frequent re-training on new data (again, SARIMA) or are difficult to tune (good example - SARIMA). Therefore, it's very often much easier to select a few features from the existing time series and build a simple linear regression model or, say, a random forest. It is good and cheap.
 
-This approach is not backed by theory and breaks several assumptions (e.g. Gauss-Markov theorem, especially for errors being uncorrelated), but it is very useful in practice and is often used in machine learning competitions.
+Regression on lagged predictors has a sound theoretical basis. However, serially correlated errors can invalidate ordinary least squares standard errors. We will focus on prediction, using chronological splits.
 
 
 ## Feature extraction
@@ -1152,7 +1078,7 @@ Shifting the series $n$ steps back, we get a feature column where the current va
 
 
 ```{code-cell} ipython3
-# Creating a copy of the initial datagrame to make various transformations
+# Creating a copy of the initial dataframe to make various transformations
 data = pd.DataFrame(ads.Ads.copy())
 data.columns = ["y"]
 ```
@@ -1170,7 +1096,7 @@ for i in range(6, 25):
 data.tail(7)
 ```
 
-Great, we have generated a dataset here. Why don't we now train a model?
+We will make **rolling six-hour-ahead predictions**, not a single forecast for the entire test period. At each origin we know observations through $t-6$ when predicting $y_t$. The model stays fixed, but the lag features update as observations arrive. We leave a gap of five rows between training and evaluation windows so that even the first forecast uses no labels after its origin. Each cross-validation fold evaluates the next 12 hourly targets.
 
 
 ```{code-cell} ipython3
@@ -1178,12 +1104,12 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import cross_val_score
 
 # for time-series cross-validation set 5 folds
-tscv = TimeSeriesSplit(n_splits=5)
+tscv = TimeSeriesSplit(n_splits=5, gap=5, test_size=12)
 ```
 
 
 ```{code-cell} ipython3
-def timeseries_train_test_split(X, y, test_size):
+def timeseries_train_test_split(X, y, test_size, horizon=6):
     """
         Perform train-test split with respect to time series structure
     """
@@ -1191,8 +1117,9 @@ def timeseries_train_test_split(X, y, test_size):
     # get the index after which test set starts
     test_index = int(len(X) * (1 - test_size))
 
-    X_train = X.iloc[:test_index]
-    y_train = y.iloc[:test_index]
+    train_end = test_index - (horizon - 1)
+    X_train = X.iloc[:train_end]
+    y_train = y.iloc[:train_end]
     X_test = X.iloc[test_index:]
     y_test = y.iloc[test_index:]
 
@@ -1218,10 +1145,10 @@ lr.fit(X_train, y_train)
 
 ```{code-cell} ipython3
 def plotModelResults(
-    model, X_train=X_train, X_test=X_test, plot_intervals=False, plot_anomalies=False
+    model, X_train, X_test, y_train, y_test, plot_intervals=False, plot_anomalies=False
 ):
     """
-        Plots modelled vs fact values, prediction intervals and anomalies
+        Plot predicted vs actual values, heuristic bands and possible anomalies
 
     """
 
@@ -1242,7 +1169,7 @@ def plotModelResults(
         lower = prediction - (mae + scale * deviation)
         upper = prediction + (mae + scale * deviation)
 
-        plt.plot(lower, "r--", label="upper bond / lower bond", alpha=0.5)
+        plt.plot(lower, "r--", label="upper / lower bound", alpha=0.5)
         plt.plot(upper, "r--", alpha=0.5)
 
         if plot_anomalies:
@@ -1251,19 +1178,19 @@ def plotModelResults(
             anomalies[y_test > upper] = y_test[y_test > upper]
             plt.plot(anomalies, "o", markersize=10, label="Anomalies")
 
-    error = mean_absolute_percentage_error(prediction, y_test)
+    error = mean_absolute_percentage_error(y_test, prediction)
     plt.title("Mean absolute percentage error {0:.2f}%".format(error))
     plt.legend(loc="best")
     plt.tight_layout()
     plt.grid(True)
 
 
-def plotCoefficients(model):
+def plotCoefficients(model, columns):
     """
         Plots sorted coefficient values of the model
     """
 
-    coefs = pd.DataFrame(model.coef_, X_train.columns)
+    coefs = pd.DataFrame(model.coef_, columns)
     coefs.columns = ["coef"]
     coefs["abs"] = coefs.coef.apply(np.abs)
     coefs = coefs.sort_values(by="abs", ascending=False).drop(["abs"], axis=1)
@@ -1276,11 +1203,11 @@ def plotCoefficients(model):
 
 
 ```{code-cell} ipython3
-plotModelResults(lr, plot_intervals=True)
-plotCoefficients(lr)
+plotModelResults(lr, X_train, X_test, y_train, y_test, plot_intervals=True)
+plotCoefficients(lr, X_train.columns)
 ```
 
-Simple lags and linear regression gave us predictions that are not that far off from SARIMA in terms of quality. There are many unnecessary features, so we'll do feature selection in a little while. For now, let's continue engineering!
+This MAPE is for rolling forecasts, so it is not directly comparable to the in-sample SARIMA error above. We use the mean and standard deviation of the five validation MAEs to draw heuristic bands, not calibrated prediction intervals.
 
 We'll add hour, day of week, and a boolean for `is_weekend`. To do so, we need to transform the current dataframe index into the `datetime` format and extract `hour` and `weekday`.
 
@@ -1288,7 +1215,7 @@ We'll add hour, day of week, and a boolean for `is_weekend`. To do so, we need t
 ```{code-cell} ipython3
 data.index = pd.to_datetime(data.index)
 data["hour"] = data.index.hour
-data["weekday"] = data.index.weekday
+data["weekday"] = data.index.day_of_week
 data["is_weekend"] = data.weekday.isin([5, 6]) * 1
 data.tail()
 ```
@@ -1309,9 +1236,8 @@ Since we now have different scales in our variables, thousands for the lag featu
 
 
 ```{code-cell} ipython3
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-
-scaler = StandardScaler()
 ```
 
 
@@ -1321,21 +1247,19 @@ X = data.dropna().drop(["y"], axis=1)
 
 X_train, X_test, y_train, y_test = timeseries_train_test_split(X, y, test_size=0.3)
 
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
+# Fit the scaler separately within each chronological training fold.
+lr = make_pipeline(StandardScaler(), LinearRegression())
+lr.fit(X_train, y_train)
 
-lr = LinearRegression()
-lr.fit(X_train_scaled, y_train)
-
-plotModelResults(lr, X_train=X_train_scaled, X_test=X_test_scaled, plot_intervals=True)
-plotCoefficients(lr)
+plotModelResults(lr, X_train, X_test, y_train, y_test, plot_intervals=True)
+plotCoefficients(lr[-1], X_train.columns)
 ```
 
-The test error goes down a little bit. Judging by the coefficients plot, we can say that `weekday` and `is_weekend` are useful features.
+Adding calendar features reduces MAPE from about 6.27% to 5.53% in this example. A large standardized coefficient indicates an association in the fitted model, not necessarily an independent contribution when predictors are correlated.
 
 ## Target encoding
-I'd like to add another variant for encoding categorical variables: encoding by mean value. If it is undesirable to explode a dataset by using many dummy variables that can lead to the loss of information and if they cannot be used as real values because of the conflicts like "0 hours < 23 hours", then it's possible to encode a variable with slightly more interpretable values. The natural idea is to encode with the mean value of the target variable. In our example, every day of the week and every hour of the day can be encoded by the corresponding average number of ads watched during that day or hour. It's very important to make sure that the mean value is calculated over the training set only (or over the current cross-validation fold only) so that the model is not aware of the future.
 
+Treating an hour as a number imposes a linear ordering: 23:00 looks far from midnight. As an alternative to one-hot encoding, we can represent an hour or weekday by its average number of ads. We must not include the target itself or any value unavailable at the forecast origin. First, let's visualize averages in the training set only.
 
 ```{code-cell} ipython3
 def code_mean(data, cat_feature, real_feature):
@@ -1350,40 +1274,28 @@ Let's look at the averages by hour.
 
 
 ```{code-cell} ipython3
-average_hour = code_mean(data, "hour", "y")
+average_hour = code_mean(data.loc[y_train.index], "hour", "y")
 plt.figure(figsize=(7, 5))
 plt.title("Hour averages")
 pd.DataFrame.from_dict(average_hour, orient="index")[0].plot()
 plt.grid(True);
 ```
 
-Finally, let's put all the transformations together in a single function .
-
+For the model, use an expanding average for each category, shifted by the forecast horizon. A category not yet observed gets the overall mean available at that origin. This is an **online** encoding: like the lags, it updates during validation and testing, but never uses values after the origin. Because each encoded row depends only on its own past, we can compute these features before splitting.
 
 ```{code-cell} ipython3
+def past_category_mean(y, category, horizon):
+    overall = y.expanding().mean().shift(horizon)
+    encoded = pd.Series(index=y.index, dtype=float)
+    for value in category.unique():
+        mask = category == value
+        past = y.where(mask).expanding().mean().shift(horizon)
+        encoded.loc[mask] = past.loc[mask]
+    return encoded.fillna(overall)
+
+
 def prepareData(series, lag_start, lag_end, test_size, target_encoding=False):
-    """
-        series: pd.DataFrame
-            dataframe with timeseries
-
-        lag_start: int
-            initial step back in time to slice target variable
-            example - lag_start = 1 means that the model
-                      will see yesterday's values to predict today
-
-        lag_end: int
-            final step back in time to slice target variable
-            example - lag_end = 4 means that the model
-                      will see up to 4 days back in time to predict today
-
-        test_size: float
-            size of the test dataset after train/test split as percentage of dataset
-
-        target_encoding: boolean
-            if True - add target averages to the dataset
-
-    """
-
+    """Use lags from lag_start to lag_end (exclusive), reserving test_size as a fraction."""
     # copy of the initial dataset
     data = pd.DataFrame(series.copy())
     data.columns = ["y"]
@@ -1395,27 +1307,19 @@ def prepareData(series, lag_start, lag_end, test_size, target_encoding=False):
     # datetime features
     data.index = pd.to_datetime(data.index)
     data["hour"] = data.index.hour
-    data["weekday"] = data.index.weekday
+    data["weekday"] = data.index.day_of_week
     data["is_weekend"] = data.weekday.isin([5, 6]) * 1
 
     if target_encoding:
-        # calculate averages on train set only
-        test_index = int(len(data.dropna()) * (1 - test_size))
-        data["weekday_average"] = list(
-            map(code_mean(data[:test_index], "weekday", "y").get, data.weekday)
-        )
-        data["hour_average"] = list(
-            map(code_mean(data[:test_index], "hour", "y").get, data.hour)
-        )
-
-        # drop encoded variables
-        data.drop(["hour", "weekday"], axis=1, inplace=True)
+        for feature in ["weekday", "hour"]:
+            data[f"{feature}_average"] = past_category_mean(data.y, data[feature], lag_start)
+        data = data.drop(columns=["hour", "weekday"])
 
     # train-test split
     y = data.dropna().y
     X = data.dropna().drop(["y"], axis=1)
     X_train, X_test, y_train, y_test = timeseries_train_test_split(
-        X, y, test_size=test_size
+        X, y, test_size=test_size, horizon=lag_start
     )
 
     return X_train, X_test, y_train, y_test
@@ -1427,43 +1331,31 @@ X_train, X_test, y_train, y_test = prepareData(
     ads.Ads, lag_start=6, lag_end=25, test_size=0.3, target_encoding=True
 )
 
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
+lr = make_pipeline(StandardScaler(), LinearRegression())
+lr.fit(X_train, y_train)
 
-lr = LinearRegression()
-lr.fit(X_train_scaled, y_train)
-
-plotModelResults(
-    lr,
-    X_train=X_train_scaled,
-    X_test=X_test_scaled,
-    plot_intervals=True,
-    plot_anomalies=True,
-)
-plotCoefficients(lr)
+plotModelResults(lr, X_train, X_test, y_train, y_test, plot_intervals=True, plot_anomalies=True)
+plotCoefficients(lr[-1], X_train.columns)
 ```
 
-We see some **overfitting**! `Hour_average` was so great in the training dataset that the model decided to concentrate all of its forces on it. As a result, the quality of prediction dropped. This problem can be solved in a variety of ways; for example, we can calculate the target encoding not for the whole train set, but for some window instead. That way, encodings from the last observed window will most likely better describe the current series state. Alternatively, we can just drop it manually since we are sure that it makes things only worse in this case.
-
+Here MAPE increases slightly to 5.65%. The hour and weekday means can be noisy, especially when a category has been observed only a few times. An alternative is to average over a recent window if older values no longer represent current behavior. For the remaining comparisons we return to the original calendar features.
 
 ```{code-cell} ipython3
 X_train, X_test, y_train, y_test = prepareData(
     ads.Ads, lag_start=6, lag_end=25, test_size=0.3, target_encoding=False
 )
 
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
 ```
 
 ## Regularization and feature selection
 
-As we already know, not all features are equally healthy -- some may lead to overfitting while others should be removed. Besides manual inspection, we can apply regularization. Two of the most popular regression models with regularization are Ridge and Lasso regressions. They both add some more constrains to our loss function.
+As we already know, not all features are equally healthy -- some may lead to overfitting while others should be removed. Besides manual inspection, we can apply regularization. Two of the most popular regression models with regularization are Ridge and Lasso regressions. They both add some more constraints to our loss function.
 
 In the case of Ridge regression, those constraints are the sum of squares of the coefficients multiplied by the regularization coefficient. The bigger the coefficient a feature has, the bigger our loss will be. Hence, we will try to optimize the model while keeping the coefficients fairly low.
 
-As a result of this $L2$ regularization, we will have higher bias and lower variance, so the model will generalize better (at least that's what we hope will happen).
+As a result of this $L_2$ regularization, we may trade higher bias for lower variance and better generalization.
 
-The second regression model, Lasso regression, adds to the loss function, not squares, but absolute values of the coefficients. As a result, during the optimization process, coefficients of unimportant features may become zeroes, which allows for automated feature selection. This regularization type is called $L1$.
+The second regression model, Lasso regression, adds to the loss function, not squares, but absolute values of the coefficients. As a result, during the optimization process, coefficients of unimportant features may become zeroes, which allows for automated feature selection. This regularization type is called $L_1$.
 
 First, let's make sure that we have features to drop and that the data has highly correlated features.
 
@@ -1474,40 +1366,37 @@ sns.heatmap(X_train.corr());
 ```
 
 
-```{code-cell} ipython3
-from sklearn.linear_model import LassoCV, RidgeCV
-
-ridge = RidgeCV(cv=tscv)
-ridge.fit(X_train_scaled, y_train)
-
-plotModelResults(
-    ridge,
-    X_train=X_train_scaled,
-    X_test=X_test_scaled,
-    plot_intervals=True,
-    plot_anomalies=True,
-)
-plotCoefficients(ridge)
-```
-
-We can clearly see some coefficients are getting closer and closer to zero (though they never actually reach it) as their importance in the model drops.
-
+Tune the penalty in an inner expanding-window search. Wrapping the scaler and regressor in a pipeline ensures every fit uses its own training statistics. The five outer folds for the bands stay separate from the inner search.
 
 ```{code-cell} ipython3
-lasso = LassoCV(cv=tscv)
-lasso.fit(X_train_scaled, y_train)
+from sklearn.linear_model import Lasso, Ridge
+from sklearn.model_selection import GridSearchCV
 
-plotModelResults(
-    lasso,
-    X_train=X_train_scaled,
-    X_test=X_test_scaled,
-    plot_intervals=True,
-    plot_anomalies=True,
-)
-plotCoefficients(lasso)
+
+def tune_penalty(regressor, grid):
+    search = GridSearchCV(
+        make_pipeline(StandardScaler(), regressor),
+        grid,
+        cv=TimeSeriesSplit(n_splits=3, gap=5),
+        scoring="neg_mean_absolute_error",
+    )
+    search.fit(X_train, y_train)
+    plotModelResults(search, X_train, X_test, y_train, y_test, plot_intervals=True, plot_anomalies=True)
+    plotCoefficients(search.best_estimator_[-1], X_train.columns)
+    return search.best_estimator_[-1]
+
+
+ridge = tune_penalty(Ridge(), {"ridge__alpha": [0.1, 1, 10]})
 ```
 
-Lasso regression turned out to be more conservative; it removed 23-rd lag from the most important features and dropped 5 features completely, which only made the quality of prediction better.
+Ridge tends to shrink coefficients without setting them exactly to zero. Lasso can set some coefficients to zero, so we can count how many features it drops.
+
+```{code-cell} ipython3
+lasso = tune_penalty(Lasso(max_iter=20000), {"lasso__alpha": [10, 100, 500, 1000]})
+print("Features dropped:", np.count_nonzero(lasso.coef_ == 0))
+```
+
+In this run Lasso drops 13 features, but MAPE is about 5.93%, compared with 5.53% for Ridge. Dropping features simplifies the model but need not improve its test error.
 
 # Boosting
 
@@ -1521,36 +1410,34 @@ Why shouldn't we try XGBoost now?
 ```{code-cell} ipython3
 from xgboost import XGBRegressor
 
-xgb = XGBRegressor(verbosity=0)
-xgb.fit(X_train_scaled, y_train);
+xgb = XGBRegressor(n_jobs=1, random_state=42)
+xgb.fit(X_train, y_train);
 ```
 
 ```{code-cell} ipython3
 plotModelResults(
     xgb,
-    X_train=X_train_scaled,
-    X_test=X_test_scaled,
+    X_train, X_test, y_train, y_test,
     plot_intervals=True,
     plot_anomalies=True
 )
 ```
 
-We have a winner! This is the smallest error on the test set among all the models we've tried so far.
+At about 4.51% MAPE, XGBoost has the lowest error among these six-hour-ahead regressions. If you select a model based on this comparison, you will need a fresh holdout to estimate its future accuracy.
 
-But, this victory is decieving, and it might not be the brightest idea to fit `xgboost` as soon as you get your hands on time series data. Generally, tree-based models handle trends in data poorly when compared with linear models. In that case, you would have to detrend your series first or use some tricks to make the magic happen. Ideally, you can make the series stationary and then use XGBoost. For example, you can forecast trend separately with a linear model and then add predictions from `xgboost` to get a final forecast.
+Tree-based models often struggle to extrapolate trends. One option is to fit a linear trend on the training data and use XGBoost to predict deviations from that trend, adding the two predictions together.
 
 # Conclusion
 
-We discussed different time series analysis and prediction methods. Unfortunately, or maybe luckily, there is no one way to solve these kind of problems. Methods developed in the 1960s (and some even in the beginning of the 21st century) are still popular, along with LSTMs and RNNs (not covered in this article). This is partially related to the fact that the prediction task, like any other data-related task, requires creativity in so many aspects and definitely requires research. In spite of the large number of formal quality metrics and approaches to parameters estimation, it is often necessary to try something different for each time series. Last but not least, the balance between quality and cost is important. As a good example, the SARIMA model can produce spectacular results after tuning but can require many hours of *tambourine dancing* time series manipulation while a simple linear regression model can be built in 10 minutes and can achieve more or less comparable results.
+We discussed different time series analysis and prediction methods. Unfortunately, or maybe luckily, there is no one way to solve these kinds of problems. Methods developed in the 1960s (and some even in the beginning of the 21st century) are still popular, along with LSTMs and RNNs (not covered in this article). This is partially related to the fact that the prediction task, like any other data-related task, requires creativity in so many aspects and definitely requires research. In spite of the large number of formal quality metrics and approaches to parameter estimation, it is often necessary to try something different for each time series. Last but not least, the balance between quality and cost is important. As a good example, the SARIMA model can produce spectacular results after tuning but can require many hours of *tambourine dancing* time series manipulation while a simple linear regression model can be built in 10 minutes and can achieve more or less comparable results.
 
 # Useful resources
 
-* The same notebook as an interactive web-based [Kaggle Kernel](https://www.kaggle.com/kashnitsky/topic-9-part-1-time-series-analysis-in-python)
-* "LSTM (Long Short Term Memory) Networks for predicting Time Series" - a tutorial by Max Sergei Bulaev within mlcourse.ai (full list of tutorials is [here](https://mlcourse.ai/tutorials))
+* The same notebook as an interactive web-based [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/topic-9-part-1-time-series-analysis-in-python)
+* "LSTM (Long Short Term Memory) Networks for predicting Time Series" - a tutorial by Max Sergei Bulaev within mlcourse.ai (full list of tutorials is {ref}`here <tutorials>`)
 * Main course [site](https://mlcourse.ai), [course repo](https://github.com/Yorko/mlcourse.ai), and YouTube [channel](https://www.youtube.com/watch?v=QKTuw4PNOsU&list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX)
-* Course materials as a [Kaggle Dataset](https://www.kaggle.com/kashnitsky/mlcourse)
+* Course materials as a [Kaggle Dataset](https://www.kaggle.com/datasets/kashnitsky/mlcourse)
 * Medium ["story"](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-9-time-series-analysis-in-python-a270cb05e0b3?source=collection_home---6------2---------------------) based on this notebook
-* If you read Russian: an [article](https://habr.com/ru/company/ods/blog/327242/) on Habr.com with ~ the same material. And a [lecture](https://youtu.be/_9lBwXnbOd8) on YouTube
+* If you read Russian: an [article](https://habr.com/ru/companies/ods/articles/327242/) on Habr.com with ~ the same material. And a [lecture](https://www.youtube.com/watch?v=_9lBwXnbOd8) on YouTube
 * [Online textbook](https://people.duke.edu/~rnau/411home.htm) for the advanced statistical forecasting course at Duke University - covers various smoothing techniques in detail along with linear and ARIMA models
-* [Comparison of ARIMA and Random Forest time series models for prediction of avian influenza H5N1 outbreaks](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-15-276) - one of a few cases where using random forest for time series forecasting is actively defended
-* [Time Series Analysis (TSA) in Python - Linear Models to GARCH](http://www.blackarbs.com/blog/time-series-analysis-in-python-linear-models-to-garch/11/1/2016) - applying the ARIMA models family to the task of modeling financial indicators (by Brian Christopher)
+* [Comparison of ARIMA and Random Forest time series models for prediction of avian influenza H5N1 outbreaks](https://doi.org/10.1186/1471-2105-15-276) - one of a few cases where using random forest for time series forecasting is actively defended

@@ -9,18 +9,18 @@
 You can purchase a Bonus Assignments pack with the best non-demo versions of [mlcourse.ai](https://mlcourse.ai/) assignments. Select the ["Bonus Assignments" tier](https://www.patreon.com/ods_mlcourse) on Patreon or a [similar tier](https://boosty.to/ods_mlcourse/purchase/1142055?ssource=DIRECT&share=subscription_link) on Boosty (rus).
 
 <div class="row">
-  <div class="col-md-8" markdown="1">
-  <p align="center">
+  <div class="col-md-8">
+  <p style="text-align: center;">
   <a href="https://www.patreon.com/ods_mlcourse">
-         <img src="../../_static/img/become_a_patron.png">
+         <img src="../../_static/img/become_a_patron.png" alt="Become a Patron">
   </a>
   &nbsp;&nbsp;
   <a href="https://boosty.to/ods_mlcourse">
-         <img src="../../_static/img/boosty_logo.png" width=200px >
+         <img src="../../_static/img/boosty_logo.png" width="200" alt="Support on Boosty">
   </a>
   </p>
   </div>
-  <div class="col-md-4" markdown="1">
+  <div class="col-md-4">
   <details>
   <summary>Details of the deal</summary>
 
@@ -33,4 +33,4 @@ mlcourse.ai is never supposed to go fully monetized (it's created in the wonderf
 
 I personally prefer either logistic regression or Random Forest, depending on the task, to build a first baseline in a machine learning task. The reason is that these algorithms are less sensitive to hyperparameter choice and can work fairly well out-of-the-box. Hence, it's important to understand when it's better to prefer logistic regression and which tasks are more suitable for Random Forest.
 
-In this assignment, you'll be applying logistic regression and Random Forest in two different tasks -- credit scoring and movie reviews classification. This will be great for your understanding of application scenarios of these two extremely popular algorithms. You'll also learn the hard way that Random Forest should not be used in case of very large dimensions.
+In this assignment, you'll be applying logistic regression and Random Forest in two different tasks -- credit scoring and movie review classification. This will be great for your understanding of application scenarios of these two extremely popular algorithms. You'll also see why linear models can outperform random forests on high-dimensional sparse text data.
