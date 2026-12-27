@@ -101,11 +101,11 @@ print(
 )
 ```
 
-**6. Is it true that people who earn more than 50K have at least higher education? (*education* feature: `Bachelors`, `Prof-school`, `Assoc-acdm`, `Assoc-voc`, `Masters`, or `Doctorate`)**
+**6. Is it true that people who earn more than 50K all have at least higher education? (*education* feature: `Bachelors`, `Prof-school`, `Assoc-acdm`, `Assoc-voc`, `Masters`, or `Doctorate`)**
 
 
 ```{code-cell} ipython3
-data[data["salary"] == ">50K"]["education"].unique()  # No
+data[data["salary"] == ">50K"]["education"].unique()  # No (57.8% hold one of these degrees, not 100%)
 ```
 
 **7. Display age statistics for each race (*race* feature) and each gender (*sex* feature). Use *groupby()* and *describe()*. Find the maximum age of men of `Amer-Indian-Eskimo` race.**
@@ -121,7 +121,7 @@ max_age = age_stats.loc[("Amer-Indian-Eskimo", "Male"), "max"]
 print(f"Maximum age of Amer-Indian-Eskimo men: {max_age:.0f}")
 ```
 
-**8. Among whom is the proportion of those who earn a lot (`>50K`) greater: married or single men (*marital-status* feature)? Consider as married those who have a *marital-status* starting with *Married* (`Married-civ-spouse`, `Married-spouse-absent` or `Married-AF-spouse`), the rest are considered single.**
+**8. Which group has a higher proportion of high earners (`>50K`): married men or single men (*marital-status* feature)? Consider as married those who have a *marital-status* starting with *Married* (`Married-civ-spouse`, `Married-spouse-absent` or `Married-AF-spouse`), the rest are considered single.**
 
 
 ```{code-cell} ipython3

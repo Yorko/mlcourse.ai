@@ -286,10 +286,13 @@ We see a value 9 in the lower-left corner of the rectangle and 47 in the upper-r
 Let's calculate the same ratio, but with our data.
 
 Clarifications:
-- Calculate the `age_years` feature – rounded age in years. For this task, select people aged from 60 to 64 inclusive.
+- Calculate the `age_years` feature – rounded age in years. For this task, select only smoking men (`gender == 2`, `smoke == 1`) aged 60 to 64 inclusive (`60 <= age_years <= 64`).
 - Cholesterol level categories in the figure and in our data are different. In the figure, the values of the `cholesterol` feature are as follows: 4 mmol/l $\rightarrow$ 1, 5-7 mmol/l $\rightarrow$ 2, 8 mmol/l $\rightarrow$ 3.
+- Compare the fraction of people with CVD (`cardio == 1`) in these two groups:
+  - **Lower-risk group:** `ap_hi < 120` and `cholesterol == 1`
+  - **Higher-risk group:** `160 <= ap_hi < 180` and `cholesterol == 3`
 
-**Question 1.5. (2 points). Calculate fractions of ill people (with CVD) in the two groups of people described in the task. What's the ratio of these two fractions?**
+**Question 1.5. (2 points). Calculate fractions of ill people (with CVD) in the two groups of people described in the task. What's the ratio of the higher-risk fraction to the lower-risk fraction (rounded to the nearest integer)?**
 
 1. 1
 2. 2
@@ -532,7 +535,7 @@ But let's go a little further and calculate a [rank correlation](https://en.wiki
 
 ### Task:
 
-Calculate and plot a correlation matrix using the [Spearman's rank correlation coefficient](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
+Calculate and plot a correlation matrix using the [Spearman's rank correlation coefficient](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient) (you can compute it with `pandas` using `.corr(method="spearman")` on the base numeric/ordinal features: `id`, `age`, `height`, `weight`, `ap_hi`, `ap_lo`, `cholesterol`, `gluc`).
 
 ### Solution:
 
@@ -589,7 +592,7 @@ Previously we calculated the age of the respondents in years at the moment of ex
 
 ### Task:
 
-Create a *count plot* using [`countplot()`](https://seaborn.pydata.org/generated/seaborn.countplot.html), with the age on the *X* axis and the number of people on the *Y* axis. Each value of the age should have two columns corresponding to the numbers of people of this age for each *cardio* class.
+Create a *count plot* using [`countplot()`](https://seaborn.pydata.org/generated/seaborn.countplot.html), with the age in years (`age_years`) on the *X* axis and the number of people on the *Y* axis. Each value of the age should have two columns corresponding to the numbers of people of this age for each *cardio* class.
 
 ### Solution:
 
