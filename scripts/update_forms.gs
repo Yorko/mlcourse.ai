@@ -67,6 +67,7 @@ const FORM_SPECS = [
       },
       {
         match: "8. Among whom is the proportion",
+        title: "8. Among whom is the proportion of those who earn a lot (>50K) greater: married or single men (marital-status feature)? Consider as married those who have a marital-status starting with Married (Married-civ-spouse, Married-spouse-absent or Married-AF-spouse), the rest are considered single.",
         options: ["Married men", "Single men"],
         correct: ["Married men"],
       },
@@ -98,6 +99,7 @@ const FORM_SPECS = [
     questions: [
       {
         match: "1.1. How many men and women are present",
+        title: "1.1. How many men and women are present in this dataset? Values of the `gender` feature were not given (whether \"1\" stands for women or for men) – figure this out by analyzing height, making the assumption that men are taller on average.",
         options: [
           "45530 women and 24470 men",
           "45530 men and 24470 women",
@@ -123,6 +125,7 @@ const FORM_SPECS = [
       },
       {
         match: "1.5. Calculate fractions of ill people",
+        title: "1.5. Calculate fractions of ill people (with CVD) in the two groups described in the task (smoking men aged 60–64: lower-risk ap_hi < 120, cholesterol == 1 vs. higher-risk 160 <= ap_hi < 180, cholesterol == 3). What's the ratio of the higher-risk fraction to the lower-risk fraction (rounded to the nearest integer)?",
         options: ["1", "2", "3", "4"],
         correct: ["3"],
       },
@@ -237,16 +240,19 @@ const FORM_SPECS = [
       },
       {
         match: "2. Which feature",
+        title: "2. Which feature has the largest absolute coefficient in this linear regression model?",
         options: ["alcohol", "residual sugar", "density", "volatile acidity"],
         correct: ["density"],
       },
       {
         match: "3. Which feature",
+        title: "3. Which feature has a zero coefficient in the tuned LASSO model?",
         options: ["fixed acidity", "citric acid", "total sulfur dioxide", "density"],
         correct: ["citric acid"],
       },
       {
         match: "4. What are mean squared errors of tuned LASSO",
+        title: "4. What are mean squared errors of tuned LASSO predictions on train and holdout sets?",
         options: ["0.481 and 0.461", "0.558 and 0.583", "0.572 and 0.512", "0.437 and 0.429"],
         correct: ["0.558 and 0.583"],
       },
@@ -273,6 +279,7 @@ const FORM_SPECS = [
       },
       {
         match: "7. What is the most important feature",
+        title: "7. What is the most important feature according to the tuned Random Forest model?",
         options: ["density", "volatile acidity", "free sulfur dioxide", "alcohol"],
         correct: ["alcohol"],
       },
