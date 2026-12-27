@@ -1,0 +1,1065 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Topic 10. Gradient Boosting &#8212; mlcourse.ai</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-CN7ZN59CQB"></script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'book/topic10/topic10_gradient_boosting';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/youtube-preview.js?v=08500e2c"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://c6.patreon.com/becomePatronButton.bundle.js"></script>
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Videolecture 10. Gradient boosting" href="videolecture10.html" />
+    <link rel="prev" title="Topic 10. Gradient Boosting" href="topic10_intro.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-light" alt="mlcourse.ai - Home"/>
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-dark pst-js-only" alt="mlcourse.ai - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    mlcourse.ai — Open Machine Learning Course
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Prerequisites</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/python.html">Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/math.html">Math</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/software_devops.html">Software &amp; DevOps</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 1</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic01/topic01_intro.html">Topic 1 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/topic01_pandas_data_analysis.html">Exploratory data analysis with Pandas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/videolecture01.html">Videolecture 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/assignment01_pandas_uci_adult.html">Demo Assignment 1 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/assignment01_pandas_uci_adult_solution.html">Demo Assignment 1 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/bonus_assignment01_pandas_olympics.html">Bonus Assignment 1</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 2</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_intro.html">Topic 2 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_visual_data_analysis.html">Visual Data Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_additional_seaborn_matplotlib_plotly.html">Seaborn, Matplotlib, Plotly</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/videolecture02.html">Videolecture 2</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data.html">Demo Assignment 2 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data_solution.html">Demo Assignment 2 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/bonus_assignment02_visual_analysis.html">Bonus Assignment 2</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 3</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic03/topic03_intro.html">Topic 3 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/topic03_decision_trees_kNN.html">Classification, Decision Trees &amp; k Nearest Neighbors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/videolecture03.html">Videolecture 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/assignment03_decision_trees.html">Demo Assignment 3 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/assignment03_decision_trees_solution.html">Demo Assignment 3 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/bonus_assignment03_decision_trees.html">Bonus Assignment 3</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 4</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic04_intro.html">Topic 4 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html">Ordinary Least Squares</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part2_logit_likelihood_learning.html">Linear classification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part3_regul_example.html">An illustrative example of logistic regression regularization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part4_good_bad_logit_movie_reviews_XOR.html">When logistic regression is good and when it is not</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part5_valid_learning_curves.html">Validation and learning curves</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/videolecture04.html">Videolecture 4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine.html">Demo Assignment 4 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine_solution.html">Demo Assignment 4 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/bonus_assignment04_alice_baselines.html">Bonus Assignment 4</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 5</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic05_intro.html">Topic 5 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part1_bagging.html">Bagging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part2_random_forest.html">Random Forest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part3_feature_importance.html">Feature importance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/videolecture05.html">Videolecture 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring.html">Demo Assignment 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring_solution.html">Demo Assignment 5 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/bonus_assignment05_logreg_rf.html">Bonus Assignment 5</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 6</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic06/topic06_intro.html">Topic 6 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/topic6_feature_engineering_feature_selection.html">Feature engineering &amp; feature selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/demo_assignment06.html">Demo Assignment 6 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/bonus_assignment06.html">Bonus Assignment 6</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 7</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic07_intro.html">Topic 7 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic7_pca_clustering.html">Unsupervised learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/videolecture07.html">Videolecture 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning.html">Demo Assignment 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning_solution.html">Demo Assignment 7 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/bonus_assignment07.html">Bonus Assignment 7</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 8</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic08/topic08_intro.html">Topic 8 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/topic08_sgd_hashing_vowpal_wabbit.html">Vowpal Wabbit: Learning with Gigabytes of Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/videolecture08.html">Videolecture 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/assignment08_implement_sgd_regressor.html">Demo Assignment 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/assignment08_implement_sgd_regressor_solution.html">Demo Assignment 8 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/bonus_assignment08.html">Bonus Assignment 8</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 9</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic09_intro.html">Topic 9 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part1_time_series_python.html">Topic 9. Part 1. Time series analysis in Python</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part2_facebook_prophet.html">Predicting the future with Facebook Prophet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/videolecture09.html">Videolecture 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series.html">Demo Assignment 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series_solution.html">Demo Assignment 9 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/bonus_assignment09.html">Bonus Assignment 9</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 10</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topic10_intro.html">Topic 10 Intro</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Gradient boosting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="videolecture10.html">Videolecture 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment10_flight_delays_kaggle.html">Demo Assignment 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bonus_assignment10.html">Bonus Assignment 10</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">About the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../extra/tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/rating.html">Rating</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/resources.html">Resources</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/contributors.html">Contributors</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/edit/main/mlcourse_ai_jupyter_book/book/topic10/topic10_gradient_boosting.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/issues/new?title=Issue%20on%20page%20%2Fbook/topic10/topic10_gradient_boosting.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/book/topic10/topic10_gradient_boosting.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Topic 10. Gradient Boosting</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#introduction-and-history-of-boosting">1. Introduction and history of boosting</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#more-about-adaboost">More about AdaBoost</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#history-of-gbm">History of GBM</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gbm-algorithm">2. GBM algorithm</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ml-problem-statement">ML problem statement</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#functional-gradient-descent">Functional gradient descent</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#friedman-s-classic-gbm-algorithm">Friedman’s classic GBM algorithm</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-by-step-example-how-gbm-works">Step-by-step example: how GBM works</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loss-functions">3. Loss functions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#regression-loss-functions">Regression loss functions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#classification-loss-functions">Classification loss functions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#weights">Weights</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">4. Conclusion</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-resources">5. Useful resources</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="topic-10-gradient-boosting">
+<span id="topic10"></span><h1><a class="toc-backref" href="#id1" role="doc-backlink">Topic 10. Gradient Boosting</a><a class="headerlink" href="#topic-10-gradient-boosting" title="Link to this heading">#</a></h1>
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="mlcourse.ai" />
+<p><strong><a class="reference external" href="https://mlcourse.ai">mlcourse.ai</a> – Open Machine Learning Course</strong></p>
+<p>Author: <a class="reference external" href="https://www.linkedin.com/in/natekin/">Alexey Natekin</a>, OpenDataScience founder, Machine Learning Evangelist. Translated and edited by <a class="reference external" href="https://www.linkedin.com/in/odaykhovskaya/">Olga Daykhovskaya</a>, <a class="reference external" href="https://www.linkedin.com/in/anastasiamanokhina/">Anastasia Manokhina</a>, <a class="reference external" href="https://www.linkedin.com/in/egor-polusmak/">Egor Polusmak</a>, and <a class="reference external" href="https://www.linkedin.com/in/yuanyuanpao/">Yuanyuan Pao</a>. This material is subject to the terms and conditions of the <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons CC BY-NC-SA 4.0</a> license.</p>
+<img src="https://habrastorage.org/web/4a9/edb/082/4a9edb082408442ea47a12b75f19d122.jpg" style="float: right; width: 40%" alt="" />
+<p>Today we’re going to look at one of the most popular and practical machine learning algorithms: gradient boosting.</p>
+<section id="article-outline">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Article outline</a><a class="headerlink" href="#article-outline" title="Link to this heading">#</a></h2>
+<p>We recommend going through the article in order, but feel free to jump between sections.</p>
+<nav class="contents" id="contents">
+<p class="topic-title">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#topic-10-gradient-boosting" id="id1">Topic 10. Gradient Boosting</a></p>
+<ul>
+<li><p><a class="reference internal" href="#article-outline" id="id2">Article outline</a></p></li>
+<li><p><a class="reference internal" href="#introduction-and-history-of-boosting" id="id3">1. Introduction and history of boosting</a></p>
+<ul>
+<li><p><a class="reference internal" href="#more-about-adaboost" id="id4">More about AdaBoost</a></p></li>
+<li><p><a class="reference internal" href="#history-of-gbm" id="id5">History of GBM</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#gbm-algorithm" id="id6">2. GBM algorithm</a></p>
+<ul>
+<li><p><a class="reference internal" href="#ml-problem-statement" id="id7">ML problem statement</a></p></li>
+<li><p><a class="reference internal" href="#functional-gradient-descent" id="id8">Functional gradient descent</a></p></li>
+<li><p><a class="reference internal" href="#friedman-s-classic-gbm-algorithm" id="id9">Friedman’s classic GBM algorithm</a></p></li>
+<li><p><a class="reference internal" href="#step-by-step-example-how-gbm-works" id="id10">Step-by-step example: how GBM works</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#loss-functions" id="id11">3. Loss functions</a></p>
+<ul>
+<li><p><a class="reference internal" href="#regression-loss-functions" id="id12">Regression loss functions</a></p></li>
+<li><p><a class="reference internal" href="#classification-loss-functions" id="id13">Classification loss functions</a></p></li>
+<li><p><a class="reference internal" href="#weights" id="id14">Weights</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#conclusion" id="id15">4. Conclusion</a></p></li>
+<li><p><a class="reference internal" href="#useful-resources" id="id16">5. Useful resources</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+</section>
+<section id="introduction-and-history-of-boosting">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">1. Introduction and history of boosting</a><a class="headerlink" href="#introduction-and-history-of-boosting" title="Link to this heading">#</a></h2>
+<p>Gradient boosting is a favorite tool of many data scientists, especially for problems involving tabular data. XGBoost is so popular in <a class="reference external" href="https://arxiv.org/abs/1603.02754">machine learning competitions</a> that the idea of stacking XGBoost models has become a meme. Boosting also plays a role in <a class="reference external" href="https://en.wikipedia.org/wiki/Learning_to_rank#Practical_usage_by_search_engines">learning to rank</a>, for example in search engines and recommender systems.</p>
+<p>Boosting grew out of a question: <strong>can we combine many weak models into one strong model?</strong> Here, <em>weak</em> describes performance, not model complexity. For binary classification, the idea is that the learner can do at least a little better than random guessing under each distribution of examples it encounters.</p>
+<p>Robert Schapire gave a positive mathematical answer in <a class="reference external" href="https://www.schapire.net/papers/strengthofweak.pdf">The Strength of Weak Learnability</a>. It took a few more years to develop practical algorithms such as AdaBoost. AdaBoost builds a weighted vote one classifier at a time. Each classifier sees the training examples with new weights that put more emphasis on examples the previous classifier got wrong.</p>
+<section id="more-about-adaboost">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">More about AdaBoost</a><a class="headerlink" href="#more-about-adaboost" title="Link to this heading">#</a></h3>
+<p>Let’s look at a toy classification problem. At each iteration we’ll fit a decision tree of depth one, also known as a <em>stump</em>. Here are the first two iterations:</p>
+<img src="https://habrastorage.org/web/d28/78f/7ba/d2878f7bad0340fc8002e5ba6d0879a5.jpg" style="width: 70%" alt="Decision stumps fitted to successively reweighted observations" />
+<p>The size of each point represents its weight. Misclassified points gain weight relative to correctly classified points. No single stump can solve this problem, but a weighted vote of several stumps can:</p>
+<img src="https://habrastorage.org/web/b2b/029/d89/b2b029d898f64bbbb158e15d29595969.png" style="width: 70%" alt="Combined decision boundary from a weighted vote of stumps" />
+<p>Here is the pseudocode for binary AdaBoost, with labels and base predictions in <span class="math notranslate nohighlight">\(\{-1,1\}\)</span>:</p>
+<ol class="arabic simple">
+<li><p>Initialize the weights of the <span class="math notranslate nohighlight">\(n\)</span> observations: <span class="math notranslate nohighlight">\(w_i^{(0)} = 1/n\)</span>.</p></li>
+<li><p>For each round <span class="math notranslate nohighlight">\(t = 1, \dots, T\)</span>:</p>
+<ul class="simple">
+<li><p>Train a classifier <span class="math notranslate nohighlight">\(b_t\)</span> using the current weights. Calculate its <strong>weighted</strong> training error <span class="math notranslate nohighlight">\(\epsilon_t = \sum_{i=1}^n w_i^{(t-1)}\mathbf{1}\{y_i \ne b_t(x_i)\}\)</span>.</p></li>
+<li><p>If <span class="math notranslate nohighlight">\(\epsilon_t=0\)</span>, return <span class="math notranslate nohighlight">\(b_t\)</span> directly: it correctly classifies every training point with positive weight. If <span class="math notranslate nohighlight">\(\epsilon_t\geq 1/2\)</span>, try another weak learner or stop without adding it.</p></li>
+<li><p>Otherwise set <span class="math notranslate nohighlight">\(\alpha_t = \tfrac12\ln((1-\epsilon_t)/\epsilon_t)\)</span>.</p></li>
+<li><p>Update the weights: <span class="math notranslate nohighlight">\(u_i = w_i^{(t-1)}\exp(-\alpha_t y_i b_t(x_i))\)</span>.</p></li>
+<li><p>Normalize: <span class="math notranslate nohighlight">\(w_i^{(t)} = u_i / \sum_{j=1}^n u_j\)</span>.</p></li>
+</ul>
+</li>
+<li><p>Predict by the sign of the score <span class="math notranslate nohighlight">\(\sum_t \alpha_t b_t(x)\)</span> over the accepted rounds.</p></li>
+</ol>
+<p>In <a class="reference external" href="https://www.youtube.com/watch?v=k4G2VCuOMMg">this example</a>, watch how the weights change near the boundary between the classes.</p>
+<p>AdaBoost’s success prompted <a class="reference external" href="https://www.cs.princeton.edu/courses/archive/spring07/cos424/papers/boosting-survey.pdf">questions about why it works</a>. In particular, why doesn’t it always overfit as we add more classifiers? Overfitting is possible: an example with an incorrect label can receive more and more weight, distracting the learner from the rest of the data.</p>
+<p>In 1999, Jerome Friedman proposed a general approach to boosting as optimization in function space, published in 2001 as <em>Greedy Function Approximation: A Gradient Boosting Machine</em>. This perspective also helps explain AdaBoost: its reweighting rule arises from fitting an additive model with exponential loss.</p>
+<p>For more on the history of statistical learning, see <a class="reference external" href="https://www.youtube.com/watch?v=8hupHmBVvb0">Friedman’s interview</a> on the development of classification and regression trees (CART) and <a class="reference external" href="https://www.youtube.com/watch?v=zBk3PK3g-Fc">Trevor Hastie’s retrospective</a> on data analysis. Another example of work from Stanford’s statistics department is <a class="reference external" href="https://arxiv.org/abs/1308.2719">glinternet</a>, a method for learning interactions.</p>
+<p>We still build an ensemble one model at a time. What changes in a gradient boosting machine (GBM) is how we decide what the next model should learn: we fit it to the <strong>negative gradient of the loss</strong> with respect to the current predictions. This lets us apply the same idea to many different objectives.</p>
+<img src="https://habrastorage.org/webt/h2/v4/k9/h2v4k9r-4yn4jwvwz99fbss4ghi.png" alt="" />
+</section>
+<section id="history-of-gbm">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">History of GBM</a><a class="headerlink" href="#history-of-gbm" title="Link to this heading">#</a></h3>
+<p>Boosting methods have been developed for generalized linear and additive models (GLMboost and GAMboost), survival analysis (CoxBoost), and ranking (RankBoost and LambdaMART). You’ll encounter several names for tree-based boosting, including gradient boosted decision trees (GBDT), gradient boosted regression trees (GBRT), and multiple additive regression trees (MART). Stochastic gradient boosting trains each successive model on a sample of the training data.</p>
+<p>Search engines such as Yahoo, Yandex, and Bing helped popularize boosting in industry. To rank search results, for example, we can penalize a model for putting a less relevant document ahead of a more relevant one.</p>
+<img src="https://habrastorage.org/web/48a/ea4/fff/48aea4fffdbe4e5f9205ba81110e6061.jpg" style="float: right; width: 30%" alt="" />
+<p>Machine learning competitions, especially on Kaggle, gave researchers and practitioners a common platform to compare algorithms on real data. The <a class="reference external" href="https://github.com/dmlc/xgboost">XGBoost</a> library quickly gained popularity. It’s based on gradient boosting, with improvements such as a regularized objective, second-order loss approximations, and efficient algorithms for finding tree splits.</p>
+</section>
+</section>
+<section id="gbm-algorithm">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">2. GBM algorithm</a><a class="headerlink" href="#gbm-algorithm" title="Link to this heading">#</a></h2>
+<section id="ml-problem-statement">
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">ML problem statement</a><a class="headerlink" href="#ml-problem-statement" title="Link to this heading">#</a></h3>
+<p>Let’s start with a supervised learning problem. Given training pairs <span class="math notranslate nohighlight">\(\{(x_i,y_i)\}_{i=1}^n\)</span>, we want to learn a function <span class="math notranslate nohighlight">\(f\)</span> that predicts the target <span class="math notranslate nohighlight">\(y\)</span> from the features <span class="math notranslate nohighlight">\(x\)</span>. A loss function <span class="math notranslate nohighlight">\(L(y,f(x))\)</span> measures how costly a prediction is.</p>
+<img src="../../_static/img/topic10_help_with_func_compressed.png" alt="Illustration of function approximation" />
+<p>Our goal is to minimize the expected loss on new observations from the same distribution:</p>
+<div class="math notranslate nohighlight">
+\[
+f^* \in \underset{f}{\arg\min}\; \mathbb{E}_{X,Y}[L(Y,f(X))].
+\]</div>
+<p>We don’t know that distribution, so we’ll work with the sum of losses on the training data. Dividing by <span class="math notranslate nohighlight">\(n\)</span> would give the empirical mean and would not change the minimizer. For now, assume that the loss is differentiable with respect to its second argument.</p>
+<p>One way to simplify the search is to choose a family of functions <span class="math notranslate nohighlight">\(f(x,\theta)\)</span> with parameters <span class="math notranslate nohighlight">\(\theta \in \mathbb{R}^d\)</span>. The problem is now to find a parameter vector that minimizes</p>
+<div class="math notranslate nohighlight">
+\[
+J(\theta) = \sum_{i=1}^n L(y_i,f(x_i,\theta)).
+\]</div>
+<p>An analytical solution often doesn’t exist. If the model is differentiable in its parameters, we can try <strong>gradient descent</strong>:</p>
+<ol class="arabic">
+<li><p>Choose starting parameters <span class="math notranslate nohighlight">\(\theta_0\)</span>, a step size <span class="math notranslate nohighlight">\(\eta&gt;0\)</span>, and a number of iterations <span class="math notranslate nohighlight">\(M\)</span>.</p></li>
+<li><p>For <span class="math notranslate nohighlight">\(t = 1,\dots,M\)</span>, calculate the gradient of the <strong>whole training objective</strong> at the current parameters and take a step in the opposite direction:</p>
+<div class="math notranslate nohighlight">
+\[
+   \Delta\theta_t = -\eta\nabla J(\theta_{t-1}), \qquad
+   \theta_t = \theta_{t-1} + \Delta\theta_t.
+   \]</div>
+</li>
+<li><p>Use the fitted model <span class="math notranslate nohighlight">\(\hat f(x)=f(x,\theta_M)\)</span>, where <span class="math notranslate nohighlight">\(\theta_M = \theta_0 + \sum_{t=1}^M \Delta\theta_t\)</span>.</p></li>
+</ol>
+<img src="https://habrastorage.org/web/2b5/5d6/90d/2b55d690d99e4ec0976b360aae6ce4df.jpg" alt="" />
+</section>
+<section id="functional-gradient-descent">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">Functional gradient descent</a><a class="headerlink" href="#functional-gradient-descent" title="Link to this heading">#</a></h3>
+<p>What if, instead of updating a parameter vector, we updated the function itself? Start with an initial prediction <span class="math notranslate nohighlight">\(F_0(x)\)</span> and add a sequence of corrections, each a function of <span class="math notranslate nohighlight">\(x\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+F_M(x) = F_0(x) + \sum_{t=1}^M \rho_t h_t(x).
+\]</div>
+<p>Each <span class="math notranslate nohighlight">\(h_t\)</span> belongs to a family of base learners <span class="math notranslate nohighlight">\(h(x,\theta)\)</span>, such as shallow decision trees. Their sum can be much more flexible than any single member of the family. At step <span class="math notranslate nohighlight">\(t\)</span>, keep the previous model <span class="math notranslate nohighlight">\(F_{t-1}\)</span> fixed. Ideally, we’d choose the next learner and its coefficient together:</p>
+<div class="math notranslate nohighlight">
+\[
+(\rho_t,\theta_t) \in \underset{\rho,\theta}{\arg\min}\;
+\sum_{i=1}^n L\big(y_i,F_{t-1}(x_i)+\rho h(x_i,\theta)\big).
+\]</div>
+<p>Solving this problem directly for every combination of loss and base learner would be difficult. Here’s the key idea: on the training data, the model is represented by its <span class="math notranslate nohighlight">\(n\)</span> predictions. We can differentiate the loss with respect to each prediction, even when we can’t differentiate the base learner with respect to its parameters. This is why we can use decision trees.</p>
+<p>The negative derivatives tell us how we’d like to change the predictions. We call these numbers <strong>pseudo-residuals</strong>:</p>
+<div class="math notranslate nohighlight">
+\[
+r_{it} = -\left.\frac{\partial L(y_i,z)}{\partial z}\right|_{z=F_{t-1}(x_i)},
+\qquad i=1,\ldots,n.
+\]</div>
+<p>We only have these numbers at the training points. To get a correction we can apply to new observations, fit a regression model to them by least squares:</p>
+<div class="math notranslate nohighlight">
+\[
+\theta_t \in \underset{\theta}{\arg\min}\; \sum_{i=1}^n (r_{it} - h(x_i,\theta))^2,
+\qquad h_t(x) = h(x,\theta_t).
+\]</div>
+<p>In practice, a greedy tree-building algorithm only approximates this minimization. Once we have a direction <span class="math notranslate nohighlight">\(h_t\)</span>, we choose how far to move along it by minimizing the <strong>original loss</strong>, not the squared error of the pseudo-residuals:</p>
+<div class="math notranslate nohighlight">
+\[
+\rho_t \in \underset{\rho}{\arg\min}\; \sum_{i=1}^n L\big(y_i,F_{t-1}(x_i) + \rho h_t(x_i)\big).
+\]</div>
+<p>This is a one-dimensional optimization problem, often called a <em>line search</em>. Notice that we fit a regression model even when the original task is classification.</p>
+<img src="../../_static/img/topic10_regression_for_everybody.jpg" style="width: 60%" alt="Regression for everybody" />
+</section>
+<section id="friedman-s-classic-gbm-algorithm">
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">Friedman’s classic GBM algorithm</a><a class="headerlink" href="#friedman-s-classic-gbm-algorithm" title="Link to this heading">#</a></h3>
+<p>Let’s put it all together. We need a training set, a number of iterations <span class="math notranslate nohighlight">\(M\)</span>, a loss function, and a family of base learners with a training procedure and hyperparameters, such as the maximum depth of a tree.</p>
+<ol class="arabic simple">
+<li><p>Start with the best constant prediction <span class="math notranslate nohighlight">\(F_0(x)=\gamma\)</span>, where <span class="math notranslate nohighlight">\(\gamma \in \arg\min_c \sum_{i=1}^n L(y_i,c)\)</span>.</p></li>
+<li><p>For <span class="math notranslate nohighlight">\(t=1,\ldots,M\)</span>:</p>
+<ul class="simple">
+<li><p>Compute the pseudo-residuals <span class="math notranslate nohighlight">\(r_{it}\)</span> at the current predictions <span class="math notranslate nohighlight">\(F_{t-1}(x_i)\)</span>.</p></li>
+<li><p>Fit a base learner <span class="math notranslate nohighlight">\(h_t\)</span> to the pairs <span class="math notranslate nohighlight">\((x_i,r_{it})\)</span>.</p></li>
+<li><p>Find the coefficient <span class="math notranslate nohighlight">\(\rho_t\)</span> by line search, or use a closed-form solution when one is available.</p></li>
+<li><p>Update the model: <span class="math notranslate nohighlight">\(F_t(x)=F_{t-1}(x)+\rho_t h_t(x)\)</span>.</p></li>
+</ul>
+</li>
+<li><p>Return <span class="math notranslate nohighlight">\(\hat f(x)=F_M(x)=\gamma+\sum_{t=1}^M \rho_t h_t(x)\)</span>.</p></li>
+<li><p>Conquer Kaggle and the rest of the world!</p></li>
+</ol>
+</section>
+<section id="step-by-step-example-how-gbm-works">
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">Step-by-step example: how GBM works</a><a class="headerlink" href="#step-by-step-example-how-gbm-works" title="Link to this heading">#</a></h3>
+<p>Let’s try to recover a cosine curve from 300 noisy observations. We take <span class="math notranslate nohighlight">\(x \in [-5,5]\)</span> and <span class="math notranslate nohighlight">\(y=\cos(x)+\epsilon\)</span>, where <span class="math notranslate nohighlight">\(\epsilon\)</span> is independent Gaussian noise with mean zero and <strong>standard deviation</strong> <span class="math notranslate nohighlight">\(1/5\)</span>.</p>
+<img src="https://habrastorage.org/web/9fe/04d/7ba/9fe04d7ba5a645d49fc6aa3e875c8c41.jpg" alt="Noisy observations around a cosine curve" />
+<p>We’ll fit three regression trees of depth two, one per iteration. To minimize mean squared error, it is convenient to use <strong>half the squared error</strong> per observation:</p>
+<div class="math notranslate nohighlight">
+\[
+L(y,f)=\tfrac12(y-f)^2, \qquad -\frac{\partial L}{\partial f}=y-f.
+\]</div>
+<p>The factor of <span class="math notranslate nohighlight">\(1/2\)</span> doesn’t change the minimizer. It makes the pseudo-residuals exactly the ordinary residuals, rather than twice the residuals.</p>
+<p>The best constant is the sample mean <span class="math notranslate nohighlight">\(\gamma = \frac{1}{n}\sum_{i=1}^n y_i\)</span>. At each step, a least-squares regression tree predicts the mean residual in each leaf. Adding this mean is already the optimal constant correction in that leaf, so we can set <span class="math notranslate nohighlight">\(\rho_t=1\)</span> without a line search.</p>
+<p>The blue plots show the current approximation, and the green plots show the individual trees fitted to the residuals. The numbers indicate the iterations:</p>
+<img src="https://habrastorage.org/web/edb/328/98a/edb32898ad014d8d95782759d11f63fb.png" alt="Three boosting steps: regression trees fit the residuals left by the previous approximation" />
+<p>The first shallow tree captures the branch on the left (<span class="math notranslate nohighlight">\(x \in [-5,-4]\)</span>) but misses its counterpart on the right. The next tree can focus on what the first one missed. By the second iteration, the ensemble has recovered the basic shape of the curve.</p>
+<p>The <strong>sum</strong> of squared residuals falls in this example, although an individual observation’s error can increase. A finite sum of trees with constant leaf values is a step function. It can approximate a smooth curve closely without reproducing it exactly. Try changing the number and depth of trees in the interactive demo on <a class="reference external" href="https://arogozhnikov.github.io/2016/06/24/gradient_boosting_explained.html">Brilliantly Wrong</a>.</p>
+<img src="https://habrastorage.org/web/779/3e0/e66/7793e0e66b7d4871b6391a94cd5d4cf2.jpg" alt="Interactive illustration of successive boosting steps" />
+</section>
+</section>
+<section id="loss-functions">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">3. Loss functions</a><a class="headerlink" href="#loss-functions" title="Link to this heading">#</a></h2>
+<p>What if we want the 75th percentile instead of the mean? Or a classifier instead of a regressor? Changing the loss changes the best initial constant, the pseudo-residuals, and the line search. We can keep the same procedure for fitting the next tree.</p>
+<section id="regression-loss-functions">
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">Regression loss functions</a><a class="headerlink" href="#regression-loss-functions" title="Link to this heading">#</a></h3>
+<p>For a real-valued target, choose the loss according to the property of the conditional distribution of <span class="math notranslate nohighlight">\(Y\)</span> given <span class="math notranslate nohighlight">\(X=x\)</span> that you want to estimate:</p>
+<ul class="simple">
+<li><p><strong>Squared error</strong> <span class="math notranslate nohighlight">\(L(y,f)=(y-f)^2\)</span> targets the conditional mean. Large errors receive a quadratic penalty.</p></li>
+<li><p><strong>Absolute error</strong> <span class="math notranslate nohighlight">\(L(y,f)=|y-f|\)</span> targets a conditional median. It penalizes large errors less heavily and is less sensitive to outliers. It isn’t differentiable at <span class="math notranslate nohighlight">\(y=f\)</span>, but we can choose a subgradient there.</p></li>
+<li><p><strong>Quantile loss</strong> targets a conditional quantile at level <span class="math notranslate nohighlight">\(\alpha \in (0,1)\)</span>:</p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+L_{\alpha}(y,f)=
+\begin{cases}
+(1-\alpha)|y-f|, &amp; y \leq f, \\
+\alpha |y-f|, &amp; y &gt; f.
+\end{cases}
+\end{split}\]</div>
+<p>At <span class="math notranslate nohighlight">\(\alpha=0.5\)</span> this is half the absolute error. At <span class="math notranslate nohighlight">\(\alpha=0.75\)</span>, underpredicting by one unit costs three times as much as overpredicting by one unit.</p>
+<img src="https://habrastorage.org/web/6d5/e3a/09c/6d5e3a09c703491b947fde851e412ac0.png" style="width: 60%" alt="Squared, absolute and asymmetric quantile losses" />
+<p>Let’s estimate the conditional 75th percentile of the noisy cosine data. We’ll keep the same 300 observations, three iterations, and depth-two regression trees. With <span class="math notranslate nohighlight">\(\alpha=0.75\)</span>, the pseudo-residuals are</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+r_{it} =
+\begin{cases}
+-0.25, &amp; y_i \leq F_{t-1}(x_i), \\
+\phantom{-}0.75, &amp; y_i &gt; F_{t-1}(x_i).
+\end{cases}
+\end{split}\]</div>
+<p>At equality we’ve chosen one of the valid negative subgradients. Even though the pseudo-residuals take just two values, we still fit a <strong>regression</strong> tree. Its leaf means depend on the proportion of observations above the current estimate. We initialize with the sample 75th percentile of <span class="math notranslate nohighlight">\(y\)</span> and use a line search for <span class="math notranslate nohighlight">\(\rho_t\)</span>.</p>
+<img src="https://habrastorage.org/web/0e6/7dd/614/0e67dd614076499e91c8c4238457ae4d.png" alt="Quantile boosting with two possible pseudo-residual values at each step" />
+<p>Why does the fitted curve look like a shifted cosine? The noise has the same distribution at every <span class="math notranslate nohighlight">\(x\)</span>. If <span class="math notranslate nohighlight">\(\Phi\)</span> is the standard normal distribution function, the <strong>true</strong> conditional 75th percentile is</p>
+<div class="math notranslate nohighlight">
+\[
+Q_{0.75}(Y\mid X=x) = \cos(x) + 0.2\,\Phi^{-1}(0.75) \approx \cos(x)+0.135.
+\]</div>
+<p>The fitted mean and quantile curves need not differ by exactly this amount in a finite sample. Estimating the 90th percentile can be harder: near the true quantile only about 10% of observations lie above it, so a small leaf may contain very few such observations.</p>
+<p><strong>A few more words on regression losses.</strong> The <a class="reference external" href="https://en.wikipedia.org/wiki/Huber_loss">Huber loss</a> is quadratic for small <strong>residuals</strong> and linear in their absolute value beyond a threshold. The transition depends on the size of each residual, not the number of outliers.</p>
+<p>In the next example, the data come from <span class="math notranslate nohighlight">\(y=\sin(x)/x\)</span> (with value 1 at zero) plus noise with a Gaussian component and occasional outliers. The figure compares loss functions and their fits to the noisy data.</p>
+<img src="https://habrastorage.org/web/130/05b/222/13005b222e8a4eb68c3936216c05e276.jpg" alt="Boosted spline fits for different losses on a noisy sinc curve" />
+<p><a class="reference external" href="https://habrastorage.org/web/130/05b/222/13005b222e8a4eb68c3936216c05e276.jpg">View the original figure</a>.</p>
+<p>Here, the base learners are splines. See, boosting doesn’t always have to use trees! Compare the squared-error, absolute-error, and Huber fits near the outliers. Notice also how the 10th, 50th, and 90th percentile curves differ: they estimate different properties of the same conditional distribution.</p>
+<p>Several libraries support robust losses. For instance, scikit-learn’s <code class="docutils literal notranslate"><span class="pre">GradientBoostingRegressor</span></code> supports <code class="docutils literal notranslate"><span class="pre">loss=&quot;huber&quot;</span></code>. XGBoost offers <code class="docutils literal notranslate"><span class="pre">reg:pseudohubererror</span></code>, a smooth approximation to Huber loss. Another alternative to quantiles is <a class="reference external" href="https://www.slideshare.net/slideshow/quantile-and-expectile-regression/69699681">conditional expectiles</a>, which use asymmetric squared errors.</p>
+</section>
+<section id="classification-loss-functions">
+<h3><a class="toc-backref" href="#id13" role="doc-backlink">Classification loss functions</a><a class="headerlink" href="#classification-loss-functions" title="Link to this heading">#</a></h3>
+<p>For binary classification we’ll use labels <span class="math notranslate nohighlight">\(y\in\{-1,1\}\)</span> and a real-valued score <span class="math notranslate nohighlight">\(f\)</span>. A positive margin <span class="math notranslate nohighlight">\(yf\)</span> means a correct classification; a negative margin means a mistake. Squared loss is possible here, but two common losses that directly reward larger margins are:</p>
+<ul class="simple">
+<li><p><strong>Logistic loss</strong> <span class="math notranslate nohighlight">\(L(y,f)=\log(1+\exp(-2yf))\)</span>. With this convention, <span class="math notranslate nohighlight">\(f\)</span> is <strong>half</strong> the log odds, so the predicted probability of class <span class="math notranslate nohighlight">\(+1\)</span> is <span class="math notranslate nohighlight">\(1/(1+\exp(-2f))\)</span>. Even a correctly classified observation has positive loss at a finite margin.</p></li>
+<li><p><strong>Exponential loss</strong> <span class="math notranslate nohighlight">\(L(y,f)=\exp(-yf)\)</span>. Binary AdaBoost can be derived by minimizing this loss one classifier at a time. For large negative margins, exponential loss grows much faster than logistic loss.</p></li>
+</ul>
+<img src="https://habrastorage.org/web/bf5/9de/dcf/bf59dedcfd9d49b18e89ce342b09ce69.png" style="width: 60%" alt="Logistic and exponential losses as functions of the classification margin" />
+<p>Let’s generate a binary target by taking the sign of the noisy cosine. We’ve added a little vertical jitter to the plotted labels so that overlapping observations are easier to see.</p>
+<img src="https://habrastorage.org/web/e72/513/78b/e7251378bf6d459ab1aeea7a1f1996a1.jpg" alt="Binary labels obtained from the sign of the noisy cosine" />
+<p>Again we’ll use 300 observations and three depth-two regression trees. The <strong>negative gradient</strong> of the logistic loss gives us the pseudo-residuals</p>
+<div class="math notranslate nohighlight">
+\[
+r_{it}=\frac{2y_i}{1+\exp(2y_i F_{t-1}(x_i))}.
+\]</div>
+<p>How should we initialize the ensemble? Let <span class="math notranslate nohighlight">\(p\)</span> be the fraction of positive labels, with <span class="math notranslate nohighlight">\(0&lt;p&lt;1\)</span>. For a constant score <span class="math notranslate nohighlight">\(\gamma\)</span>, the mean loss is</p>
+<div class="math notranslate nohighlight">
+\[
+p\log(1+\exp(-2\gamma)) + (1-p)\log(1+\exp(2\gamma)).
+\]</div>
+<p>Setting the derivative to zero gives <span class="math notranslate nohighlight">\(\exp(2\gamma)=p/(1-p)\)</span>. The optimal constant is therefore</p>
+<div class="math notranslate nohighlight">
+\[
+F_0(x)=\gamma=\tfrac12\log\frac{p}{1-p}.
+\]</div>
+<img src="https://habrastorage.org/web/f8a/054/702/f8a05470271448d9bc0d4dc3e524a571.png" style="width: 60%" alt="The logistic loss for the initial score has a minimum near minus 0.27" />
+<p>About 37% of the labels are positive and 63% negative. The initial score is therefore negative, around <span class="math notranslate nohighlight">\(-0.27\)</span>, consistent with the minimum in the plot. Let’s see what happens as we add trees:</p>
+<img src="https://habrastorage.org/web/7b4/ab0/5fa/7b4ab05fa0a543bfad94950e47f91568.png" alt="Three boosting steps for classification, with larger corrections for confidently misclassified observations" />
+<p>The scores become more negative in regions dominated by the negative class. Where both labels occur, the model has less reason to be confident. Notice how the pseudo-residuals shrink for confidently correct predictions but remain large for confidently wrong ones.</p>
+</section>
+<section id="weights">
+<h3><a class="toc-backref" href="#id14" role="doc-backlink">Weights</a><a class="headerlink" href="#weights" title="Link to this heading">#</a></h3>
+<p>Sometimes mistakes on particular observations matter more than others. For instance, we might care most about large movements in a financial time series, or about churn among customers with high lifetime value.</p>
+<img src="https://habrastorage.org/web/0c0/ad0/3a4/0c0ad03a4c4b46bfa5bcd5101678c9c4.jpg" alt="" />
+<p>One option is to design a new loss and derive its gradient (and perhaps its Hessian). A simpler alternative is to assign greater weight to the observations we care about. Class weighting is one familiar example. We can choose fixed weights <span class="math notranslate nohighlight">\(w_i=w(x_i,y_i)\)</span>, provided that <span class="math notranslate nohighlight">\(w_i \geq 0\)</span> and <span class="math notranslate nohighlight">\(\sum_i w_i&gt;0\)</span>.</p>
+<p>In the version of functional gradient descent above, multiplying each observation’s loss by its weight also multiplies its pseudo-residual by that weight:</p>
+<div class="math notranslate nohighlight">
+\[
+L_i(z) = w_i L(y_i,z), \qquad
+r_{it} = -w_i\left.\frac{\partial L(y_i,z)}{\partial z}\right|_{z=F_{t-1}(x_i)}.
+\]</div>
+<p>We fit these scaled pseudo-residuals by ordinary least squares and use the weighted loss for initialization and line search. Some implementations instead fit the unscaled pseudo-residuals by weighted least squares. These are different procedures; don’t apply the weights twice.</p>
+<p>Weights that depend on the target can change what the model estimates. For example, weighting absolute error by <span class="math notranslate nohighlight">\(|y|\)</span> does <strong>not</strong> give squared error. For <span class="math notranslate nohighlight">\(y\ne f\)</span>, the negative gradient is <span class="math notranslate nohighlight">\(|y|\operatorname{sign}(y-f)\)</span>: its magnitude depends on the target, not on the size of the residual.</p>
+<p>Let’s try an asymmetric weight function on our binary classification example:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+w(x) =
+\begin{cases}
+0.1, &amp; x \leq 0, \\
+0.1 + |\cos(x)|, &amp; x &gt; 0.
+\end{cases}
+\end{split}\]</div>
+<img src="https://habrastorage.org/web/8c2/1b1/aa4/8c21b1aa47134f7aa46b15ef910369b2.png" alt="Weights stay low on the left and vary with the absolute cosine on the right" />
+<p>We expect the model to spend less of its limited capacity on negative values of <span class="math notranslate nohighlight">\(x\)</span>. On the right, the largest weights occur near the peaks and troughs of the cosine. We’ll keep the other settings from the classification example, including the line search.</p>
+<img src="https://habrastorage.org/web/afc/cca/72a/afccca72a0774990b685de37b0fe9d9f.png" alt="Weighted pseudo-residuals and boosted scores with more detail on the right" />
+<p>Look at the first set of pseudo-residuals. Their magnitudes now reflect the shape of the weight function. By the third iteration, the model has devoted more detail to the right side of the plot than to the left.</p>
+<p>Before designing a custom loss, consider whether weighting a simpler one would capture the costs that matter to you. Check the result on held-out data using a metric that reflects those costs.</p>
+</section>
+</section>
+<section id="conclusion">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">4. Conclusion</a><a class="headerlink" href="#conclusion" title="Link to this heading">#</a></h2>
+<p>Gradient boosting is a way of building an ensemble one correction at a time. The choice of loss tells us what to predict, the negative gradient tells us what the next learner should fit, and the line search determines how much of that correction to add.</p>
+<p>Boosted trees are strong baselines for many tabular problems. Boosting has also been adapted for <a class="reference external" href="https://arxiv.org/abs/1603.04119">reinforcement learning in Minecraft</a>, and the <a class="reference external" href="https://en.wikipedia.org/wiki/Viola%E2%80%93Jones_object_detection_framework#Learning_algorithm">Viola–Jones object detector</a> uses AdaBoost.</p>
+<p>We deliberately kept the examples to three iterations and left regularization, subsampling, and hyperparameter tuning for later. What if we used 30 trees instead of three? Extra trees can help the model follow the signal, but they can also fit noise. The illustrations below show a good regression fit and an overfit classifier. Use validation performance, not training loss alone, to decide when to stop.</p>
+<img src="../../_static/img/topic10_good_fit.png" style="width: 60%" alt="A step function follows the trend of the noisy cosine" />
+<img src="../../_static/img/topic10_overfitting.png" style="width: 60%" alt="A classifier makes sharp changes near the edges of the data" />
+<img src="https://habrastorage.org/web/27f/0f5/3be/27f0f53be9424cb1afaffb9a0e32909f.jpg" alt="" />
+<p><a class="reference external" href="https://arogozhnikov.github.io/2016/07/05/gradient_boosting_playground.html">Experiment with the number of trees and the learning rate in this interactive demo</a>.</p>
+</section>
+<section id="useful-resources">
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">5. Useful resources</a><a class="headerlink" href="#useful-resources" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Main course <a class="reference external" href="https://mlcourse.ai">site</a>, <a class="reference external" href="https://github.com/Yorko/mlcourse.ai">course repo</a>, and YouTube <a class="reference external" href="https://www.youtube.com/watch?v=QKTuw4PNOsU&amp;amp;list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX">playlist</a></p></li>
+<li><p>Course materials as a <a class="reference external" href="https://www.kaggle.com/datasets/kashnitsky/mlcourse">Kaggle Dataset</a></p></li>
+<li><p><a class="reference external" href="http://mlcourse.ai">mlcourse.ai</a> <a class="reference internal" href="videolecture10.html#videolecture10"><span class="std std-ref">video lectures on gradient boosting</span></a></p></li>
+<li><p>Jerome Friedman, <a class="reference external" href="https://doi.org/10.1214/aos/1013203451">Greedy Function Approximation: A Gradient Boosting Machine</a></p></li>
+<li><p>Alexey Natekin and Alois Knoll, <a class="reference external" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3885826/">Gradient boosting machines, a tutorial</a></p></li>
+<li><p>Trevor Hastie, Robert Tibshirani, and Jerome Friedman, <a class="reference external" href="https://hastie.su.domains/ElemStatLearn/">The Elements of Statistical Learning</a>, Chapter 10</p></li>
+<li><p><a class="reference external" href="https://en.wikipedia.org/wiki/Gradient_boosting">Gradient boosting</a> on Wikipedia</p></li>
+<li><p><a class="reference external" href="https://xgboost.readthedocs.io/en/latest/tutorials/model.html">Introduction to boosted trees</a> in the XGBoost documentation</p></li>
+<li><p><a class="reference external" href="https://www.youtube.com/watch?v=wPqtzj5VZus">Video lecture by Trevor Hastie</a> on GBM at an <a class="reference external" href="http://H2O.ai">H2O.ai</a> conference</p></li>
+<li><p><a class="reference external" href="https://towardsdatascience.com/catboost-vs-lightgbm-vs-xgboost-c80f40662924/">CatBoost vs. LightGBM vs. XGBoost</a> on Towards Data Science</p></li>
+<li><p><a class="reference external" href="https://arxiv.org/abs/1809.04559">Benchmarking and Optimization of Gradient Boosting Decision Tree Algorithms</a> and <a class="reference external" href="https://arxiv.org/abs/1806.11248">XGBoost: Scalable GPU Accelerated Learning</a></p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./book/topic10"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="topic10_intro.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Topic 10. Gradient Boosting</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="videolecture10.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Videolecture 10. Gradient boosting</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#introduction-and-history-of-boosting">1. Introduction and history of boosting</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#more-about-adaboost">More about AdaBoost</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#history-of-gbm">History of GBM</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gbm-algorithm">2. GBM algorithm</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ml-problem-statement">ML problem statement</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#functional-gradient-descent">Functional gradient descent</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#friedman-s-classic-gbm-algorithm">Friedman’s classic GBM algorithm</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-by-step-example-how-gbm-works">Step-by-step example: how GBM works</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loss-functions">3. Loss functions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#regression-loss-functions">Regression loss functions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#classification-loss-functions">Classification loss functions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#weights">Weights</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">4. Conclusion</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-resources">5. Useful resources</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yury Kashnitsky (yorko)
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2027.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

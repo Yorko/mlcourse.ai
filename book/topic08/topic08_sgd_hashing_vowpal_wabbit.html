@@ -1,0 +1,2583 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Topic 8. Vowpal Wabbit: Learning with Gigabytes of Data &#8212; mlcourse.ai</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-CN7ZN59CQB"></script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'book/topic08/topic08_sgd_hashing_vowpal_wabbit';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/youtube-preview.js?v=08500e2c"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://c6.patreon.com/becomePatronButton.bundle.js"></script>
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Video lecture 8. Vowpal Wabbit: Learning with Gigabytes of Data" href="videolecture08.html" />
+    <link rel="prev" title="Topic 8. Vowpal Wabbit: Learning with Gigabytes of Data" href="topic08_intro.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-light" alt="mlcourse.ai - Home"/>
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-dark pst-js-only" alt="mlcourse.ai - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    mlcourse.ai — Open Machine Learning Course
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Prerequisites</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/python.html">Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/math.html">Math</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/software_devops.html">Software &amp; DevOps</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 1</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic01/topic01_intro.html">Topic 1 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/topic01_pandas_data_analysis.html">Exploratory data analysis with Pandas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/videolecture01.html">Videolecture 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/assignment01_pandas_uci_adult.html">Demo Assignment 1 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/assignment01_pandas_uci_adult_solution.html">Demo Assignment 1 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/bonus_assignment01_pandas_olympics.html">Bonus Assignment 1</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 2</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_intro.html">Topic 2 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_visual_data_analysis.html">Visual Data Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_additional_seaborn_matplotlib_plotly.html">Seaborn, Matplotlib, Plotly</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/videolecture02.html">Videolecture 2</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data.html">Demo Assignment 2 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data_solution.html">Demo Assignment 2 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/bonus_assignment02_visual_analysis.html">Bonus Assignment 2</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 3</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic03/topic03_intro.html">Topic 3 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/topic03_decision_trees_kNN.html">Classification, Decision Trees &amp; k Nearest Neighbors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/videolecture03.html">Videolecture 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/assignment03_decision_trees.html">Demo Assignment 3 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/assignment03_decision_trees_solution.html">Demo Assignment 3 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/bonus_assignment03_decision_trees.html">Bonus Assignment 3</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 4</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic04_intro.html">Topic 4 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html">Ordinary Least Squares</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part2_logit_likelihood_learning.html">Linear classification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part3_regul_example.html">An illustrative example of logistic regression regularization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part4_good_bad_logit_movie_reviews_XOR.html">When logistic regression is good and when it is not</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part5_valid_learning_curves.html">Validation and learning curves</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/videolecture04.html">Videolecture 4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine.html">Demo Assignment 4 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine_solution.html">Demo Assignment 4 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/bonus_assignment04_alice_baselines.html">Bonus Assignment 4</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 5</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic05_intro.html">Topic 5 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part1_bagging.html">Bagging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part2_random_forest.html">Random Forest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part3_feature_importance.html">Feature importance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/videolecture05.html">Videolecture 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring.html">Demo Assignment 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring_solution.html">Demo Assignment 5 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/bonus_assignment05_logreg_rf.html">Bonus Assignment 5</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 6</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic06/topic06_intro.html">Topic 6 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/topic6_feature_engineering_feature_selection.html">Feature engineering &amp; feature selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/demo_assignment06.html">Demo Assignment 6 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic06/bonus_assignment06.html">Bonus Assignment 6</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 7</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic07_intro.html">Topic 7 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic7_pca_clustering.html">Unsupervised learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/videolecture07.html">Videolecture 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning.html">Demo Assignment 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning_solution.html">Demo Assignment 7 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/bonus_assignment07.html">Bonus Assignment 7</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 8</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topic08_intro.html">Topic 8 Intro</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Vowpal Wabbit: Learning with Gigabytes of Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="videolecture08.html">Videolecture 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment08_implement_sgd_regressor.html">Demo Assignment 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment08_implement_sgd_regressor_solution.html">Demo Assignment 8 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bonus_assignment08.html">Bonus Assignment 8</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 9</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic09_intro.html">Topic 9 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part1_time_series_python.html">Topic 9. Part 1. Time series analysis in Python</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part2_facebook_prophet.html">Predicting the future with Facebook Prophet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/videolecture09.html">Videolecture 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series.html">Demo Assignment 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series_solution.html">Demo Assignment 9 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/bonus_assignment09.html">Bonus Assignment 9</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 10</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic10/topic10_intro.html">Topic 10 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/topic10_gradient_boosting.html">Gradient boosting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/videolecture10.html">Videolecture 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/assignment10_flight_delays_kaggle.html">Demo Assignment 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/bonus_assignment10.html">Bonus Assignment 10</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">About the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../extra/tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/rating.html">Rating</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/resources.html">Resources</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/contributors.html">Contributors</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/edit/main/mlcourse_ai_jupyter_book/book/topic08/topic08_sgd_hashing_vowpal_wabbit.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/issues/new?title=Issue%20on%20page%20%2Fbook/topic08/topic08_sgd_hashing_vowpal_wabbit.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/book/topic08/topic08_sgd_hashing_vowpal_wabbit.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Topic 8. Vowpal Wabbit: Learning with Gigabytes of Data</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stochastic-gradient-descent-and-online-learning">1. Stochastic gradient descent and online learning</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stochastic-gradient-descent">1.1. Stochastic gradient descent</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#online-approach-to-learning">1.2. Online approach to learning</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#categorical-feature-processing">2. Categorical feature processing</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#integer-encoding">2.1. Integer encoding</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-hot-encoding">2.2. One-hot encoding</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hashing-trick">2.3. Hashing trick</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vowpal-wabbit">3. Vowpal Wabbit</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#newsgroup-posts-binary-classification">3.1. Newsgroup posts: binary classification</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#newsgroup-posts-multiclass-classification">3.2. Newsgroup posts: multiclass classification</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#imdb-movie-reviews">3.3. IMDb movie reviews</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#classifying-gigabytes-of-stack-overflow-questions">3.4. Classifying gigabytes of Stack Overflow questions</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-resources">4. Useful resources</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="topic-8-vowpal-wabbit-learning-with-gigabytes-of-data">
+<span id="topic08"></span><h1><a class="toc-backref" href="#id4" role="doc-backlink">Topic 8. Vowpal Wabbit: Learning with Gigabytes of Data</a><a class="headerlink" href="#topic-8-vowpal-wabbit-learning-with-gigabytes-of-data" title="Link to this heading">#</a></h1>
+<figure class="align-default">
+<img alt="Open Data Science community stickers" src="../../_images/ods_stickers.jpg" />
+</figure>
+<p style="text-align: center;"><strong><a href="https://mlcourse.ai">mlcourse.ai</a> – Open Machine Learning Course</strong></p>
+<p>Author: <a class="reference external" href="https://yorko.github.io">Yury Kashnitsky</a>. Translated and edited by <a class="reference external" href="https://www.linkedin.com/in/sergeoreshkov/">Serge Oreshkov</a>, and <a class="reference external" href="https://www.linkedin.com/in/yuanyuanpao/">Yuanyuan Pao</a>. This material is subject to the terms and conditions of the <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons CC BY-NC-SA 4.0</a> license. Free use is permitted for any non-commercial purpose.</p>
+<p>This week, we’ll explore two techniques that help Vowpal Wabbit train quickly: online learning and the hashing trick. We’ll classify newsgroup posts and movie reviews here, then point you to a Kaggle Notebook on tagging Stack Overflow questions.</p>
+<section id="article-outline">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Article outline</a><a class="headerlink" href="#article-outline" title="Link to this heading">#</a></h2>
+<nav class="contents" id="contents">
+<p class="topic-title">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#topic-8-vowpal-wabbit-learning-with-gigabytes-of-data" id="id4">Topic 8. Vowpal Wabbit: Learning with Gigabytes of Data</a></p>
+<ul>
+<li><p><a class="reference internal" href="#article-outline" id="id5">Article outline</a></p></li>
+<li><p><a class="reference internal" href="#stochastic-gradient-descent-and-online-learning" id="id6">1. Stochastic gradient descent and online learning</a></p>
+<ul>
+<li><p><a class="reference internal" href="#stochastic-gradient-descent" id="id7">1.1. Stochastic gradient descent</a></p></li>
+<li><p><a class="reference internal" href="#online-approach-to-learning" id="id8">1.2. Online approach to learning</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#categorical-feature-processing" id="id9">2. Categorical feature processing</a></p>
+<ul>
+<li><p><a class="reference internal" href="#integer-encoding" id="id10">2.1. Integer encoding</a></p></li>
+<li><p><a class="reference internal" href="#one-hot-encoding" id="id11">2.2. One-hot encoding</a></p></li>
+<li><p><a class="reference internal" href="#hashing-trick" id="id12">2.3. Hashing trick</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#vowpal-wabbit" id="id13">3. Vowpal Wabbit</a></p>
+<ul>
+<li><p><a class="reference internal" href="#newsgroup-posts-binary-classification" id="id14">3.1. Newsgroup posts: binary classification</a></p></li>
+<li><p><a class="reference internal" href="#newsgroup-posts-multiclass-classification" id="id15">3.2. Newsgroup posts: multiclass classification</a></p></li>
+<li><p><a class="reference internal" href="#imdb-movie-reviews" id="id16">3.3. IMDb movie reviews</a></p></li>
+<li><p><a class="reference internal" href="#classifying-gigabytes-of-stack-overflow-questions" id="id17">3.4. Classifying gigabytes of Stack Overflow questions</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#useful-resources" id="id18">4. Useful resources</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_20newsgroups</span><span class="p">,</span> <span class="n">load_files</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">classification_report</span><span class="p">,</span> <span class="n">confusion_matrix</span><span class="p">,</span> <span class="n">roc_auc_score</span><span class="p">,</span> <span class="n">roc_curve</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabelEncoder</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">OrdinalEncoder</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">murmurhash3_32</span>
+
+<span class="o">%</span><span class="k">config</span> InlineBackend.figure_formats = set(['retina'])
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="stochastic-gradient-descent-and-online-learning">
+<span id="id1"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">1. Stochastic gradient descent and online learning</a><a class="headerlink" href="#stochastic-gradient-descent-and-online-learning" title="Link to this heading">#</a></h2>
+<section id="stochastic-gradient-descent">
+<span id="id2"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">1.1. Stochastic gradient descent</a><a class="headerlink" href="#stochastic-gradient-descent" title="Link to this heading">#</a></h3>
+<p>Gradient descent is often one of the first optimization methods we learn. A variant, <strong>stochastic gradient descent (SGD)</strong>, is particularly useful for large datasets.</p>
+<p>Recall that the gradient of a differentiable function <span class="math notranslate nohighlight">\(f\)</span> is the vector of partial derivatives <span class="math notranslate nohighlight">\(\nabla f = (\partial f / \partial x_1, \ldots, \partial f / \partial x_n)^\top\)</span>. Where the gradient is nonzero, it points in the direction of steepest local increase under the Euclidean norm. Taking a sufficiently small step in the opposite direction decreases the function.</p>
+<div align="center">
+<img src="../../_static/img/topic08/snowboarder_gesh.jpg" style="width: 70%;" alt="The author snowboarding in Sheregesh">
+</div>
+<p>That’s me snowboarding in Sheregesh, Russia. I highly recommend it if you like skiing or snowboarding! Imagine choosing the steepest downhill direction at each point on the slope. That’s the idea behind following the negative gradient.</p>
+<p><strong>Example</strong></p>
+<p>Let’s use simple linear regression to predict height from weight. We’ll fit a straight line to the <a class="reference external" href="https://github.com/Yorko/mlcourse.ai/blob/main/data/weights_heights.csv">SOCR height and weight data</a>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">DATA_PATH</span> <span class="o">=</span> <span class="s2">"../../../data/"</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">,</span> <span class="s2">"weights_heights.csv"</span><span class="p">)):</span>
+    <span class="n">DATA_PATH</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">PATH_TO_WRITE_DATA</span> <span class="o">=</span> <span class="s2">"../../../data/tmp"</span>
+<span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">data_demo</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">,</span> <span class="s2">"weights_heights.csv"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">data_demo</span><span class="p">[</span><span class="s2">"Weight"</span><span class="p">],</span> <span class="n">data_demo</span><span class="p">[</span><span class="s2">"Height"</span><span class="p">])</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Weight in lb"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Height in inches"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../_images/f1fd0970dd3bd1e100523ea77f2993a9133ea7572376b555992ba73a51cd6407.png"><img alt="../../_images/f1fd0970dd3bd1e100523ea77f2993a9133ea7572376b555992ba73a51cd6407.png" src="../../_images/f1fd0970dd3bd1e100523ea77f2993a9133ea7572376b555992ba73a51cd6407.png" style="width: 563px; height: 432px;" />
+</a>
+</div>
+</div>
+<p>For each of the <span class="math notranslate nohighlight">\(\ell\)</span> observations, let <span class="math notranslate nohighlight">\(x_i\)</span> be the person’s weight in pounds and <span class="math notranslate nohighlight">\(y_i\)</span> their height in inches. We want the intercept <span class="math notranslate nohighlight">\(w_0\)</span> and slope <span class="math notranslate nohighlight">\(w_1\)</span> that minimize the squared errors of our predictions <span class="math notranslate nohighlight">\(\hat y_i = w_0 + w_1 x_i\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+SE(w_0,w_1) = \frac{1}{2}\sum_{i=1}^{\ell}(y_i-w_0-w_1 x_i)^2 \longrightarrow \min_{w_0,w_1}.
+\]</div>
+<p>The factor <span class="math notranslate nohighlight">\(1/2\)</span> simplifies the derivatives. The MSE is <span class="math notranslate nohighlight">\(2SE/\ell\)</span>, so it has the same minimizers, although scaling the loss also scales the gradient.</p>
+<p>With learning rate <span class="math notranslate nohighlight">\(\eta &gt; 0\)</span>, gradient descent updates each parameter using the partial derivative at the <strong>current</strong> weights:</p>
+<div class="math notranslate nohighlight">
+\[
+w_j^{(t+1)} = w_j^{(t)} - \eta\,\frac{\partial SE}{\partial w_j}(w_0^{(t)}, w_1^{(t)}), \qquad j \in \{0,1\}.
+\]</div>
+<p>Writing <span class="math notranslate nohighlight">\(r_i^{(t)} = y_i - w_0^{(t)} - w_1^{(t)}x_i\)</span> for the residual, we get</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{aligned}
+w_0^{(t+1)} &amp;= w_0^{(t)} + \eta \sum_{i=1}^{\ell}r_i^{(t)}, \\
+w_1^{(t+1)} &amp;= w_1^{(t)} + \eta \sum_{i=1}^{\ell}r_i^{(t)}x_i.
+\end{aligned}
+\end{split}\]</div>
+<p>The issue with <strong>batch gradient descent</strong> is that every update requires summing over the entire training set. What happens when we have billions of examples? For a broader discussion of optimization, see the <a class="reference external" href="https://www.deeplearningbook.org/contents/numerical.html">Numerical Computation chapter</a> of <em>Deep Learning</em>.</p>
+<div align="center">
+<img src="../../_static/img/topic08/overfitting_meme.jpeg" alt="A tired dog contemplating overfitting and exploding gradients">
+</div>
+<p>Here’s the motivation for SGD: choose one training example <span class="math notranslate nohighlight">\(i\)</span> at random and use just its contribution to update the weights:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{aligned}
+w_0^{(t+1)} &amp;= w_0^{(t)} + \eta\,r_i^{(t)}, \\
+w_1^{(t+1)} &amp;= w_1^{(t)} + \eta\,r_i^{(t)}x_i.
+\end{aligned}
+\end{split}\]</div>
+<p>With uniform sampling, the expected gradient is that of the <strong>average</strong> half-squared loss <span class="math notranslate nohighlight">\(SE/\ell\)</span>, not the sum. We may need more updates, but each one is much cheaper. A compromise is to average gradients over a small <em>mini-batch</em> of examples.</p>
+<p>Andrew Ng illustrates the difference in his <a class="reference external" href="https://www.coursera.org/learn/machine-learning">machine learning course</a>:</p>
+<div align="center">
+<img src="../../_static/img/topic08/ng_contour_plots.png" alt="A smooth batch gradient descent path and a jagged SGD path on a contour plot">
+</div>
+<p>Here <span class="math notranslate nohighlight">\(\theta_0\)</span> and <span class="math notranslate nohighlight">\(\theta_1\)</span> correspond to <span class="math notranslate nohighlight">\(w_0\)</span> and <span class="math notranslate nohighlight">\(w_1\)</span>. The full gradient is perpendicular to the loss contour at each nonstationary point. Batch gradient descent follows the smoother red path. SGD follows the jagged magenta path and may temporarily move away from the minimum. With a suitable decreasing learning rate, SGD can converge to a minimum of this convex loss; a fixed learning rate can leave it fluctuating nearby.</p>
+</section>
+<section id="online-approach-to-learning">
+<span id="id3"></span><h3><a class="toc-backref" href="#id8" role="doc-backlink">1.2. Online approach to learning</a><a class="headerlink" href="#online-approach-to-learning" title="Link to this heading">#</a></h3>
+<p>Instead of loading the whole training set into RAM, we can stream examples from disk and apply the update above as each one arrives. This is <strong>online learning</strong>: the model can learn incrementally, even when the data never fit in memory.</p>
+<p>One full pass over the dataset is called an <strong>epoch</strong>. With stored data we can make several passes, but there is no guarantee that the loss will decrease after every epoch. With a live data stream we may see each example only once.</p>
+<p>For more on convex optimization, I recommend <a class="reference external" href="https://www.amazon.com/Convex-Optimization-Stephen-Boyd/dp/0521833787"><em>Convex Optimization</em> by Stephen Boyd and Lieven Vandenberghe</a>. In scikit-learn, <code class="docutils literal notranslate"><span class="pre">SGDClassifier</span></code> and <code class="docutils literal notranslate"><span class="pre">SGDRegressor</span></code> in <code class="docutils literal notranslate"><span class="pre">sklearn.linear_model</span></code> support incremental training via <code class="docutils literal notranslate"><span class="pre">partial_fit</span></code>. Here we’ll use Vowpal Wabbit (VW), which combines online learning with feature hashing.</p>
+</section>
+</section>
+<section id="categorical-feature-processing">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">2. Categorical feature processing</a><a class="headerlink" href="#categorical-feature-processing" title="Link to this heading">#</a></h2>
+<section id="integer-encoding">
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">2.1. Integer encoding</a><a class="headerlink" href="#integer-encoding" title="Link to this heading">#</a></h3>
+<p>Linear models need numerical inputs. How can we represent categories such as occupations or days of the week? We’ll compare two approaches on the <a class="reference external" href="https://archive.ics.uci.edu/dataset/222/bank+marketing">UCI Bank Marketing dataset</a>. The target is 1 if the client subscribed to a term deposit and 0 otherwise.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">,</span> <span class="s2">"bank_train.csv"</span><span class="p">))</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">,</span> <span class="s2">"bank_train_target.csv"</span><span class="p">),</span> <span class="n">header</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>age</th>
+      <th>job</th>
+      <th>marital</th>
+      <th>education</th>
+      <th>default</th>
+      <th>housing</th>
+      <th>loan</th>
+      <th>contact</th>
+      <th>month</th>
+      <th>day_of_week</th>
+      <th>duration</th>
+      <th>campaign</th>
+      <th>pdays</th>
+      <th>previous</th>
+      <th>poutcome</th>
+      <th>emp.var.rate</th>
+      <th>cons.price.idx</th>
+      <th>cons.conf.idx</th>
+      <th>euribor3m</th>
+      <th>nr.employed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>26</td>
+      <td>student</td>
+      <td>single</td>
+      <td>high.school</td>
+      <td>no</td>
+      <td>no</td>
+      <td>no</td>
+      <td>telephone</td>
+      <td>jun</td>
+      <td>mon</td>
+      <td>901</td>
+      <td>1</td>
+      <td>999</td>
+      <td>0</td>
+      <td>nonexistent</td>
+      <td>1.4</td>
+      <td>94.465</td>
+      <td>-41.8</td>
+      <td>4.961</td>
+      <td>5228.1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>46</td>
+      <td>admin.</td>
+      <td>married</td>
+      <td>university.degree</td>
+      <td>no</td>
+      <td>yes</td>
+      <td>no</td>
+      <td>cellular</td>
+      <td>aug</td>
+      <td>tue</td>
+      <td>208</td>
+      <td>2</td>
+      <td>999</td>
+      <td>0</td>
+      <td>nonexistent</td>
+      <td>1.4</td>
+      <td>93.444</td>
+      <td>-36.1</td>
+      <td>4.963</td>
+      <td>5228.1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>49</td>
+      <td>blue-collar</td>
+      <td>married</td>
+      <td>basic.4y</td>
+      <td>unknown</td>
+      <td>yes</td>
+      <td>yes</td>
+      <td>telephone</td>
+      <td>jun</td>
+      <td>tue</td>
+      <td>131</td>
+      <td>5</td>
+      <td>999</td>
+      <td>0</td>
+      <td>nonexistent</td>
+      <td>1.4</td>
+      <td>94.465</td>
+      <td>-41.8</td>
+      <td>4.864</td>
+      <td>5228.1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>31</td>
+      <td>technician</td>
+      <td>married</td>
+      <td>university.degree</td>
+      <td>no</td>
+      <td>no</td>
+      <td>no</td>
+      <td>cellular</td>
+      <td>jul</td>
+      <td>tue</td>
+      <td>404</td>
+      <td>1</td>
+      <td>999</td>
+      <td>0</td>
+      <td>nonexistent</td>
+      <td>-2.9</td>
+      <td>92.469</td>
+      <td>-33.6</td>
+      <td>1.044</td>
+      <td>5076.2</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>42</td>
+      <td>housemaid</td>
+      <td>married</td>
+      <td>university.degree</td>
+      <td>no</td>
+      <td>yes</td>
+      <td>no</td>
+      <td>telephone</td>
+      <td>nov</td>
+      <td>mon</td>
+      <td>85</td>
+      <td>1</td>
+      <td>999</td>
+      <td>0</td>
+      <td>nonexistent</td>
+      <td>-0.1</td>
+      <td>93.200</td>
+      <td>-42.0</td>
+      <td>4.191</td>
+      <td>5195.8</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>We’ll use only the ten categorical columns for this comparison. We’ll fit both encoders on the same training rows and evaluate the classifiers on the same held-out rows. Stratification keeps the class proportions similar in the two sets.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">categorical</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">exclude</span><span class="o">=</span><span class="s2">"number"</span><span class="p">)</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">categorical</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">labels</span>
+<span class="p">)</span>
+<span class="n">X_train</span><span class="p">[</span><span class="s2">"education"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">barh</span><span class="p">();</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../_images/84b6a6f2573829834dc0228f03debb1772128a76928901f5fcbb502758d2ad4a.png"><img alt="../../_images/84b6a6f2573829834dc0228f03debb1772128a76928901f5fcbb502758d2ad4a.png" src="../../_images/84b6a6f2573829834dc0228f03debb1772128a76928901f5fcbb502758d2ad4a.png" style="width: 682px; height: 413px;" />
+</a>
+</div>
+</div>
+<p>The simplest approach is to assign each category an integer. Use <code class="docutils literal notranslate"><span class="pre">OrdinalEncoder</span></code> for feature columns; <code class="docutils literal notranslate"><span class="pre">LabelEncoder</span></code> is designed for the target vector. We reserve −1 for categories not seen during training.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ordinal_encoder</span> <span class="o">=</span> <span class="n">OrdinalEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"use_encoded_value"</span><span class="p">,</span> <span class="n">unknown_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">fit_transform</span></code> learns the category mappings and applies them to the training data. <code class="docutils literal notranslate"><span class="pre">transform</span></code> uses those same mappings on the test data. Let’s inspect the mapping for <code class="docutils literal notranslate"><span class="pre">education</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ordinal_train</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">ordinal_encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="n">X_train</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="n">ordinal_test</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">ordinal_encoder</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_test</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="n">X_test</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="n">education_index</span> <span class="o">=</span> <span class="n">X_train</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">get_loc</span><span class="p">(</span><span class="s2">"education"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">ordinal_encoder</span><span class="o">.</span><span class="n">categories_</span><span class="p">[</span><span class="n">education_index</span><span class="p">])))</span>
+<span class="n">ordinal_train</span><span class="p">[</span><span class="s2">"education"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">barh</span><span class="p">();</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{0: 'basic.4y', 1: 'basic.6y', 2: 'basic.9y', 3: 'high.school', 4: 'illiterate', 5: 'professional.course', 6: 'university.degree', 7: 'unknown'}
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../../_images/da10a90fc57a76d29902d1b3540b511b43e1ad8a5192ea1c983969361326413c.png"><img alt="../../_images/da10a90fc57a76d29902d1b3540b511b43e1ad8a5192ea1c983969361326413c.png" src="../../_images/da10a90fc57a76d29902d1b3540b511b43e1ad8a5192ea1c983969361326413c.png" style="width: 567px; height: 413px;" />
+</a>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ordinal_train</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>job</th>
+      <th>marital</th>
+      <th>education</th>
+      <th>default</th>
+      <th>housing</th>
+      <th>loan</th>
+      <th>contact</th>
+      <th>month</th>
+      <th>day_of_week</th>
+      <th>poutcome</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>3.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>2.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>7.0</td>
+      <td>4.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>9.0</td>
+      <td>1.0</td>
+      <td>5.0</td>
+      <td>0.0</td>
+      <td>2.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>3.0</td>
+      <td>1.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>0.0</td>
+      <td>2.0</td>
+      <td>3.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>2.0</td>
+      <td>1.0</td>
+      <td>3.0</td>
+      <td>3.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4.0</td>
+      <td>2.0</td>
+      <td>6.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>4.0</td>
+      <td>1.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>2.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>7.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>We’ve introduced an ordering even where none exists. For example, we can now subtract one client’s job code from another’s:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ordinal_train</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"job"</span><span class="p">]</span> <span class="o">-</span> <span class="n">ordinal_train</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"job"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(9.0)
+</pre></div>
+</div>
+</div>
+</div>
+<p>Does this difference mean anything? Not really. But a linear model treats a unit increase in the job code as having the same effect on the log odds regardless of which two jobs are involved.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">logistic_regression_report</span><span class="p">(</span><span class="n">train_features</span><span class="p">,</span> <span class="n">test_features</span><span class="p">,</span> <span class="n">train_labels</span><span class="p">,</span> <span class="n">test_labels</span><span class="p">):</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_features</span><span class="p">,</span> <span class="n">train_labels</span><span class="p">)</span>
+    <span class="n">predictions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_features</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">test_labels</span><span class="p">,</span> <span class="n">predictions</span><span class="p">,</span> <span class="n">digits</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">confusion_matrix</span><span class="p">(</span><span class="n">test_labels</span><span class="p">,</span> <span class="n">predictions</span><span class="p">))</span>
+
+
+<span class="n">logistic_regression_report</span><span class="p">(</span><span class="n">ordinal_train</span><span class="p">,</span> <span class="n">ordinal_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>              precision    recall  f1-score   support
+
+           0     0.8872    0.9998    0.9402      6120
+           1     0.5000    0.0013    0.0026       779
+
+    accuracy                         0.8871      6899
+   macro avg     0.6936    0.5006    0.4714      6899
+weighted avg     0.8435    0.8871    0.8343      6899
+
+[[6119    1]
+ [ 778    1]]
+</pre></div>
+</div>
+</div>
+</div>
+<p>The model has about 89% accuracy, but it identifies only 1 of the 779 positive examples. A model that always predicts class 0 would have almost the same accuracy. Let’s see what happens to recall for class 1 when we remove the artificial ordering.</p>
+</section>
+<section id="one-hot-encoding">
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">2.2. One-hot encoding</a><a class="headerlink" href="#one-hot-encoding" title="Link to this heading">#</a></h3>
+<p>For a feature with ten possible values, one-hot encoding creates ten indicator columns. For a known category, exactly one entry is 1 and the others are 0:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">one_hot_example</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="n">i</span><span class="p">:</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)}])</span>
+<span class="n">one_hot_example</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">one_hot_example</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>0</th>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">OneHotEncoder</span></code> returns a sparse matrix by default. Here we’ll use a dense matrix for easy inspection. With <code class="docutils literal notranslate"><span class="pre">handle_unknown=&quot;ignore&quot;</span></code>, a previously unseen value produces all zeros in that feature’s block of columns.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">onehot_encoder</span> <span class="o">=</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">sparse_output</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">onehot_train</span> <span class="o">=</span> <span class="n">onehot_encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
+<span class="n">onehot_test</span> <span class="o">=</span> <span class="n">onehot_encoder</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">onehot_train</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">onehot_encoder</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">())</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>job_admin.</th>
+      <th>job_blue-collar</th>
+      <th>job_entrepreneur</th>
+      <th>job_housemaid</th>
+      <th>job_management</th>
+      <th>job_retired</th>
+      <th>job_self-employed</th>
+      <th>job_services</th>
+      <th>job_student</th>
+      <th>job_technician</th>
+      <th>...</th>
+      <th>month_oct</th>
+      <th>month_sep</th>
+      <th>day_of_week_fri</th>
+      <th>day_of_week_mon</th>
+      <th>day_of_week_thu</th>
+      <th>day_of_week_tue</th>
+      <th>day_of_week_wed</th>
+      <th>poutcome_failure</th>
+      <th>poutcome_nonexistent</th>
+      <th>poutcome_success</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>...</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>...</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>...</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>...</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>...</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table>
+<p>5 rows × 53 columns</p>
+</div></div></div>
+</div>
+<p>We now have 53 columns, one for each distinct feature–value pair observed during training. Let’s fit the same logistic regression model again:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">logistic_regression_report</span><span class="p">(</span><span class="n">onehot_train</span><span class="p">,</span> <span class="n">onehot_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>              precision    recall  f1-score   support
+
+           0     0.9045    0.9869    0.9439      6120
+           1     0.6380    0.1810    0.2820       779
+
+    accuracy                         0.8959      6899
+   macro avg     0.7712    0.5840    0.6129      6899
+weighted avg     0.8744    0.8959    0.8692      6899
+
+[[6040   80]
+ [ 638  141]]
+</pre></div>
+</div>
+</div>
+</div>
+<p>This time we identify 141 of the 779 positive examples. Recall has improved to about 18%, but we still miss most subscribers.</p>
+</section>
+<section id="hashing-trick">
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">2.3. Hashing trick</a><a class="headerlink" href="#hashing-trick" title="Link to this heading">#</a></h3>
+<p>One-hot encoding needs a vocabulary of categories. Even if we ignore unseen values, it takes memory to store the mapping, and we can’t give new categories their own columns without changing the feature space.</p>
+<p>The <strong>hashing trick</strong> maps values directly to a fixed number of columns without first building a vocabulary. We’ll use scikit-learn’s <code class="docutils literal notranslate"><span class="pre">murmurhash3_32</span></code> with a fixed seed. Unlike Python’s built-in <code class="docutils literal notranslate"><span class="pre">hash</span></code> for strings, this gives consistent results across processes.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">feature_hash</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">murmurhash3_32</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">positive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"university.degree"</span><span class="p">,</span> <span class="s2">"high.school"</span><span class="p">,</span> <span class="s2">"illiterate"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="n">feature_hash</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>university.degree -&gt; 3212623618
+high.school -&gt; 1223866289
+illiterate -&gt; 3024969836
+</pre></div>
+</div>
+</div>
+</div>
+<p>Taking the remainder modulo 25 restricts the column indices to 0 through 24:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">hash_space</span> <span class="o">=</span> <span class="mi">25</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"university.degree"</span><span class="p">,</span> <span class="s2">"high.school"</span><span class="p">,</span> <span class="s2">"illiterate"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="n">feature_hash</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">%</span> <span class="n">hash_space</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>university.degree -&gt; 18
+high.school -&gt; 14
+illiterate -&gt; 11
+</pre></div>
+</div>
+</div>
+</div>
+<p>Imagine a single student who received a call on Monday. We’ll represent all three attributes in the same 25 columns. If two features land in the same column, their contributions add up.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">hashing_example</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="n">i</span><span class="p">:</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">hash_space</span><span class="p">)}])</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"job=student"</span><span class="p">,</span> <span class="s2">"marital=single"</span><span class="p">,</span> <span class="s2">"day_of_week=mon"</span><span class="p">):</span>
+    <span class="n">column</span> <span class="o">=</span> <span class="n">feature_hash</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">%</span> <span class="n">hash_space</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="n">column</span><span class="p">)</span>
+    <span class="n">hashing_example</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="n">hashing_example</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>job=student -&gt; 23
+marital=single -&gt; 20
+day_of_week=mon -&gt; 8
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>0</th>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>...</th>
+      <th>15</th>
+      <th>16</th>
+      <th>17</th>
+      <th>18</th>
+      <th>19</th>
+      <th>20</th>
+      <th>21</th>
+      <th>22</th>
+      <th>23</th>
+      <th>24</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>...</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 25 columns</p>
+</div></div></div>
+</div>
+<p>Notice that we hash the <strong>feature name and value together</strong>. Otherwise, the value <code class="docutils literal notranslate"><span class="pre">no</span></code> for <code class="docutils literal notranslate"><span class="pre">housing</span></code> and <code class="docutils literal notranslate"><span class="pre">loan</span></code> would always map to the same column.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"housing=no"</span><span class="p">,</span> <span class="s2">"loan=no"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="n">feature_hash</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">%</span> <span class="n">hash_space</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>housing=no -&gt; 0
+loan=no -&gt; 13
+</pre></div>
+</div>
+</div>
+</div>
+<p>Different inputs can still map to the same column. This is called a <strong>collision</strong>. With uniform hashing into <span class="math notranslate nohighlight">\(m\)</span> columns, any given pair of distinct inputs collides with probability <span class="math notranslate nohighlight">\(1/m\)</span> under the assumption that their hash values are independent. With millions of features, some collisions are likely even when <span class="math notranslate nohighlight">\(m\)</span> is large.</p>
+<div align="center">
+<img src="../../_static/img/topic08/hash_trick_wtf.jpeg" alt="A puzzled reaction to the hashing trick">
+</div>
+<p>Why accept collisions? We can process a stream without storing millions of category names. But forcing unrelated features to share a weight can hurt accuracy. Choose the hash space size by balancing memory use against validation performance. See <a class="reference external" href="https://booking.ai/dont-be-tricked-by-the-hashing-trick-192a6aae3087">Booking.com’s analysis of hash collisions</a> for an example.</p>
+</section>
+</section>
+<section id="vowpal-wabbit">
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">3. Vowpal Wabbit</a><a class="headerlink" href="#vowpal-wabbit" title="Link to this heading">#</a></h2>
+<p><a class="reference external" href="https://github.com/VowpalWabbit/vowpal_wabbit">Vowpal Wabbit</a> (VW) supports online learning on large, high-dimensional datasets. Its built-in feature hashing makes it particularly useful for text classification.</p>
+<p>The following examples use the Vowpal Wabbit command-line program. Make sure <code class="docutils literal notranslate"><span class="pre">vw</span></code> is installed and on your <code class="docutils literal notranslate"><span class="pre">PATH</span></code>. We’ll run it in the directory containing our data files, show its output and stop if a command fails. For example, <code class="docutils literal notranslate"><span class="pre">run_vw(&quot;--help&quot;)</span></code> runs <code class="docutils literal notranslate"><span class="pre">vw</span> <span class="pre">--help</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run_vw</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">stdin</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="p">[</span><span class="s2">"vw"</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="n">stdin</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span> <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">STDOUT</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">stdout</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"--help"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[:</span><span class="mi">10</span><span class="p">]))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Diagnostic Options:
+    --version                               Version information (type: bool)
+    -a, --audit                             Print weights of features (type: bool)
+    -P, --progress arg                      Progress update frequency. int: additive, float: multiplicative
+                                            (type: str)
+    --dry_run                               Parse arguments and print corresponding metadata. Will not execute
+                                            driver (type: bool)
+    -h, --help                              More information on vowpal wabbit can be found here https://vowpalwabbit.org
+                                            (type: bool)
+Driver Options:
+</pre></div>
+</div>
+</div>
+</div>
+<p>Vowpal Wabbit reads data from files or from the standard input stream (stdin) with the following format:</p>
+<p><code class="docutils literal notranslate"><span class="pre">[Label]</span> <span class="pre">[Importance]</span> <span class="pre">[Tag]|Namespace</span> <span class="pre">Features</span> <span class="pre">|Namespace</span> <span class="pre">Features</span> <span class="pre">...</span> <span class="pre">|Namespace</span> <span class="pre">Features</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">Namespace=String[:Value]</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">Features=(String[:Value]</span> <span class="pre">)*</span></code></p>
+<p>Here <code class="docutils literal notranslate"><span class="pre">[]</span></code> denotes optional elements, and <code class="docutils literal notranslate"><span class="pre">(...)*</span></code> means zero or more occurrences.</p>
+<ul class="simple">
+<li><p><strong>Label</strong> is the target: typically 1 or −1 for binary classification, or a real number for regression.</p></li>
+<li><p><strong>Importance</strong> is a number. It denotes the sample weight during training. Setting this helps when working with imbalanced data.</p></li>
+<li><p><strong>Tag</strong> is a string without spaces. It is the “name” of the sample that VW saves upon prediction. In order to separate Tag from Importance, it is better to start Tag with the ‘ character.</p></li>
+<li><p><strong>Namespace</strong> is for creating different feature spaces.</p></li>
+<li><p><strong>Features</strong> are the inputs within a namespace. A feature has value 1 by default; <code class="docutils literal notranslate"><span class="pre">feature:0.1</span></code> sets its value to 0.1.</p></li>
+</ul>
+<p>The following string matches the VW format:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">1</span> <span class="mf">1.0</span> <span class="o">|</span><span class="n">Subject</span> <span class="n">WHAT</span> <span class="n">car</span> <span class="ow">is</span> <span class="n">this</span> <span class="o">|</span><span class="n">Organization</span> <span class="n">University</span> <span class="n">of</span> <span class="n">Maryland</span><span class="p">:</span><span class="mf">0.5</span> <span class="n">College</span> <span class="n">Park</span>
+</pre></div>
+</div>
+<p>Let’s check the format by running VW with this training sample:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sample</span> <span class="o">=</span> <span class="s2">"1 1.0 |Subject WHAT car is this |Organization University of Maryland:0.5 College Park"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">run_vw</span><span class="p">(</span><span class="n">stdin</span><span class="o">=</span><span class="n">sample</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>using no cache
+Reading datafile = stdin
+num sources = 1
+Num weight bits = 18
+learning rate = 0.5
+initial_t = 0
+power_t = 0.5
+Enabled learners: gd, scorer-identity, count_label
+Input label = SIMPLE
+Output pred = SCALAR
+average  since         example        example        current        current  current
+loss     last          counter         weight          label        predict features
+1.000000 1.000000            1            1.0         1.0000         0.0000       10
+
+finished run
+number of examples = 1
+weighted example sum = 1.000000
+weighted label sum = 1.000000
+average loss = 1.000000
+best constant = 1.000000
+best constant's loss = 0.000000
+total feature number = 10
+</pre></div>
+</div>
+</div>
+</div>
+<p>We’ll use the <a class="reference external" href="https://scikit-learn.org/stable/datasets/real_world.html#the-20-newsgroups-text-dataset">20 Newsgroups dataset</a>, a collection of posts from 20 different Usenet discussion groups.</p>
+<section id="newsgroup-posts-binary-classification">
+<h3><a class="toc-backref" href="#id14" role="doc-backlink">3.1. Newsgroup posts: binary classification</a><a class="headerlink" href="#newsgroup-posts-binary-classification" title="Link to this heading">#</a></h3>
+<p>For this demonstration, we’ll split the training subset returned by <code class="docutils literal notranslate"><span class="pre">fetch_20newsgroups</span></code> by default. Our scores aren’t directly comparable to results on the official test set.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">newsgroups</span> <span class="o">=</span> <span class="n">fetch_20newsgroups</span><span class="p">(</span><span class="n">data_home</span><span class="o">=</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">newsgroups</span><span class="p">[</span><span class="s2">"target_names"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>['alt.atheism',
+ 'comp.graphics',
+ 'comp.os.ms-windows.misc',
+ 'comp.sys.ibm.pc.hardware',
+ 'comp.sys.mac.hardware',
+ 'comp.windows.x',
+ 'misc.forsale',
+ 'rec.autos',
+ 'rec.motorcycles',
+ 'rec.sport.baseball',
+ 'rec.sport.hockey',
+ 'sci.crypt',
+ 'sci.electronics',
+ 'sci.med',
+ 'sci.space',
+ 'soc.religion.christian',
+ 'talk.politics.guns',
+ 'talk.politics.mideast',
+ 'talk.politics.misc',
+ 'talk.religion.misc']
+</pre></div>
+</div>
+</div>
+</div>
+<p>Let’s look at the first document in this collection:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">text</span> <span class="o">=</span> <span class="n">newsgroups</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">newsgroups</span><span class="p">[</span><span class="s2">"target_names"</span><span class="p">][</span><span class="n">newsgroups</span><span class="p">[</span><span class="s2">"target"</span><span class="p">][</span><span class="mi">0</span><span class="p">]]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"-----"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"-----"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"----"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>-----
+rec.autos
+-----
+From: lerxst@wam.umd.edu (where's my thing)
+Subject: WHAT car is this!?
+Nntp-Posting-Host: rac3.wam.umd.edu
+Organization: University of Maryland, College Park
+Lines: 15
+
+ I was wondering if anyone out there could enlighten me on this car I saw
+the other day. It was a 2-door sports car, looked to be from the late 60s/
+early 70s. It was called a Bricklin. The doors were really small. In addition,
+the front bumper was separate from the rest of the body. This is 
+all I know. If anyone can tellme a model name, engine specs, years
+of production, where this car is made, history, or whatever info you
+have on this funky looking car, please e-mail.
+
+Thanks,
+- IL
+   ---- brought to you by your neighborhood Lerxst ----
+----
+</pre></div>
+</div>
+</div>
+</div>
+<p>We’ll lowercase each post and keep tokens of at least three word characters. We won’t stem or lemmatize the words. The optional label lets us use the same function for both training and unlabeled test examples.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">to_vw_format</span><span class="p">(</span><span class="n">document</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">label_text</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\w{3,}"</span><span class="p">,</span> <span class="n">document</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label_text</span><span class="si">}</span><span class="s2"> |text </span><span class="si">{</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+
+
+<span class="n">to_vw_format</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">target</span> <span class="o">==</span> <span class="s2">"rec.autos"</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'1 |text from lerxst wam umd edu where thing subject what car this nntp posting host rac3 wam umd edu organization university maryland college park lines was wondering anyone out there could enlighten this car saw the other day was door sports car looked from the late 60s early 70s was called bricklin the doors were really small addition the front bumper was separate from the rest the body this all know anyone can tellme model name engine specs years production where this car made history whatever info you have this funky looking car please mail thanks brought you your neighborhood lerxst\n'
+</pre></div>
+</div>
+</div>
+</div>
+<p>We’ll label posts in <strong>rec.autos</strong> as positive and all others as negative. We’ll then split the data into training and test sets and write them to separate files:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">all_documents</span> <span class="o">=</span> <span class="n">newsgroups</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span>
+<span class="n">all_targets</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="mi">1</span> <span class="k">if</span> <span class="n">newsgroups</span><span class="p">[</span><span class="s2">"target_names"</span><span class="p">][</span><span class="n">target</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"rec.autos"</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">newsgroups</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">train_documents</span><span class="p">,</span> <span class="n">test_documents</span><span class="p">,</span> <span class="n">train_labels</span><span class="p">,</span> <span class="n">test_labels</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">all_documents</span><span class="p">,</span> <span class="n">all_targets</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span>
+<span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"20news_train.vw"</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">vw_train_data</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">text</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">train_documents</span><span class="p">,</span> <span class="n">train_labels</span><span class="p">):</span>
+        <span class="n">vw_train_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">to_vw_format</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"20news_test.vw"</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">vw_test_data</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">test_documents</span><span class="p">:</span>
+        <span class="n">vw_test_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">to_vw_format</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now, we pass the created training file to Vowpal Wabbit. We train a linear classifier with hinge loss, the loss used by a linear SVM. The trained model will be saved in the <code class="docutils literal notranslate"><span class="pre">20news_model.vw</span></code> file:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"20news_train.vw"</span><span class="p">,</span> <span class="s2">"--loss_function"</span><span class="p">,</span> <span class="s2">"hinge"</span><span class="p">,</span> <span class="s2">"-f"</span><span class="p">,</span> <span class="s2">"20news_model.vw"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>final_regressor = 20news_model.vw
+using no cache
+Reading datafile = 20news_train.vw
+num sources = 1
+Num weight bits = 18
+learning rate = 0.5
+initial_t = 0
+power_t = 0.5
+Enabled learners: gd, scorer-identity, count_label
+Input label = SIMPLE
+Output pred = SCALAR
+average  since         example        example        current        current  current
+loss     last          counter         weight          label        predict features
+1.000000 1.000000            1            1.0        -1.0000         0.0000      157
+0.911277 0.822554            2            2.0        -1.0000        -0.1774      159
+0.605794 0.300311            4            4.0        -1.0000        -0.3994       92
+0.419598 0.233402            8            8.0        -1.0000        -0.8167      129
+0.314001 0.208404           16           16.0        -1.0000        -0.6509      108
+0.196016 0.078030           32           32.0        -1.0000        -1.0000      115
+0.183160 0.170304           64           64.0        -1.0000        -0.7072      114
+0.261046 0.338932          128          128.0         1.0000        -0.7900      110
+0.262909 0.264772          256          256.0        -1.0000        -0.6425       44
+0.216664 0.170419          512          512.0        -1.0000        -1.0000      160
+0.176712 0.136760         1024         1024.0        -1.0000        -1.0000      194
+0.134543 0.092374         2048         2048.0        -1.0000        -1.0000      438
+0.104405 0.074267         4096         4096.0        -1.0000        -1.0000      644
+0.081330 0.058255         8192         8192.0        -1.0000        -1.0000      174
+
+finished run
+number of examples = 8485
+weighted example sum = 8485.000000
+weighted label sum = -7555.000000
+average loss = 0.079838
+best constant = -1.000000
+best constant's loss = 0.109605
+total feature number = 2048932
+</pre></div>
+</div>
+</div>
+</div>
+<p>Notice how VW’s reported average loss decreases during training. On the first pass, VW predicts each example <strong>before</strong> using it to update the model. This running loss describes a changing model, not the final model’s performance on an independent test set. See the <a class="reference external" href="https://vowpalwabbit.org/docs/vowpal_wabbit/python/latest/tutorials/cmd_linear_regression.html#vowpal-wabbit-output">guide to VW’s diagnostic output</a>. To suppress the output, use <code class="docutils literal notranslate"><span class="pre">--quiet</span></code>.</p>
+<p>Now apply the trained model in test-only mode (<code class="docutils literal notranslate"><span class="pre">-t</span></code>) and save the predictions with <code class="docutils literal notranslate"><span class="pre">-p</span></code>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-i"</span><span class="p">,</span> <span class="s2">"20news_model.vw"</span><span class="p">,</span> <span class="s2">"-t"</span><span class="p">,</span> <span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"20news_test.vw"</span><span class="p">,</span>
+             <span class="s2">"-p"</span><span class="p">,</span> <span class="s2">"20news_test_predictions.txt"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>only testing
+predictions = 20news_test_predictions.txt
+using no cache
+Reading datafile = 20news_test.vw
+num sources = 1
+Num weight bits = 18
+learning rate = 0.5
+initial_t = 8485
+power_t = 0.5
+Enabled learners: gd, scorer-identity, count_label
+Input label = SIMPLE
+Output pred = SCALAR
+average  since         example        example        current        current  current
+loss     last          counter         weight          label        predict features
+n.a.     n.a.                1            1.0        unknown         1.0000      349
+n.a.     n.a.                2            2.0        unknown        -1.0000       50
+n.a.     n.a.                4            4.0        unknown        -1.0000      251
+n.a.     n.a.                8            8.0        unknown        -1.0000      237
+n.a.     n.a.               16           16.0        unknown        -0.8977      106
+n.a.     n.a.               32           32.0        unknown        -1.0000      964
+n.a.     n.a.               64           64.0        unknown        -1.0000      261
+n.a.     n.a.              128          128.0        unknown         0.4623       82
+n.a.     n.a.              256          256.0        unknown        -1.0000      186
+n.a.     n.a.              512          512.0        unknown        -1.0000      162
+n.a.     n.a.             1024         1024.0        unknown        -1.0000      283
+n.a.     n.a.             2048         2048.0        unknown        -1.0000      104
+
+finished run
+number of examples = 2829
+weighted example sum = 2829.000000
+weighted label sum = 0.000000
+average loss = n.a.
+total feature number = 642215
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now we load our predictions, compute AUC, and plot the ROC curve:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"20news_test_predictions.txt"</span><span class="p">))</span> <span class="k">as</span> <span class="n">pred_file</span><span class="p">:</span>
+    <span class="n">test_prediction</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">pred_file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()]</span>
+
+<span class="n">auc</span> <span class="o">=</span> <span class="n">roc_auc_score</span><span class="p">(</span><span class="n">test_labels</span><span class="p">,</span> <span class="n">test_prediction</span><span class="p">)</span>
+<span class="n">fpr</span><span class="p">,</span> <span class="n">tpr</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">roc_curve</span><span class="p">(</span><span class="n">test_labels</span><span class="p">,</span> <span class="n">test_prediction</span><span class="p">)</span>
+
+
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">fpr</span><span class="p">,</span> <span class="n">tpr</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"FPR"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"TPR"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Test ROC AUC = </span><span class="si">{</span><span class="n">auc</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">([</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">1.05</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">1.05</span><span class="p">]);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../_images/b018507af70831196827e6003a8cc417da22274114d6b237b1ba4c3c7f29fbe4.png"><img alt="../../_images/b018507af70831196827e6003a8cc417da22274114d6b237b1ba4c3c7f29fbe4.png" src="../../_images/b018507af70831196827e6003a8cc417da22274114d6b237b1ba4c3c7f29fbe4.png" style="width: 567px; height: 453px;" />
+</a>
+</div>
+</div>
+<p>A high ROC AUC means that the model ranks posts about cars above most other posts. Headers and signatures can reveal the newsgroup, so this score may overstate how well the model would classify the message body alone.</p>
+</section>
+<section id="newsgroup-posts-multiclass-classification">
+<h3><a class="toc-backref" href="#id15" role="doc-backlink">3.2. Newsgroup posts: multiclass classification</a><a class="headerlink" href="#newsgroup-posts-multiclass-classification" title="Link to this heading">#</a></h3>
+<p>Now we’ll predict the newsgroup itself. We’ll use the default one-based class labels for VW’s <code class="docutils literal notranslate"><span class="pre">--oaa</span></code> mode. <code class="docutils literal notranslate"><span class="pre">LabelEncoder</span></code> maps the targets to integers from 0 to <span class="math notranslate nohighlight">\(K-1\)</span>, so we add 1 to get labels from 1 to <span class="math notranslate nohighlight">\(K\)</span> (20 here). The original labels in this particular dataset already start at 0, so adding 1 alone would also work.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">all_documents</span> <span class="o">=</span> <span class="n">newsgroups</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span>
+<span class="n">topic_encoder</span> <span class="o">=</span> <span class="n">LabelEncoder</span><span class="p">()</span>
+<span class="n">all_targets_mult</span> <span class="o">=</span> <span class="n">topic_encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">newsgroups</span><span class="p">[</span><span class="s2">"target"</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Using the same random seed gives us the same split of documents, now with labels from 1 to 20.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">train_documents</span><span class="p">,</span> <span class="n">test_documents</span><span class="p">,</span> <span class="n">train_labels_mult</span><span class="p">,</span> <span class="n">test_labels_mult</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">all_documents</span><span class="p">,</span> <span class="n">all_targets_mult</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span>
+<span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"20news_train_mult.vw"</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">vw_train_data</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">text</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">train_documents</span><span class="p">,</span> <span class="n">train_labels_mult</span><span class="p">):</span>
+        <span class="n">vw_train_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">to_vw_format</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"20news_test_mult.vw"</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">vw_test_data</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">test_documents</span><span class="p">:</span>
+        <span class="n">vw_test_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">to_vw_format</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>We pass <code class="docutils literal notranslate"><span class="pre">--oaa</span> <span class="pre">20</span></code> (one against all) to train one binary classifier per class. Here are some parameters worth tuning on a validation set (see the <a class="reference external" href="https://github.com/VowpalWabbit/vowpal_wabbit/wiki/Tutorial">VW tutorial</a>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">-l</span></code> sets the learning rate (default 0.5).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--power_t</span></code> controls the exponent used in learning rate decay (default 0.5).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--loss_function</span></code> selects the <a class="reference external" href="https://github.com/VowpalWabbit/vowpal_wabbit/wiki/Loss-functions">loss function</a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--l1</span></code> sets the strength of L1 regularization (default 0). It is different from <code class="docutils literal notranslate"><span class="pre">-l</span> <span class="pre">1</span></code>, which sets the learning rate to 1.</p></li>
+</ul>
+<p>We can also automate parameter tuning with <a class="reference external" href="https://github.com/hyperopt/hyperopt">Hyperopt</a>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"--oaa"</span><span class="p">,</span> <span class="s2">"20"</span><span class="p">,</span> <span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"20news_train_mult.vw"</span><span class="p">,</span> <span class="s2">"-f"</span><span class="p">,</span> <span class="s2">"20news_model_mult.vw"</span><span class="p">,</span>
+             <span class="s2">"--loss_function"</span><span class="p">,</span> <span class="s2">"hinge"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>final_regressor = 20news_model_mult.vw
+using no cache
+Reading datafile = 20news_train_mult.vw
+num sources = 1
+Num weight bits = 18
+learning rate = 0.5
+initial_t = 0
+power_t = 0.5
+Enabled learners: gd, scorer-identity, oaa
+Input label = MULTICLASS
+Output pred = MULTICLASS
+average  since         example        example        current        current  current
+loss     last          counter         weight          label        predict features
+1.000000 1.000000            1            1.0             15              1      157
+1.000000 1.000000            2            2.0              2             15      159
+1.000000 1.000000            4            4.0             15             10       92
+1.000000 1.000000            8            8.0             16             15      129
+1.000000 1.000000           16           16.0             13             12      108
+[info] label 20 found -- labels are now considered 1-indexed.
+0.937500 0.875000           32           32.0              2              9      115
+0.906250 0.875000           64           64.0             16             16      114
+0.867188 0.828125          128          128.0              8              4      110
+0.812500 0.757812          256          256.0              7             15       44
+0.646484 0.480469          512          512.0             13              9      160
+0.504883 0.363281         1024         1024.0              3              4      194
+0.389160 0.273438         2048         2048.0              1              1      438
+0.299561 0.209961         4096         4096.0             11             11      644
+0.224609 0.149658         8192         8192.0              5              5      174
+
+finished run
+number of examples = 8485
+weighted example sum = 8485.000000
+weighted label sum = 0.000000
+average loss = 0.221921
+total feature number = 2048932
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-i"</span><span class="p">,</span> <span class="s2">"20news_model_mult.vw"</span><span class="p">,</span> <span class="s2">"-t"</span><span class="p">,</span> <span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"20news_test_mult.vw"</span><span class="p">,</span>
+             <span class="s2">"-p"</span><span class="p">,</span> <span class="s2">"20news_test_predictions_mult.txt"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>only testing
+predictions = 20news_test_predictions_mult.txt
+using no cache
+Reading datafile = 20news_test_mult.vw
+num sources = 1
+Num weight bits = 18
+learning rate = 0.5
+initial_t = 8485
+power_t = 0.5
+Enabled learners: gd, scorer-identity, oaa
+Input label = MULTICLASS
+Output pred = MULTICLASS
+average  since         example        example        current        current  current
+loss     last          counter         weight          label        predict features
+n.a.     n.a.                1            1.0        unknown              8      349
+n.a.     n.a.                2            2.0        unknown              6       50
+n.a.     n.a.                4            4.0        unknown             18      251
+n.a.     n.a.                8            8.0        unknown             18      237
+n.a.     n.a.               16           16.0        unknown              4      106
+n.a.     n.a.               32           32.0        unknown             15      964
+n.a.     n.a.               64           64.0        unknown              4      261
+n.a.     n.a.              128          128.0        unknown              8       82
+n.a.     n.a.              256          256.0        unknown             10      186
+n.a.     n.a.              512          512.0        unknown              1      162
+n.a.     n.a.             1024         1024.0        unknown             11      283
+n.a.     n.a.             2048         2048.0        unknown             14      104
+
+finished run
+number of examples = 2829
+weighted example sum = 2829.000000
+weighted label sum = 0.000000
+average loss = n.a.
+total feature number = 642215
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"20news_test_predictions_mult.txt"</span><span class="p">)</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">pred_file</span><span class="p">:</span>
+    <span class="n">test_prediction_mult</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">pred_file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">accuracy_score</span><span class="p">(</span><span class="n">test_labels_mult</span><span class="p">,</span> <span class="n">test_prediction_mult</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.8723930717568045
+</pre></div>
+</div>
+</div>
+</div>
+<p>The first row of the confusion matrix corresponds to <code class="docutils literal notranslate"><span class="pre">alt.atheism</span></code>. Which other topics does the model predict for those posts, and how often?</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">M</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">test_labels_mult</span><span class="p">,</span> <span class="n">test_prediction_mult</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">M</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">:],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">count</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">newsgroups</span><span class="p">[</span><span class="s2">"target_names"</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">count</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>rec.autos 1
+rec.sport.baseball 1
+sci.med 1
+soc.religion.christian 2
+talk.religion.misc 6
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="imdb-movie-reviews">
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">3.3. IMDb movie reviews</a><a class="headerlink" href="#imdb-movie-reviews" title="Link to this heading">#</a></h3>
+<p>We’ll classify movie reviews as positive or negative using the <a class="reference external" href="https://ai.stanford.edu/~amaas/data/sentiment/">IMDb dataset</a> from <a class="reference internal" href="../topic04/topic4_linear_models_part4_good_bad_logit_movie_reviews_XOR.html#topic04-part4"><span class="std std-ref">Topic 4, Part 4</span></a>. We’ll use <code class="docutils literal notranslate"><span class="pre">sklearn.datasets.load_files</span></code> to read the labeled reviews as UTF-8 text.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">tarfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">BytesIO</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_imdb_dataset</span><span class="p">(</span><span class="n">extract_path</span><span class="o">=</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="c1"># Reuse an existing download.</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">extract_path</span><span class="p">,</span> <span class="s2">"aclImdb"</span><span class="p">,</span> <span class="s2">"README"</span><span class="p">))</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="n">overwrite</span>
+    <span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"IMDB dataset is already in place."</span><span class="p">)</span>
+        <span class="k">return</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloading the dataset from:  "</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+    <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+
+    <span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"r:gz"</span><span class="p">,</span> <span class="n">fileobj</span><span class="o">=</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">content</span><span class="p">))</span> <span class="k">as</span> <span class="n">tar</span><span class="p">:</span>
+        <span class="n">tar</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="n">extract_path</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="s2">"data"</span><span class="p">)</span>
+
+
+<span class="c1"># Reuse Topic 4’s copy when available.</span>
+<span class="n">imdb_root</span> <span class="o">=</span> <span class="s2">"../../_static/data/"</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">imdb_root</span><span class="p">,</span> <span class="s2">"aclImdb"</span><span class="p">,</span> <span class="s2">"README"</span><span class="p">)):</span>
+    <span class="n">imdb_root</span> <span class="o">=</span> <span class="n">PATH_TO_WRITE_DATA</span>
+<span class="n">load_imdb_dataset</span><span class="p">(</span><span class="n">imdb_root</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>IMDB dataset is already in place.
+</pre></div>
+</div>
+</div>
+</div>
+<p>Load the training texts and labels, excluding the unlabeled reviews.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">PATH_TO_IMDB</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">imdb_root</span><span class="p">,</span> <span class="s2">"aclImdb"</span><span class="p">)</span>
+
+<span class="n">reviews_train</span> <span class="o">=</span> <span class="n">load_files</span><span class="p">(</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_IMDB</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">),</span> <span class="n">categories</span><span class="o">=</span><span class="p">[</span><span class="s2">"pos"</span><span class="p">,</span> <span class="s2">"neg"</span><span class="p">],</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
+<span class="p">)</span>
+
+<span class="n">text_train</span><span class="p">,</span> <span class="n">y_train</span> <span class="o">=</span> <span class="n">reviews_train</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">reviews_train</span><span class="o">.</span><span class="n">target</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of training documents: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">text_train</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">y_train</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Number of training documents: 25000
+[12500 12500]
+</pre></div>
+</div>
+</div>
+</div>
+<p>Do the same for the test set.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">reviews_test</span> <span class="o">=</span> <span class="n">load_files</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_IMDB</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">),</span> <span class="n">categories</span><span class="o">=</span><span class="p">[</span><span class="s2">"pos"</span><span class="p">,</span> <span class="s2">"neg"</span><span class="p">],</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="n">text_test</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">reviews_test</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">reviews_test</span><span class="o">.</span><span class="n">target</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of test documents: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">text_test</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">y_test</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Number of test documents: 25000
+[12500 12500]
+</pre></div>
+</div>
+</div>
+</div>
+<p>Take a look at examples of reviews and their corresponding labels.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">text_train</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>"Zero Day leads you to think, even re-think why two boys/young men would do what they did - commit mutual suicide via slaughtering their classmates. It captures what must be beyond a bizarre mode of being for two humans who have decided to withdraw from common civility in order to define their own/mutual world via coupled destruction.&lt;br /&gt;&lt;br /&gt;It is not a perfect movie but given what money/time the filmmaker and actors had - it is a remarkable product. In terms of explaining the motives and actions of the two young suicide/murderers it is better than 'Elephant' - in terms of being a film that gets under our 'rationalistic' skin it is a far, far better film than almost anything you are likely to see. &lt;br /&gt;&lt;br /&gt;Flawed but honest with a terrible honesty."
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">y_train</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># good review</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.int64(1)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">text_train</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'Words can\'t describe how bad this movie is. I can\'t explain it by writing only. You have too see it for yourself to get at grip of how horrible a movie really can be. Not that I recommend you to do that. There are so many clichés, mistakes (and all other negative things you can imagine) here that will just make you cry. To start with the technical first, there are a LOT of mistakes regarding the airplane. I won\'t list them here, but just mention the coloring of the plane. They didn\'t even manage to show an airliner in the colors of a fictional airline, but instead used a 747 painted in the original Boeing livery. Very bad. The plot is stupid and has been done many times before, only much, much better. There are so many ridiculous moments here that i lost count of it really early. Also, I was on the bad guys\' side all the time in the movie, because the good guys were so stupid. "Executive Decision" should without a doubt be you\'re choice over this one, even the "Turbulence"-movies are better. In fact, every other movie in the world is better than this one.'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">y_train</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># bad review</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.int64(0)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">to_vw_format</span><span class="p">(</span><span class="n">text_train</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">y_train</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'-1 |text words can describe how bad this movie can explain writing only you have too see for yourself get grip how horrible movie really can not that recommend you that there are many clichés mistakes and all other negative things you can imagine here that will just make you cry start with the technical first there are lot mistakes regarding the airplane won list them here but just mention the coloring the plane they didn even manage show airliner the colors fictional airline but instead used 747 painted the original boeing livery very bad the plot stupid and has been done many times before only much much better there are many ridiculous moments here that lost count really early also was the bad guys side all the time the movie because the good guys were stupid executive decision should without doubt you choice over this one even the turbulence movies are better fact every other movie the world better than this one\n'
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now, we prepare training (<code class="docutils literal notranslate"><span class="pre">movie_reviews_train.vw</span></code>), validation (<code class="docutils literal notranslate"><span class="pre">movie_reviews_valid.vw</span></code>), and test (<code class="docutils literal notranslate"><span class="pre">movie_reviews_test.vw</span></code>) sets for Vowpal Wabbit. We use 70% of the shuffled training reviews for fitting and 30% for validation. The official test set stays separate.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">train_share</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mf">0.7</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">text_train</span><span class="p">))</span>
+<span class="n">train</span><span class="p">,</span> <span class="n">valid</span> <span class="o">=</span> <span class="n">text_train</span><span class="p">[:</span><span class="n">train_share</span><span class="p">],</span> <span class="n">text_train</span><span class="p">[</span><span class="n">train_share</span><span class="p">:]</span>
+<span class="n">train_labels</span><span class="p">,</span> <span class="n">valid_labels</span> <span class="o">=</span> <span class="n">y_train</span><span class="p">[:</span><span class="n">train_share</span><span class="p">],</span> <span class="n">y_train</span><span class="p">[</span><span class="n">train_share</span><span class="p">:]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">(</span><span class="n">train_labels</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">valid_labels</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(17500, 7500)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"movie_reviews_train.vw"</span><span class="p">),</span> <span class="s2">"w"</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">vw_train_data</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">text</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">train_labels</span><span class="p">):</span>
+        <span class="n">vw_train_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">to_vw_format</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">target</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"movie_reviews_valid.vw"</span><span class="p">),</span> <span class="s2">"w"</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">vw_train_data</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">text</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">valid</span><span class="p">,</span> <span class="n">valid_labels</span><span class="p">):</span>
+        <span class="n">vw_train_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">to_vw_format</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">target</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="s2">"movie_reviews_test.vw"</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">vw_test_data</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">text_test</span><span class="p">:</span>
+        <span class="n">vw_test_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">to_vw_format</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">show_examples</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="n">filename</span><span class="p">))</span> <span class="k">as</span> <span class="n">data</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">readline</span><span class="p">(),</span> <span class="n">data</span><span class="o">.</span><span class="n">readline</span><span class="p">(),</span> <span class="n">sep</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+
+
+<span class="n">show_examples</span><span class="p">(</span><span class="s2">"movie_reviews_train.vw"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>1 |text zero day leads you think even think why two boys young men would what they did commit mutual suicide via slaughtering their classmates captures what must beyond bizarre mode being for two humans who have decided withdraw from common civility order define their own mutual world via coupled destruction not perfect movie but given what money time the filmmaker and actors had remarkable product terms explaining the motives and actions the two young suicide murderers better than elephant terms being film that gets under our rationalistic skin far far better film than almost anything you are likely see flawed but honest with terrible honesty
+-1 |text words can describe how bad this movie can explain writing only you have too see for yourself get grip how horrible movie really can not that recommend you that there are many clichés mistakes and all other negative things you can imagine here that will just make you cry start with the technical first there are lot mistakes regarding the airplane won list them here but just mention the coloring the plane they didn even manage show airliner the colors fictional airline but instead used 747 painted the original boeing livery very bad the plot stupid and has been done many times before only much much better there are many ridiculous moments here that lost count really early also was the bad guys side all the time the movie because the good guys were stupid executive decision should without doubt you choice over this one even the turbulence movies are better fact every other movie the world better than this one
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">show_examples</span><span class="p">(</span><span class="s2">"movie_reviews_valid.vw"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>1 |text matter life and death what can you really say that would properly justice the genius and beauty this film powell and pressburger visual imagination knows bounds every frame filled with fantastically bold compositions the switches between the bold colours the real world the stark black and white heaven ingenious showing visually just how much more vibrant life the final court scene also fantastic the judge and jury descend the stairway heaven hold court over peter david niven operation all the performances are spot roger livesey being standout and the romantic energy the film beautiful never has there been more romantic film than this there has haven seen matter life and death all about the power love and just how important life and jack cardiff cinematography reason enough watch the film alone the way lights kim hunter face makes her all the more beautiful what genius can make simple things such game table tennis look exciting and the sound design also impeccable the way the sound mutes vital points was decision way ahead its time this true classic that can restore anyone faith cinema under appreciated its initial release and today audiences but one all time favourites which why give this film word beautiful
+1 |text while this was better movie than 101 dalmations live action not animated version think still fell little short what disney could was well filmed the music was more suited the action and the effects were better done compared 101 the acting was perhaps better but then the human characters were given far more appropriate roles this sequel and glenn close really not missed the first movie she makes shine her poor lackey and the overzealous furrier sidekicks are wonderful characters play off and they add the spectacle disney has given this great family film with little objectionable material and yet remains fun and interesting for adults and children alike bound classic many disney films are here hoping the third will even better still because you know they probably want make one
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">show_examples</span><span class="p">(</span><span class="s2">"movie_reviews_test.vw"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> |text don hate heather graham because she beautiful hate her because she fun watch this movie like the hip clothing and funky surroundings the actors this flick work well together casey affleck hysterical and heather graham literally lights the screen the minor characters goran visnjic sigh and patricia velazquez are talented they are gorgeous congratulations miramax director lisa krueger
+ |text don know how this movie has received many positive comments one can call artistic and beautifully filmed but those things don make for the empty plot that was filled with sexual innuendos wish had not wasted time watch this movie rather than being biographical was poor excuse for promoting strange and lewd behavior was just another hollywood attempt convince that that kind life normal and from the very beginning asked self what was the point this movie and continued watching hoping that would change and was quite disappointed that continued the same vein glad did not spend the money see this theater
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Train a unigram model</strong> with these arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">-d</span></code>: path to the training examples.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--loss_function</span></code>: hinge loss, as in the newsgroup example.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-f</span></code>: path for saving the trained model. Despite the <code class="docutils literal notranslate"><span class="pre">.vw</span></code> extension, this is a binary model file, not a text file of examples.</p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"movie_reviews_train.vw"</span><span class="p">,</span> <span class="s2">"--loss_function"</span><span class="p">,</span> <span class="s2">"hinge"</span><span class="p">,</span>
+       <span class="s2">"-f"</span><span class="p">,</span> <span class="s2">"movie_reviews_model.vw"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Next, predict on the validation set:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">-i</span></code>: load the trained model.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-d</span></code>: read the validation examples.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-p</span></code>: write the predictions to a text file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-t</span></code>: disable learning. VW can still use labels to compute a loss.</p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-i"</span><span class="p">,</span> <span class="s2">"movie_reviews_model.vw"</span><span class="p">,</span> <span class="s2">"-t"</span><span class="p">,</span> <span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"movie_reviews_valid.vw"</span><span class="p">,</span>
+       <span class="s2">"-p"</span><span class="p">,</span> <span class="s2">"movie_valid_pred.txt"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>With hinge loss, VW returns decision scores, not probabilities. Use the scores directly for ROC AUC and threshold them at zero for accuracy.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">review_metrics</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">labels</span><span class="p">):</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PATH_TO_WRITE_DATA</span><span class="p">,</span> <span class="n">filename</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accuracy: </span><span class="si">{</span><span class="n">accuracy_score</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ROC AUC: </span><span class="si">{</span><span class="n">roc_auc_score</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span><span class="w"> </span><span class="n">scores</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="n">review_metrics</span><span class="p">(</span><span class="s2">"movie_valid_pred.txt"</span><span class="p">,</span> <span class="n">valid_labels</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Accuracy: 0.885
+ROC AUC: 0.942
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Add bigrams.</strong> A pair of consecutive words can convey information that individual words miss. For instance, “not good” is very different from “good”. Let’s try <code class="docutils literal notranslate"><span class="pre">--ngram</span> <span class="pre">2</span></code> and compare validation results before looking at the test set.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"movie_reviews_train.vw"</span><span class="p">,</span> <span class="s2">"--loss_function"</span><span class="p">,</span> <span class="s2">"hinge"</span><span class="p">,</span> <span class="s2">"--ngram"</span><span class="p">,</span> <span class="s2">"2"</span><span class="p">,</span>
+       <span class="s2">"-f"</span><span class="p">,</span> <span class="s2">"movie_reviews_model2.vw"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-i"</span><span class="p">,</span> <span class="s2">"movie_reviews_model2.vw"</span><span class="p">,</span> <span class="s2">"-t"</span><span class="p">,</span> <span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"movie_reviews_valid.vw"</span><span class="p">,</span>
+       <span class="s2">"-p"</span><span class="p">,</span> <span class="s2">"movie_valid_pred2.txt"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">review_metrics</span><span class="p">(</span><span class="s2">"movie_valid_pred2.txt"</span><span class="p">,</span> <span class="n">valid_labels</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Accuracy: 0.894
+ROC AUC: 0.954
+</pre></div>
+</div>
+</div>
+</div>
+<p>Adding bigrams improves both validation metrics. Now that we’ve made our choice, let’s report the test scores for the baseline and the selected model without further tuning.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-i"</span><span class="p">,</span> <span class="s2">"movie_reviews_model.vw"</span><span class="p">,</span> <span class="s2">"-t"</span><span class="p">,</span> <span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"movie_reviews_test.vw"</span><span class="p">,</span>
+       <span class="s2">"-p"</span><span class="p">,</span> <span class="s2">"movie_test_pred.txt"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">review_metrics</span><span class="p">(</span><span class="s2">"movie_test_pred.txt"</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Accuracy: 0.880
+ROC AUC: 0.940
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">run_vw</span><span class="p">(</span><span class="s2">"-i"</span><span class="p">,</span> <span class="s2">"movie_reviews_model2.vw"</span><span class="p">,</span> <span class="s2">"-t"</span><span class="p">,</span> <span class="s2">"-d"</span><span class="p">,</span> <span class="s2">"movie_reviews_test.vw"</span><span class="p">,</span>
+       <span class="s2">"-p"</span><span class="p">,</span> <span class="s2">"movie_test_pred2.txt"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">review_metrics</span><span class="p">(</span><span class="s2">"movie_test_pred2.txt"</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Accuracy: 0.889
+ROC AUC: 0.952
+</pre></div>
+</div>
+</div>
+</div>
+<p>On this split with VW 9.10, adding bigrams raises test accuracy from 0.880 to 0.889 and ROC AUC from 0.940 to 0.952. The gains are modest, but they agree with the validation results.</p>
+</section>
+<section id="classifying-gigabytes-of-stack-overflow-questions">
+<h3><a class="toc-backref" href="#id17" role="doc-backlink">3.4. Classifying gigabytes of Stack Overflow questions</a><a class="headerlink" href="#classifying-gigabytes-of-stack-overflow-questions" title="Link to this heading">#</a></h3>
+<p>This section has moved to <a class="reference external" href="https://www.kaggle.com/code/kashnitsky/topic-8-online-learning-and-vowpal-wabbit">Kaggle</a>.</p>
+</section>
+</section>
+<section id="useful-resources">
+<h2><a class="toc-backref" href="#id18" role="doc-backlink">4. Useful resources</a><a class="headerlink" href="#useful-resources" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The article as an interactive <a class="reference external" href="https://www.kaggle.com/code/kashnitsky/topic-8-online-learning-and-vowpal-wabbit">Kaggle Notebook</a></p></li>
+<li><p><a class="reference external" href="https://www.kaggle.com/code/kashnitsky/training-while-reading-vowpal-wabbit-starter">“Training while reading”</a> - an example of the Python wrapper usage</p></li>
+<li><p>Main course <a class="reference external" href="https://mlcourse.ai">site</a>, <a class="reference external" href="https://github.com/Yorko/mlcourse.ai">course repo</a>, and YouTube <a class="reference external" href="https://www.youtube.com/watch?v=QKTuw4PNOsU&amp;amp;list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX">channel</a></p></li>
+<li><p>Course materials as a <a class="reference external" href="https://www.kaggle.com/datasets/kashnitsky/mlcourse">Kaggle Dataset</a></p></li>
+<li><p>Official VW <a class="reference external" href="https://github.com/VowpalWabbit/vowpal_wabbit/wiki">documentation</a> on GitHub</p></li>
+<li><p><a class="reference external" href="https://github.com/VowpalWabbit/vowpal_wabbit/wiki/Awesome-Vowpal-Wabbit">“Awesome Vowpal Wabbit”</a> Wiki</p></li>
+<li><p><a class="reference external" href="https://booking.ai/dont-be-tricked-by-the-hashing-trick-192a6aae3087">Don’t be tricked by the Hashing Trick</a> - how hash collisions depend on the size of the feature and hash spaces and affect model performance</p></li>
+<li><p><a class="reference external" href="https://www.deeplearningbook.org/contents/numerical.html">“Numerical Computation” chapter</a> of the <a class="reference external" href="https://www.deeplearningbook.org/">Deep Learning book</a></p></li>
+<li><p><a class="reference external" href="https://www.amazon.com/Convex-Optimization-Stephen-Boyd/dp/0521833787">“Convex Optimization” by Stephen Boyd and Lieven Vandenberghe</a></p></li>
+<li><p>“Command-line Tools can be 235x Faster than your Hadoop Cluster” <a class="reference external" href="https://adamdrake.com/command-line-tools-can-be-235x-faster-than-your-hadoop-cluster.html">post</a></p></li>
+<li><p>Benchmarking various ML algorithms on Criteo 1TB dataset on <a class="reference external" href="https://github.com/rambler-digital-solutions/criteo-1tb-benchmark">GitHub</a></p></li>
+<li><p><a class="reference external" href="https://fastml.com/blog/categories/vw/">VW on FastML.com</a></p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./book/topic08"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="topic08_intro.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Topic 8. Vowpal Wabbit: Learning with Gigabytes of Data</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="videolecture08.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Video lecture 8. Vowpal Wabbit: Learning with Gigabytes of Data</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stochastic-gradient-descent-and-online-learning">1. Stochastic gradient descent and online learning</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stochastic-gradient-descent">1.1. Stochastic gradient descent</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#online-approach-to-learning">1.2. Online approach to learning</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#categorical-feature-processing">2. Categorical feature processing</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#integer-encoding">2.1. Integer encoding</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-hot-encoding">2.2. One-hot encoding</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hashing-trick">2.3. Hashing trick</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vowpal-wabbit">3. Vowpal Wabbit</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#newsgroup-posts-binary-classification">3.1. Newsgroup posts: binary classification</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#newsgroup-posts-multiclass-classification">3.2. Newsgroup posts: multiclass classification</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#imdb-movie-reviews">3.3. IMDb movie reviews</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#classifying-gigabytes-of-stack-overflow-questions">3.4. Classifying gigabytes of Stack Overflow questions</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-resources">4. Useful resources</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yury Kashnitsky (yorko)
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2027.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

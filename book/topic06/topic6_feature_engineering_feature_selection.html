@@ -1,0 +1,1670 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Topic 6. Feature Engineering and Feature Selection &#8212; mlcourse.ai</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-CN7ZN59CQB"></script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-CN7ZN59CQB');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'book/topic06/topic6_feature_engineering_feature_selection';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/youtube-preview.js?v=08500e2c"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://c6.patreon.com/becomePatronButton.bundle.js"></script>
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Assignment 6 (demo). Beating baselines in a competition" href="demo_assignment06.html" />
+    <link rel="prev" title="Topic 6. Feature Engineering and Feature Selection" href="topic06_intro.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-light" alt="mlcourse.ai - Home"/>
+    <img src="../../_static/mlcourse_ai_logo.jpg" class="logo__image only-dark pst-js-only" alt="mlcourse.ai - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    mlcourse.ai — Open Machine Learning Course
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Prerequisites</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/python.html">Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/math.html">Math</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../prereqs/software_devops.html">Software &amp; DevOps</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 1</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic01/topic01_intro.html">Topic 1 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/topic01_pandas_data_analysis.html">Exploratory data analysis with Pandas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/videolecture01.html">Videolecture 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/assignment01_pandas_uci_adult.html">Demo Assignment 1 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/assignment01_pandas_uci_adult_solution.html">Demo Assignment 1 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic01/bonus_assignment01_pandas_olympics.html">Bonus Assignment 1</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 2</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_intro.html">Topic 2 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_visual_data_analysis.html">Visual Data Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/topic02_additional_seaborn_matplotlib_plotly.html">Seaborn, Matplotlib, Plotly</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/videolecture02.html">Videolecture 2</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data.html">Demo Assignment 2 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/assignment02_analyzing_cardiovascular_desease_data_solution.html">Demo Assignment 2 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic02/bonus_assignment02_visual_analysis.html">Bonus Assignment 2</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 3</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic03/topic03_intro.html">Topic 3 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/topic03_decision_trees_kNN.html">Classification, Decision Trees &amp; k Nearest Neighbors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/videolecture03.html">Videolecture 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/assignment03_decision_trees.html">Demo Assignment 3 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/assignment03_decision_trees_solution.html">Demo Assignment 3 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic03/bonus_assignment03_decision_trees.html">Bonus Assignment 3</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 4</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic04_intro.html">Topic 4 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html">Ordinary Least Squares</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part2_logit_likelihood_learning.html">Linear classification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part3_regul_example.html">An illustrative example of logistic regression regularization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part4_good_bad_logit_movie_reviews_XOR.html">When logistic regression is good and when it is not</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/topic4_linear_models_part5_valid_learning_curves.html">Validation and learning curves</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/videolecture04.html">Videolecture 4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine.html">Demo Assignment 4 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/assignment04_regression_wine_solution.html">Demo Assignment 4 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic04/bonus_assignment04_alice_baselines.html">Bonus Assignment 4</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 5</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic05_intro.html">Topic 5 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part1_bagging.html">Bagging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part2_random_forest.html">Random Forest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/topic5_part3_feature_importance.html">Feature importance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/videolecture05.html">Videolecture 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring.html">Demo Assignment 5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/assignment05_logit_rf_credit_scoring_solution.html">Demo Assignment 5 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic05/bonus_assignment05_logreg_rf.html">Bonus Assignment 5</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 6</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topic06_intro.html">Topic 6 Intro</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Feature engineering &amp; feature selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="demo_assignment06.html">Demo Assignment 6 Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bonus_assignment06.html">Bonus Assignment 6</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 7</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic07_intro.html">Topic 7 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/topic7_pca_clustering.html">Unsupervised learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/videolecture07.html">Videolecture 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning.html">Demo Assignment 7</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/assignment07_unsupervised_learning_solution.html">Demo Assignment 7 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic07/bonus_assignment07.html">Bonus Assignment 7</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 8</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic08/topic08_intro.html">Topic 8 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/topic08_sgd_hashing_vowpal_wabbit.html">Vowpal Wabbit: Learning with Gigabytes of Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/videolecture08.html">Videolecture 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/assignment08_implement_sgd_regressor.html">Demo Assignment 8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/assignment08_implement_sgd_regressor_solution.html">Demo Assignment 8 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic08/bonus_assignment08.html">Bonus Assignment 8</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 9</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic09_intro.html">Topic 9 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part1_time_series_python.html">Topic 9. Part 1. Time series analysis in Python</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="../topic09/topic9_part2_facebook_prophet.html">Predicting the future with Facebook Prophet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/videolecture09.html">Videolecture 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series.html">Demo Assignment 9</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/assignment09_time_series_solution.html">Demo Assignment 9 Solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic09/bonus_assignment09.html">Bonus Assignment 9</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topic 10</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../topic10/topic10_intro.html">Topic 10 Intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/topic10_gradient_boosting.html">Gradient boosting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/videolecture10.html">Videolecture 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/assignment10_flight_delays_kaggle.html">Demo Assignment 10</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topic10/bonus_assignment10.html">Bonus Assignment 10</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">About the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../extra/tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/rating.html">Rating</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/resources.html">Resources</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extra/contributors.html">Contributors</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/edit/main/mlcourse_ai_jupyter_book/book/topic06/topic6_feature_engineering_feature_selection.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Yorko/mlcourse.ai/issues/new?title=Issue%20on%20page%20%2Fbook/topic06/topic6_feature_engineering_feature_selection.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/book/topic06/topic6_feature_engineering_feature_selection.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Topic 6. Feature Engineering and Feature Selection</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-extraction">Feature Extraction</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#texts">Texts</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#images">Images</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#geospatial-data">Geospatial data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#date-and-time">Date and time</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-series-web-etc">Time series, web, etc.</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-transformations">Feature transformations</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#normalization-and-changing-distribution">Normalization and changing distribution</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#interactions">Interactions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#filling-in-the-missing-values">Filling in the missing values</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-selection">Feature selection</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#statistical-approaches">Statistical approaches</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#selection-by-modeling">Selection by modeling</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grid-search">Grid search</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="topic-6-feature-engineering-and-feature-selection">
+<span id="topic06"></span><h1><a class="toc-backref" href="#id1" role="doc-backlink">Topic 6. Feature Engineering and Feature Selection</a><a class="headerlink" href="#topic-6-feature-engineering-and-feature-selection" title="Link to this heading">#</a></h1>
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="mlcourse.ai banner" />
+<p><strong><a class="reference internal" href="../index.html"><span class="std std-doc">mlcourse.ai</span></a> – Open Machine Learning Course</strong></p>
+<p>Author: <a class="reference external" href="https://arseny.info/#about_me">Arseny Kravchenko</a>. Translated and edited by <a class="reference external" href="https://www.linkedin.com/in/christinabutsko/">Christina Butsko</a>, <a class="reference external" href="https://yorko.github.io/">Yury Kashnitsky</a>, <a class="reference external" href="https://www.linkedin.com/in/egor-polusmak/">Egor Polusmak</a>, <a class="reference external" href="https://www.linkedin.com/in/anastasiamanokhina/">Anastasia Manokhina</a>, <a class="reference external" href="https://www.linkedin.com/in/anna-larionova-74434689/">Anna Larionova</a>, <a class="reference external" href="https://www.linkedin.com/in/evgenysushko/">Evgeny Sushko</a>, and <a class="reference external" href="https://www.linkedin.com/in/yuanyuanpao/">Yuanyuan Pao</a>. This material is subject to the terms and conditions of the <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons CC BY-NC-SA 4.0</a> license. Free use is permitted for any non-commercial purpose.</p>
+<section id="article-outline">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Article outline</a><a class="headerlink" href="#article-outline" title="Link to this heading">#</a></h2>
+<nav class="contents" id="contents">
+<p class="topic-title">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#topic-6-feature-engineering-and-feature-selection" id="id1">Topic 6. Feature Engineering and Feature Selection</a></p>
+<ul>
+<li><p><a class="reference internal" href="#article-outline" id="id2">Article outline</a></p></li>
+<li><p><a class="reference internal" href="#feature-extraction" id="id3">Feature Extraction</a></p>
+<ul>
+<li><p><a class="reference internal" href="#texts" id="id4">Texts</a></p></li>
+<li><p><a class="reference internal" href="#images" id="id5">Images</a></p></li>
+<li><p><a class="reference internal" href="#geospatial-data" id="id6">Geospatial data</a></p></li>
+<li><p><a class="reference internal" href="#date-and-time" id="id7">Date and time</a></p></li>
+<li><p><a class="reference internal" href="#time-series-web-etc" id="id8">Time series, web, etc.</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#feature-transformations" id="id9">Feature transformations</a></p>
+<ul>
+<li><p><a class="reference internal" href="#normalization-and-changing-distribution" id="id10">Normalization and changing distribution</a></p></li>
+<li><p><a class="reference internal" href="#interactions" id="id11">Interactions</a></p></li>
+<li><p><a class="reference internal" href="#filling-in-the-missing-values" id="id12">Filling in the missing values</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#feature-selection" id="id13">Feature selection</a></p>
+<ul>
+<li><p><a class="reference internal" href="#statistical-approaches" id="id14">Statistical approaches</a></p></li>
+<li><p><a class="reference internal" href="#selection-by-modeling" id="id15">Selection by modeling</a></p></li>
+<li><p><a class="reference internal" href="#grid-search" id="id16">Grid search</a></p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+<p>Before we move on to more complex algorithms, let’s take a detour and talk about data preparation. “Garbage in, garbage out” applies to machine learning too. A simple model trained on high-quality data can outperform a complicated ensemble trained on messy data.</p>
+<p>We’ll look at three related tasks:</p>
+<ul class="simple">
+<li><p><strong>Feature extraction and engineering:</strong> turn raw data into features suitable for modeling.</p></li>
+<li><p><strong>Feature transformation:</strong> change the representation of features to suit a model.</p></li>
+<li><p><strong>Feature selection:</strong> remove unnecessary features.</p></li>
+</ul>
+<p>This article contains little math but quite a bit of code. Some examples use RentHop data from the <a class="reference external" href="https://www.kaggle.com/c/two-sigma-connect-rental-listing-inquiries">Two Sigma Connect: Rental Listing Inquiries Kaggle competition</a>. The task is to predict the level of interest in a new rental listing (<code class="docutils literal notranslate"><span class="pre">low</span></code>, <code class="docutils literal notranslate"><span class="pre">medium</span></code>, or <code class="docutils literal notranslate"><span class="pre">high</span></code>). The competition uses multiclass log loss: the smaller, the better.</p>
+<p>To download the data from Kaggle, you need an account and must accept the competition rules. The code below uses a local copy of <code class="docutils literal notranslate"><span class="pre">train.json</span></code> compressed as <code class="docutils literal notranslate"><span class="pre">renthop_train.json.gz</span></code>. If the file is missing, it downloads the <a class="reference external" href="https://drive.google.com/file/d/1N8eav5HWd6A7rG0ZCRo7rNFryqZS4tVg/view?usp=sharing">compressed copy</a> with <code class="docutils literal notranslate"><span class="pre">gdown</span></code>. No need to unpack it: pandas reads gzip files directly. The paths here are relative to the topic folder in the course repository.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pprint</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../../_static/data/renthop_train.json.gz"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">data_file</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">gdown</span>
+
+    <span class="n">data_file</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">gdown</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"1N8eav5HWd6A7rG0ZCRo7rNFryqZS4tVg"</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">data_file</span><span class="p">))</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_json</span><span class="p">(</span><span class="n">data_file</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"created"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"created"</span><span class="p">])</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"interest_level"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>interest_level
+low       34284
+medium    11229
+high       3839
+Name: count, dtype: int64
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="feature-extraction">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Feature Extraction</a><a class="headerlink" href="#feature-extraction" title="Link to this heading">#</a></h2>
+<p>In practice, data rarely comes in the form of ready-to-use matrices. Sometimes it’s enough to read a CSV file into a NumPy array. More often, we have to decide how to turn the raw data into features. Let’s look at some examples.</p>
+<section id="texts">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">Texts</a><a class="headerlink" href="#texts" title="Link to this heading">#</a></h3>
+<p>There are too many text processing methods to cover in one article. Let’s start with <strong>tokenization</strong>: splitting text into units called tokens. These might be words, but the choice depends on the task. For instance, we might want to treat “Santa Barbara” as one place name or keep “rock’n’roll” intact. Even language-specific tokenizers can make mistakes, especially with slang or misspellings.</p>
+<p>An optional next step is to normalize different forms of a word. <em>Stemming</em> applies rules to remove affixes, whereas <em>lemmatization</em> aims to recover the dictionary form of a word, often using grammatical information.</p>
+<p>So, now that we have turned the document into a sequence of words, we can represent it with vectors. The easiest approach is called Bag of Words: we create a vector with the length of the vocabulary, compute the number of occurrences of each word in the text, and place that number of occurrences in the appropriate position in the vector. The process described looks simpler in code:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">texts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"i have a cat"</span><span class="p">,</span> <span class="s2">"you have a dog"</span><span class="p">,</span> <span class="s2">"you and i have a cat and a dog"</span><span class="p">]</span>
+
+<span class="n">words</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">word</span> <span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">texts</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">sentence</span><span class="o">.</span><span class="n">split</span><span class="p">()})</span>
+<span class="n">vocabulary</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">words</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Vocabulary:"</span><span class="p">,</span> <span class="n">vocabulary</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">vectorize</span><span class="p">(</span><span class="n">tokens</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">tokens</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Vectors:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">vectorize</span><span class="p">(</span><span class="n">sentence</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Vocabulary: [(0, 'a'), (1, 'and'), (2, 'cat'), (3, 'dog'), (4, 'have'), (5, 'i'), (6, 'you')]
+Vectors:
+[1 0 1 0 1 1 0]
+[1 0 0 1 1 0 1]
+[2 2 1 1 1 1 1]
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here is an illustration of the process:</p>
+<img src="../../_static/img/topic6_bag_of_words.png" alt="Mapping tokens from a sentence to counts in a fixed vocabulary" style="width: 50%;">
+<p>This is an extremely naive implementation. In practice, you need to consider stop words, the maximum length of the vocabulary, more efficient data structures (usually text data is converted to a sparse vector), etc.</p>
+<p>A bag of individual words loses word order. “I have no cows” and “No, I have cows” mean opposite things, but after lowercasing and ignoring punctuation they have identical word counts. We can capture local order with <strong>n-grams</strong>, sequences of <span class="math notranslate nohighlight">\(n\)</span> consecutive tokens. Compare unigrams alone with unigrams plus bigrams. We adjust <code class="docutils literal notranslate"><span class="pre">CountVectorizer</span></code>’s default pattern to keep one-letter words like “I”.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span>
+
+<span class="n">sentences</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"No, I have cows"</span><span class="p">,</span> <span class="s2">"I have no cows"</span><span class="p">]</span>
+<span class="n">token_pattern</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"(?u)\b\w+\b"</span>
+<span class="n">vect</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">(</span><span class="n">token_pattern</span><span class="o">=</span><span class="n">token_pattern</span><span class="p">,</span> <span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">vect</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">sentences</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([[1, 1, 1, 1],
+       [1, 1, 1, 1]])
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">vect</span><span class="o">.</span><span class="n">vocabulary_</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'no': 3, 'i': 2, 'have': 1, 'cows': 0}
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">vect</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">(</span><span class="n">token_pattern</span><span class="o">=</span><span class="n">token_pattern</span><span class="p">,</span> <span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">vect</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">sentences</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([[1, 1, 1, 0, 1, 1, 1, 0, 1],
+       [1, 1, 0, 1, 1, 1, 1, 1, 0]])
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">vect</span><span class="o">.</span><span class="n">vocabulary_</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'no': 6,
+ 'i': 4,
+ 'have': 1,
+ 'cows': 0,
+ 'no i': 8,
+ 'i have': 5,
+ 'have cows': 2,
+ 'have no': 3,
+ 'no cows': 7}
+</pre></div>
+</div>
+</div>
+</div>
+<p>The bigrams “have cows” and “have no” now distinguish the sentences. We can also generate character n-grams. These allow related words or misspellings to share features. Here <code class="docutils literal notranslate"><span class="pre">char_wb</span></code> forms character trigrams inside word boundaries, padding each word with spaces.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.distance</span><span class="w"> </span><span class="kn">import</span> <span class="n">euclidean</span>
+
+<span class="n">vect</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">analyzer</span><span class="o">=</span><span class="s2">"char_wb"</span><span class="p">)</span>
+
+<span class="n">n1</span><span class="p">,</span> <span class="n">n2</span><span class="p">,</span> <span class="n">n3</span><span class="p">,</span> <span class="n">n4</span> <span class="o">=</span> <span class="n">vect</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"andersen"</span><span class="p">,</span> <span class="s2">"petersen"</span><span class="p">,</span> <span class="s2">"petrov"</span><span class="p">,</span> <span class="s2">"smith"</span><span class="p">]</span>
+<span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+
+<span class="n">euclidean</span><span class="p">(</span><span class="n">n1</span><span class="p">,</span> <span class="n">n2</span><span class="p">),</span> <span class="n">euclidean</span><span class="p">(</span><span class="n">n2</span><span class="p">,</span> <span class="n">n3</span><span class="p">),</span> <span class="n">euclidean</span><span class="p">(</span><span class="n">n3</span><span class="p">,</span> <span class="n">n4</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(np.float64(2.8284271247461903),
+ np.float64(3.1622776601683795),
+ np.float64(3.3166247903554))
+</pre></div>
+</div>
+</div>
+</div>
+<p>A word that occurs in only a few documents may help distinguish them from the rest. <strong>TF-IDF</strong> (term frequency–inverse document frequency) gives such words more weight than words that occur everywhere. Let <span class="math notranslate nohighlight">\(D\)</span> be a corpus of documents, <span class="math notranslate nohighlight">\(d\)</span> one document, <span class="math notranslate nohighlight">\(\mathrm{tf}(t,d)\)</span> the count of term <span class="math notranslate nohighlight">\(t\)</span> in <span class="math notranslate nohighlight">\(d\)</span>, and <span class="math notranslate nohighlight">\(\mathrm{df}(t,D)\)</span> the number of documents in <span class="math notranslate nohighlight">\(D\)</span> that contain <span class="math notranslate nohighlight">\(t\)</span>. With <a class="reference external" href="https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting">scikit-learn’s default smoothing</a>, the weights before normalization are</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{idf}(t,D) = \log\frac{1+|D|}{1+\mathrm{df}(t,D)} + 1,\]</div>
+<div class="math notranslate nohighlight">
+\[\mathrm{tfidf}(t,d,D) = \mathrm{tf}(t,d)\,\mathrm{idf}(t,D).\]</div>
+<p>A term present in every document therefore has an IDF of 1. By default, <code class="docutils literal notranslate"><span class="pre">TfidfVectorizer</span></code> then scales each nonzero document vector to unit Euclidean length. When evaluating a model, learn the vocabulary and IDF on the training documents only.</p>
+<p>We can use the same idea outside text problems: count websites visited during each session in the <a class="reference external" href="https://www.kaggle.com/c/catch-me-if-you-can-intruder-detection-through-webpage-session-tracking2">“Alice” competition</a>, or apps used by each phone owner.</p>
+<p>Bag-of-words features make a useful baseline. Another option is a <strong>word embedding</strong>: a dense vector, often with a few hundred dimensions. Examples include <a class="reference external" href="https://arxiv.org/abs/1310.4546">Word2Vec</a>, <a class="reference external" href="https://aclanthology.org/D14-1162/">GloVe</a>, and <a class="reference external" href="https://arxiv.org/abs/1607.01759">fastText</a>.</p>
+<p>Word2Vec learns from the contexts in which words appear. Words used in similar contexts tend to have similar vectors. In a classic analogy, the vector for “king” minus the vector for “man” plus the vector for “woman” may be close to the vector for “queen”. This is an approximate empirical pattern, not an identity or evidence that the model understands the words.</p>
+<p><img alt="An illustration of arithmetic with word vectors" src="https://cdn-images-1.medium.com/v2/resize:fit:800/1*K5X4N-MJKt8FGFtrTHwidg.gif" /></p>
+<p>Training embeddings from scratch often requires a large corpus. You can also start with <a class="reference external" href="https://github.com/3Top/word2vec-api#where-to-get-a-pretrained-model">pretrained vectors</a>.</p>
+<p>Similar methods are applied in other areas such as bioinformatics. An unexpected application is <a class="reference external" href="https://jaan.io/food2vec-augmented-cooking-machine-intelligence/">food2vec</a>. You can probably think of a few other fresh ideas; the concept is universal enough.</p>
+</section>
+<section id="images">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">Images</a><a class="headerlink" href="#images" title="Link to this heading">#</a></h3>
+<p>Before deep learning became popular, image feature extraction was a field of its own. Practitioners designed features to detect corners, edges, and color distributions. <a class="reference external" href="https://en.wikipedia.org/wiki/Haar-like_feature">Haar-like features</a>, for example, compare intensities in neighboring rectangular regions. Convolutional networks also detect local patterns, but learn their filters from data. For classical approaches see <a class="reference external" href="https://scikit-image.org/docs/stable/api/skimage.feature.html">scikit-image</a>.</p>
+<p>You don’t have to train a convolutional network from scratch. For <em>feature extraction</em>, remove the original classification head and use the output of the pretrained network as input to another classifier. For <em>fine-tuning</em>, train a new head for your task and update some or all of the pretrained layers as well.</p>
+<p><strong>Optional example: extracting an image embedding with ResNet50.</strong> This example requires <a class="reference external" href="https://keras.io/api/applications/">Keras</a>, a compatible backend, and pretrained ImageNet weights (downloaded on first use). These are not part of the course environment, so the book doesn’t execute this block. We’ll use the floor plan shown below. For a new task, choose training images similar to the ones you expect to encounter.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">keras.applications.resnet50</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResNet50</span><span class="p">,</span> <span class="n">preprocess_input</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">keras.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">img_to_array</span><span class="p">,</span> <span class="n">load_img</span>
+
+<span class="c1"># Drop the classification head and average each feature map over its spatial axes.</span>
+<span class="n">resnet</span> <span class="o">=</span> <span class="n">ResNet50</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="s2">"imagenet"</span><span class="p">,</span> <span class="n">include_top</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">pooling</span><span class="o">=</span><span class="s2">"avg"</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">load_img</span><span class="p">(</span><span class="s2">"../../_static/img/topic6_apartment_plan.jpg"</span><span class="p">,</span> <span class="n">target_size</span><span class="o">=</span><span class="p">(</span><span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">))</span>
+
+<span class="c1"># Add a batch dimension: (batch_size, height, width, channels).</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">img_to_array</span><span class="p">(</span><span class="n">img</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">resnet</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">preprocess_input</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">features</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (1, 2048): one feature vector for this image</span>
+</pre></div>
+</div>
+<img src="https://cdn-images-1.medium.com/v2/resize:fit:800/1*Iw_cKFwLkTVO2SPrOZU2rQ.png" alt="Replacing a pretrained network’s output layer for a new classification task" style="width: 60%;">
+<p><em>Here’s a classifier trained on one dataset and adapted for a different one by “detaching” the last layer and adding a new one instead.</em></p>
+<p>Handcrafted features are still useful. When predicting the popularity of a rental listing, we might hypothesize that brighter apartments attract more attention. The <a class="reference external" href="https://pillow.readthedocs.io/en/stable/reference/ImageStat.html">mean grayscale pixel value</a> of a photo is one rough proxy for brightness, although exposure settings also affect it.</p>
+<p>For text in an image, try optical character recognition (OCR) with <a class="reference external" href="https://github.com/madmaze/pytesseract">pytesseract</a>. These examples require the Tesseract executable and English language data on your system.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pytesseract</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+
+<span class="c1"># Read the text in the bag-of-words diagram above.</span>
+<span class="n">image_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../../_static/img"</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">image_dir</span> <span class="o">/</span> <span class="s2">"topic6_bag_of_words.png"</span><span class="p">)</span> <span class="k">as</span> <span class="n">img</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">pytesseract</span><span class="o">.</span><span class="n">image_to_string</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>~ his 1S now you get ants. —
+tokenizer
+
+. . v
+['this','is','how','you','get', ‘ants']
+
+Build a vocabulary over all docum
+
+v
+['aardvak','amsterdam','ants', ...'you','your', ‘zyxst']
+Sparse matrix encoding
+v
+aardvak ants get you zyxst
+
+{O, ..., 0,1, 0,...,0,1,0,..., 0, 1, 0, ....,0]
+</pre></div>
+</div>
+</div>
+</div>
+<p>Let’s see how well OCR handles a more challenging image: a floor plan with labels, lines, and symbols.</p>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../../_images/topic6_apartment_plan.jpg"><img alt="Apartment floor plan with room names and dimensions" src="../../_images/topic6_apartment_plan.jpg" style="width: 444px;" />
+</a>
+</figure>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">image_dir</span> <span class="o">/</span> <span class="s2">"topic6_apartment_plan.jpg"</span><span class="p">)</span> <span class="k">as</span> <span class="n">img</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">pytesseract</span><span class="o">.</span><span class="n">image_to_string</span><span class="p">(</span><span class="n">img</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>‘BEDROOM
+1exI2
+
+DINING AREA
+11" 100"
+
+uvinc Room
+120" 182"
+
+KITCHEN
+102" x T10"
+
+x1t0"
+</pre></div>
+</div>
+</div>
+</div>
+<p>Compare the output with the floor plan. OCR may pick up room names but misread the dimensions. Review the errors before relying on the extracted features.</p>
+<p>Images may also contain EXIF metadata such as the camera model, resolution, flash settings, GPS coordinates, and editing software. These fields can be useful without any pixel analysis, but may be missing or sensitive.</p>
+</section>
+<section id="geospatial-data">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">Geospatial data</a><a class="headerlink" href="#geospatial-data" title="Link to this heading">#</a></h3>
+<p>Geospatial data often comes as addresses or pairs of coordinates (latitude, longitude). <em>Geocoding</em> maps an address to coordinates, while <em>reverse geocoding</em> finds an address or place near a point. The two operations are not exact inverses. Services such as Google Maps and OpenStreetMap’s Nominatim differ in coverage and accuracy. Libraries like <a class="reference external" href="https://github.com/geopy/geopy">geopy</a> provide a common interface to these services.</p>
+<p>For large datasets, remote requests can be slow or subject to usage limits. You might host your own geocoder. If a nearby town or city is enough, <code class="docutils literal notranslate"><span class="pre">reverse_geocoder</span></code> can look up places offline. It uses a nearest-neighbor search on latitude and longitude, not a street address lookup. Here are the first two results:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">reverse_geocoder</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">revgc</span>
+
+<span class="c1"># Load the bundled city database once and close the file after reading it.</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">revgc</span><span class="o">.</span><span class="n">rel_path</span><span class="p">(</span><span class="n">revgc</span><span class="o">.</span><span class="n">RG_FILE</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">cities</span><span class="p">:</span>
+    <span class="n">geocoder</span> <span class="o">=</span> <span class="n">revgc</span><span class="o">.</span><span class="n">RGeocoder</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="n">cities</span><span class="p">)</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="n">geocoder</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">latitude</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">longitude</span><span class="p">)))</span>
+<span class="n">pprint</span><span class="p">(</span><span class="n">results</span><span class="p">[:</span><span class="mi">2</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[{'admin1': 'New York',
+  'admin2': 'Queens County',
+  'cc': 'US',
+  'lat': '40.74482',
+  'lon': '-73.94875',
+  'name': 'Long Island City'},
+ {'admin1': 'New York',
+  'admin2': 'Queens County',
+  'cc': 'US',
+  'lat': '40.74482',
+  'lon': '-73.94875',
+  'name': 'Long Island City'}]
+</pre></div>
+</div>
+</div>
+</div>
+<p>Look out for typos in addresses and implausible coordinates. GPS measurements can be unreliable in tunnels or between tall buildings. Wi-Fi positioning can also produce apparent jumps: if an access point moves, a database may still associate it with its old location. Even a precise-looking pair of coordinates can be a placeholder; for example, <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code> is not a plausible location for a New York apartment.</p>
+<p>Here’s where domain knowledge comes in. For a rental listing, you might consider the distance to the nearest subway stop or grocery store, the number of stories in the building, or the number of ATMs nearby. Outside a city, elevation might be more useful.</p>
+<p>If two points are connected by a route, consider road distance, the number of turns, traffic lights, junctions, or bridges. In one of my own tasks, I used a feature called “road complexity”: the road distance divided by the great-circle distance between the endpoints. Use the same units for both distances and handle coincident endpoints separately to avoid division by zero.</p>
+</section>
+<section id="date-and-time">
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">Date and time</a><a class="headerlink" href="#date-and-time" title="Link to this heading">#</a></h3>
+<p>You would think that date and time are standardized because of their prevalence, but, nevertheless, some pitfalls remain.</p>
+<p>Let’s start with the day of the week. Pandas numbers weekdays from Monday (0) to Sunday (6). We can one-hot encode these values if we want seven indicator columns. Here we keep the day number and add a separate binary feature for Saturday and Sunday.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s2">"dow"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"created"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">day_of_week</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"is_weekend"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"dow"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Some tasks may require additional calendar features. For example, cash withdrawals can be linked to a pay day; the purchase of a metro card, to the beginning of the month. In general, when working with time series data, it is a good idea to have a calendar with public holidays, abnormal weather conditions, and other important events.</p>
+<blockquote>
+<div><p>Q: What do Chinese New Year, the New York marathon, and the Trump inauguration have in common?</p>
+</div></blockquote>
+<blockquote>
+<div><p>A: They all need to be put on the calendar of potential anomalies.</p>
+</div></blockquote>
+<p>The hour of the day is <strong>cyclic</strong>. With a numeric encoding, 23:00 and 00:00 are 23 units apart, even though midnight is only an hour away. One-hot encoding treats every pair of different hours as equally far apart. Neither captures how close 23:00 is to midnight.</p>
+<p>Instead, we can place each hour on a circle and use the two coordinates as features.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">make_harmonic_features</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">24</span><span class="p">):</span>
+    <span class="n">angle</span> <span class="o">=</span> <span class="n">value</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">period</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>This transformation preserves cyclic proximity, not the original distances. For a shortest time gap of <span class="math notranslate nohighlight">\(\Delta\)</span> hours on a 24-hour clock, the Euclidean distance on the unit circle is <span class="math notranslate nohighlight">\(2\sin(\pi\Delta/24)\)</span>. The two-hour gaps from 23:00 to 01:00 and from 09:00 to 11:00 give the same distance. A 12-hour gap gives the maximum distance of 2.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">euclidean</span><span class="p">(</span><span class="n">make_harmonic_features</span><span class="p">(</span><span class="mi">23</span><span class="p">),</span> <span class="n">make_harmonic_features</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(0.5176380902050424)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">euclidean</span><span class="p">(</span><span class="n">make_harmonic_features</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">make_harmonic_features</span><span class="p">(</span><span class="mi">11</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(0.5176380902050414)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">euclidean</span><span class="p">(</span><span class="n">make_harmonic_features</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">make_harmonic_features</span><span class="p">(</span><span class="mi">21</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(2.0)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The choice of encoding can matter for distance-based methods such as k-nearest neighbors and k-means. Compare encodings on validation data to see whether they help with your task.</p>
+</section>
+<section id="time-series-web-etc">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">Time series, web, etc.</a><a class="headerlink" href="#time-series-web-etc" title="Link to this heading">#</a></h3>
+<p>For time series, <a class="reference external" href="https://github.com/blue-yonder/tsfresh">tsfresh</a> can generate many features automatically. When forecasting, compute features from observations available at the time of prediction, not from the entire series.</p>
+<p>With web data, a user-agent string may tell us about the operating system, device type, and browser. Here is an example:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">user_agents</span>
+
+<span class="n">ua</span> <span class="o">=</span> <span class="s2">"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Ubuntu Chromium/56.0.2924.76 Chrome/56.0.2924.76 Safari/537.36"</span>
+<span class="n">ua</span> <span class="o">=</span> <span class="n">user_agents</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">ua</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Is a bot? "</span><span class="p">,</span> <span class="n">ua</span><span class="o">.</span><span class="n">is_bot</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Is mobile? "</span><span class="p">,</span> <span class="n">ua</span><span class="o">.</span><span class="n">is_mobile</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Is PC? "</span><span class="p">,</span> <span class="n">ua</span><span class="o">.</span><span class="n">is_pc</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"OS Family: "</span><span class="p">,</span> <span class="n">ua</span><span class="o">.</span><span class="n">os</span><span class="o">.</span><span class="n">family</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"OS Version: "</span><span class="p">,</span> <span class="n">ua</span><span class="o">.</span><span class="n">os</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Browser Family: "</span><span class="p">,</span> <span class="n">ua</span><span class="o">.</span><span class="n">browser</span><span class="o">.</span><span class="n">family</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Browser Version: "</span><span class="p">,</span> <span class="n">ua</span><span class="o">.</span><span class="n">browser</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Is a bot?  False
+Is mobile?  False
+Is PC?  True
+OS Family:  Ubuntu
+OS Version:  ()
+Browser Family:  Chromium
+Browser Version:  (56, 0, 2924)
+</pre></div>
+</div>
+</div>
+</div>
+<p>A feature you might try is the gap between the reported browser version and the latest release <strong>at the time of the session</strong>. A large gap might reflect delayed updates, but user-agent strings can also be incomplete or inaccurate.</p>
+<p>Other possible features include the referrer and the <a class="reference external" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language">Accept-Language header</a>. Where privacy rules permit, an IP address may give a rough indication of location or provider. These estimates can be wrong because of proxies, travel, or outdated databases. A mismatch between language and apparent location is not evidence of suspicious behavior.</p>
+</section>
+</section>
+<section id="feature-transformations">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Feature transformations</a><a class="headerlink" href="#feature-transformations" title="Link to this heading">#</a></h2>
+<section id="normalization-and-changing-distribution">
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">Normalization and changing distribution</a><a class="headerlink" href="#normalization-and-changing-distribution" title="Link to this heading">#</a></h3>
+<p>A strictly increasing transformation preserves the order of feature values. For a decision tree that considers every possible split on one feature at a time, the same partitions of the training data remain available. This helps explain why trees and tree ensembles usually need little scaling. Rounding, approximate splits, and the placement of thresholds between training values can still affect predictions.</p>
+<p>A nonlinear transformation such as <code class="docutils literal notranslate"><span class="pre">np.log</span></code> can compress a long right tail or make a relationship more nearly linear. It cannot recover a number that has already overflowed to infinity. Nor do <a class="reference internal" href="../topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html#topic04-part1"><span class="std std-ref">linear models</span></a> generally require normally distributed features. For example, a normality assumption used in classical linear regression inference concerns the errors conditional on the features.</p>
+<p>Scale matters for <a class="reference internal" href="../topic03/topic03_decision_trees_kNN.html#topic03"><span class="std std-ref">k-nearest neighbors</span></a>. Suppose we want to predict the cost of an apartment from its distance to the city center and its number of rooms. The distance can be thousands of meters, whereas the number of rooms rarely exceeds five. Without scaling, a difference of just ten meters could outweigh a difference of several rooms in the Euclidean distance.</p>
+<p>A common solution is <strong>standardization</strong> (z-score normalization). For a nonconstant feature with training mean <span class="math notranslate nohighlight">\(\mu\)</span> and training standard deviation <span class="math notranslate nohighlight">\(\sigma\)</span>, compute</p>
+<div class="math notranslate nohighlight">
+\[ \large z= \frac{x-\mu}{\sigma} \]</div>
+<p>Fit the scaler on the training set and use the same mean and standard deviation for new observations. Standardization changes the center and scale, not the shape of the distribution. To see this, compare the Shapiro–Wilk normality test before and after scaling a sample from a skewed beta distribution.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">beta</span><span class="p">,</span> <span class="n">shapiro</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">beta</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">rvs</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">shapiro</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>ShapiroResult(statistic=np.float64(0.8729670552200438), pvalue=np.float64(9.399955810093828e-28))
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">shapiro</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>ShapiroResult(statistic=np.float64(0.8729670552200439), pvalue=np.float64(9.399955810094233e-28))
+</pre></div>
+</div>
+</div>
+</div>
+<p>Both p-values are far below 0.05, so at the 5% significance level we reject the null hypothesis of normality in both cases.</p>
+<p>Standardization is <strong>sensitive to outliers</strong>. In the next example, 100 pulls up the mean and inflates the standard deviation, squeezing the other standardized values into a narrow interval. Compare the output of <code class="docutils literal notranslate"><span class="pre">StandardScaler</span></code> with the formula above:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([[-0.31922662],
+       [-0.31922662],
+       [-0.35434155],
+       [-0.38945648],
+       [-0.28411169],
+       [-0.31922662],
+       [-0.28411169],
+       [-0.24899676],
+       [-0.42457141],
+       [-0.21388184],
+       [ 3.15715128]])
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">data</span> <span class="o">-</span> <span class="n">data</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([[-0.31922662],
+       [-0.31922662],
+       [-0.35434155],
+       [-0.38945648],
+       [-0.28411169],
+       [-0.31922662],
+       [-0.28411169],
+       [-0.24899676],
+       [-0.42457141],
+       [-0.21388184],
+       [ 3.15715128]])
+</pre></div>
+</div>
+</div>
+</div>
+<p>Another option is <strong>min-max scaling</strong>. By default, it maps the minimum and maximum of a nonconstant training feature to 0 and 1, respectively. New observations can fall outside <span class="math notranslate nohighlight">\([0, 1]\)</span> if they lie beyond the training range.</p>
+<div class="math notranslate nohighlight">
+\[ \large X_{norm}=\frac{X-X_{min}}{X_{max}-X_{min}} \]</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">MinMaxScaler</span>
+
+<span class="n">MinMaxScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([[0.02941176],
+       [0.02941176],
+       [0.01960784],
+       [0.00980392],
+       [0.03921569],
+       [0.02941176],
+       [0.03921569],
+       [0.04901961],
+       [0.        ],
+       [0.05882353],
+       [1.        ]])
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">data</span> <span class="o">-</span> <span class="n">data</span><span class="o">.</span><span class="n">min</span><span class="p">())</span> <span class="o">/</span> <span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="n">data</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([[0.02941176],
+       [0.02941176],
+       [0.01960784],
+       [0.00980392],
+       [0.03921569],
+       [0.02941176],
+       [0.03921569],
+       [0.04901961],
+       [0.        ],
+       [0.05882353],
+       [1.        ]])
+</pre></div>
+</div>
+</div>
+</div>
+<p>Notice how 100 stretches the range here too: all the other values are mapped into the bottom 6% of the interval. If outliers are a concern, consider a <code class="docutils literal notranslate"><span class="pre">RobustScaler</span></code>, which uses the median and interquartile range. Min-max scaling is useful when a particular range matters, for instance mapping image intensities to the interval <span class="math notranslate nohighlight">\([0, 255]\)</span> for display.</p>
+<p>A nonlinear transformation can change the shape of the distribution. For example, the logarithm of a <a class="reference external" href="https://en.wikipedia.org/wiki/Log-normal_distribution">lognormally distributed</a> variable is normally distributed.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">lognorm</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">lognorm</span><span class="p">(</span><span class="n">s</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">rvs</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">shapiro</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>ShapiroResult(statistic=np.float64(0.49978706492498853), pvalue=np.float64(2.2562388914823323e-46))
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">shapiro</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>ShapiroResult(statistic=np.float64(0.998245651692931), pvalue=np.float64(0.401098677342041))
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here the p-value rises to about 0.40 after taking logs. We no longer reject normality at the 5% level. That alone does not prove that a distribution is normal.</p>
+<p>Salaries and prices are examples of positive quantities that may have long right tails. A log transform can help even if the distribution is not exactly lognormal. For real-valued output, <code class="docutils literal notranslate"><span class="pre">np.log(x)</span></code> needs positive inputs. For nonnegative counts that include zeros, try <code class="docutils literal notranslate"><span class="pre">np.log1p(x)</span></code>. Other options include the <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.boxcox.html">Box–Cox transformation</a> (the logarithm is a special case) and the <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.yeojohnson.html">Yeo–Johnson transformation</a>, which also works with zero and negative values.</p>
+<p>A <a class="reference external" href="https://en.wikipedia.org/wiki/Q%E2%80%93Q_plot">normal Q–Q plot</a> compares sample quantiles with the corresponding theoretical quantiles of a normal distribution. For a roughly normal sample, the points should fall close to a straight line. Compare these plots of a more strongly skewed lognormal sample before and after a log transformation:</p>
+<figure class="align-default" id="qq-lognorm">
+<img alt="Q–Q plot curving sharply upward in the right tail" src="../../_images/topic6_qq_lognorm.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 1 </span><span class="caption-text">Normal Q–Q plot for a lognormal sample.</span><a class="headerlink" href="#qq-lognorm" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="qq-log">
+<img alt="Q–Q plot with points close to a straight line after the log transformation" src="../../_images/topic6_qq_log.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Normal Q–Q plot for the same sample after taking logarithms.</span><a class="headerlink" href="#qq-log" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Now let’s look at the RentHop prices. For clarity, we’ll keep only prices above 500 and at most 20,000. This is an exploratory plot, not a training step. In each plot <code class="docutils literal notranslate"><span class="pre">fit=True</span></code> standardizes the sample for comparison with the standard normal distribution, and <code class="docutils literal notranslate"><span class="pre">line=&quot;45&quot;</span></code> adds a diagonal reference line.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">statsmodels.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sm</span>
+
+<span class="n">price</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">df</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">500</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">20_000</span><span class="p">),</span> <span class="s2">"price"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">price_log</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">price</span><span class="p">)</span>
+<span class="n">price_mm</span> <span class="o">=</span> <span class="n">MinMaxScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="n">price_z</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Original prices:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sm</span><span class="o">.</span><span class="n">qqplot</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">fit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">line</span><span class="o">=</span><span class="s2">"45"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/8273131496c47ba7e47685b299072d7d7e19b2f09c43830e1b192442a6c85b61.png" src="../../_images/8273131496c47ba7e47685b299072d7d7e19b2f09c43830e1b192442a6c85b61.png" />
+</div>
+</div>
+<p>After <code class="docutils literal notranslate"><span class="pre">StandardScaler</span></code>, the shape is unchanged:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sm</span><span class="o">.</span><span class="n">qqplot</span><span class="p">(</span><span class="n">price_z</span><span class="p">,</span> <span class="n">fit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">line</span><span class="o">=</span><span class="s2">"45"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/8273131496c47ba7e47685b299072d7d7e19b2f09c43830e1b192442a6c85b61.png" src="../../_images/8273131496c47ba7e47685b299072d7d7e19b2f09c43830e1b192442a6c85b61.png" />
+</div>
+</div>
+<p>After <code class="docutils literal notranslate"><span class="pre">MinMaxScaler</span></code>, the shape is also unchanged:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sm</span><span class="o">.</span><span class="n">qqplot</span><span class="p">(</span><span class="n">price_mm</span><span class="p">,</span> <span class="n">fit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">line</span><span class="o">=</span><span class="s2">"45"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/8273131496c47ba7e47685b299072d7d7e19b2f09c43830e1b192442a6c85b61.png" src="../../_images/8273131496c47ba7e47685b299072d7d7e19b2f09c43830e1b192442a6c85b61.png" />
+</div>
+</div>
+<p>After taking logs, the points are closer to the diagonal, but departures remain:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sm</span><span class="o">.</span><span class="n">qqplot</span><span class="p">(</span><span class="n">price_log</span><span class="p">,</span> <span class="n">fit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">line</span><span class="o">=</span><span class="s2">"45"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/471e68041efa79fbbd9e1e4e178abdf36f58e99c278c9fe5fc6ab5bc39b41d52.png" src="../../_images/471e68041efa79fbbd9e1e4e178abdf36f58e99c278c9fe5fc6ab5bc39b41d52.png" />
+</div>
+</div>
+<p>A straighter Q–Q plot does not guarantee a better model. To choose between transformations, compare performance on validation data.</p>
+</section>
+<section id="interactions">
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">Interactions</a><a class="headerlink" href="#interactions" title="Link to this heading">#</a></h3>
+<p>We can also combine features using domain knowledge. In the rental listing problem, the price per bedroom might be more informative than the total price alone. Some listings are studios with zero bedrooms. To avoid dividing by zero, we’ll count those as half a bedroom. This is a modeling choice, not a literal room count.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rooms</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"bedrooms"</span><span class="p">]</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"price_per_bedroom"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span> <span class="o">/</span> <span class="n">rooms</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>When there are few features we can generate interactions systematically, then use feature selection to weed out unnecessary terms. For example, <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.PolynomialFeatures.html">PolynomialFeatures</a> can add products such as <span class="math notranslate nohighlight">\(x_1 x_2\)</span> to a linear model. This lets the effect of one feature depend on another. The number of terms grows quickly with the number of features and the polynomial degree.</p>
+</section>
+<section id="filling-in-the-missing-values">
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">Filling in the missing values</a><a class="headerlink" href="#filling-in-the-missing-values" title="Link to this heading">#</a></h3>
+<p>Some estimators handle missing values directly; others require complete inputs. Before filling gaps, check which values are missing and why. A missing value may signal a data processing error or carry information of its own. For example, a missing bedroom count does not necessarily mean the listing is a studio.</p>
+<p>Options include:</p>
+<ul class="simple">
+<li><p>Use a separate category such as <code class="docutils literal notranslate"><span class="pre">&quot;missing&quot;</span></code> for a categorical variable.</p></li>
+<li><p>Fill numeric gaps with the training mean or median, or categorical gaps with the training mode.</p></li>
+<li><p>Add a binary missingness indicator. An out-of-range sentinel can also let a tree isolate missing values, but may distort distances or linear relationships.</p></li>
+<li><p>For ordered data, carry forward the last known observation when appropriate. In a forecast, never fill a gap with a future observation that wouldn’t be available at prediction time.</p></li>
+</ul>
+<p>Use <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.fillna.html">pandas.DataFrame.fillna</a> for a specified fill value or <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.impute.SimpleImputer.html">sklearn.impute.SimpleImputer</a> to learn fill values within a pipeline. Fitting the imputer on each training fold keeps validation data out of those estimates.</p>
+</section>
+</section>
+<section id="feature-selection">
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">Feature selection</a><a class="headerlink" href="#feature-selection" title="Link to this heading">#</a></h2>
+<p>Why get rid of features? First, hundreds of unnecessary features can be expensive to collect, store, and process. Second, some models pick up spurious patterns in noisy features and overfit.</p>
+<section id="statistical-approaches">
+<h3><a class="toc-backref" href="#id14" role="doc-backlink">Statistical approaches</a><a class="headerlink" href="#statistical-approaches" title="Link to this heading">#</a></h3>
+<p>A feature that is constant across the training set cannot distinguish those observations. <code class="docutils literal notranslate"><span class="pre">VarianceThreshold</span></code> keeps features with variance <strong>strictly above</strong> a chosen threshold (zero by default). A larger threshold can remove nearly constant features, but low variance does not imply low predictive value: a rare event may be highly informative. Variance also depends on the units of measurement.</p>
+<p>Let’s see how many columns survive three thresholds on the same synthetic dataset:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_classification</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">VarianceThreshold</span>
+
+<span class="n">x_data_generated</span><span class="p">,</span> <span class="n">y_data_generated</span> <span class="o">=</span> <span class="n">make_classification</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">x_data_generated</span><span class="o">.</span><span class="n">shape</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(100, 20)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">VarianceThreshold</span><span class="p">(</span><span class="mf">0.7</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">x_data_generated</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(100, 19)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">VarianceThreshold</span><span class="p">(</span><span class="mf">0.8</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">x_data_generated</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(100, 19)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">VarianceThreshold</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">x_data_generated</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(100, 16)
+</pre></div>
+</div>
+</div>
+</div>
+<p>We start with 20 features. Thresholds of 0.7 and 0.8 each keep 19; a threshold of 0.9 keeps 16. These counts describe the full sample only.</p>
+<p>A <a class="reference external" href="https://scikit-learn.org/stable/modules/feature_selection.html#univariate-feature-selection">univariate statistical filter</a> can also use the labels. <code class="docutils literal notranslate"><span class="pre">SelectKBest(f_classif,</span> <span class="pre">k=5)</span></code> keeps the five features with the highest ANOVA F-statistics, comparing variation between classes with variation within classes. It evaluates features individually, so it can miss interactions.</p>
+<p>Let’s compare these selectors with logistic regression on all features. <strong>Fit the selector inside each training fold</strong> using a pipeline. Ranking features on the full dataset would let validation labels influence selection. Even a variance filter should estimate variances on training rows only.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelectKBest</span><span class="p">,</span> <span class="n">f_classif</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_val_score</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mean_log_loss</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span>
+        <span class="n">model</span><span class="p">,</span> <span class="n">x_data_generated</span><span class="p">,</span> <span class="n">y_data_generated</span><span class="p">,</span> <span class="n">scoring</span><span class="o">=</span><span class="s2">"neg_log_loss"</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">scores</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Scikit-learn maximizes scores, so <code class="docutils literal notranslate"><span class="pre">neg_log_loss</span></code> returns the negative of the loss. We reverse the sign to report mean log loss across the same five folds. <strong>Lower is better.</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">logit</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">solver</span><span class="o">=</span><span class="s2">"lbfgs"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mean_log_loss</span><span class="p">(</span><span class="n">logit</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(0.14386531116258755)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mean_log_loss</span><span class="p">(</span><span class="n">make_pipeline</span><span class="p">(</span><span class="n">SelectKBest</span><span class="p">(</span><span class="n">f_classif</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span> <span class="n">logit</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(0.12576443438473744)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mean_log_loss</span><span class="p">(</span><span class="n">make_pipeline</span><span class="p">(</span><span class="n">VarianceThreshold</span><span class="p">(</span><span class="mf">0.9</span><span class="p">),</span> <span class="n">logit</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>np.float64(0.13965793382859193)
+</pre></div>
+</div>
+</div>
+</div>
+<p>On this synthetic sample, both filters improve on the baseline (about 0.144). The five-feature model scores about 0.126 and the variance filter about 0.140. These small differences need not hold for other samples.</p>
+</section>
+<section id="selection-by-modeling">
+<h3><a class="toc-backref" href="#id15" role="doc-backlink">Selection by modeling</a><a class="headerlink" href="#selection-by-modeling" title="Link to this heading">#</a></h3>
+<p>Another approach is to rank features using a fitted model. A <a class="reference internal" href="../topic05/topic5_part2_random_forest.html#topic05-part2"><span class="std std-ref">random forest</span></a> provides feature importances. An L1-regularized linear model can shrink some coefficients to zero. Importance depends on the fitted model: a feature that looks unimportant to a simple model may still be valuable to a more complex one.</p>
+<p>Here <code class="docutils literal notranslate"><span class="pre">SelectFromModel</span></code> keeps features whose importance in a random forest is at least the mean importance. The forest is fitted separately inside each training fold. Compare logistic regression, the forest itself, and logistic regression with forest-based selection:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelectFromModel</span>
+
+<span class="n">rf</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">pipe</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SelectFromModel</span><span class="p">(</span><span class="n">rf</span><span class="p">),</span> <span class="n">logit</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Logistic regression:"</span><span class="p">,</span> <span class="n">mean_log_loss</span><span class="p">(</span><span class="n">logit</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Random forest:"</span><span class="p">,</span> <span class="n">mean_log_loss</span><span class="p">(</span><span class="n">rf</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Logistic regression with selection:"</span><span class="p">,</span> <span class="n">mean_log_loss</span><span class="p">(</span><span class="n">pipe</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Logistic regression: 0.14386531116258755
+Random forest: 0.19042398084844722
+Logistic regression with selection: 0.1265539336369222
+</pre></div>
+</div>
+</div>
+</div>
+<p>Does selection still help if we standardize the features first?</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pipe1</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">SelectFromModel</span><span class="p">(</span><span class="n">rf</span><span class="p">),</span> <span class="n">logit</span><span class="p">)</span>
+<span class="n">pipe2</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">logit</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Scaled logistic regression with selection:"</span><span class="p">,</span> <span class="n">mean_log_loss</span><span class="p">(</span><span class="n">pipe1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Scaled logistic regression:"</span><span class="p">,</span> <span class="n">mean_log_loss</span><span class="p">(</span><span class="n">pipe2</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Scaled logistic regression with selection: 0.13493587437744825
+Scaled logistic regression: 0.1564046676197639
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here selection still lowers the mean log loss, from about 0.156 to 0.135. Scaling alone did not help. On other datasets, discarding features may make performance worse.</p>
+</section>
+<section id="grid-search">
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">Grid search</a><a class="headerlink" href="#grid-search" title="Link to this heading">#</a></h3>
+<p><a class="reference external" href="https://rasbt.github.io/mlxtend/user_guide/feature_selection/ExhaustiveFeatureSelector/">Exhaustive feature selection</a> evaluates every candidate subset using the same validation scheme. With <span class="math notranslate nohighlight">\(p\)</span> features there are <span class="math notranslate nohighlight">\(2^p-1\)</span> nonempty subsets. The best validation score need not generalize: searching many subsets increases the chance of finding one that looks good by accident.</p>
+<p><a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.SequentialFeatureSelector.html">Sequential feature selection</a> reduces the search cost. <em>Forward selection</em> starts with no features and adds the feature that gives the best score at each step. <em>Backward selection</em> starts with all features and removes the feature whose removal gives the best score. Stop at a chosen number of features or when improvement falls below a specified tolerance. These greedy searches can miss the best subset because they don’t revisit earlier choices.</p>
+<p>Let’s use backward selection to retain three features. The result lists zero-based column indices. The selector uses five-fold cross-validation to compare candidate subsets; this is not an independent estimate of the final model’s performance.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">SequentialFeatureSelector</span>
+
+<span class="n">selector</span> <span class="o">=</span> <span class="n">SequentialFeatureSelector</span><span class="p">(</span>
+    <span class="n">logit</span><span class="p">,</span> <span class="n">n_features_to_select</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">"backward"</span><span class="p">,</span> <span class="n">scoring</span><span class="o">=</span><span class="s2">"neg_log_loss"</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span>
+<span class="p">)</span>
+<span class="n">selector</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_data_generated</span><span class="p">,</span> <span class="n">y_data_generated</span><span class="p">)</span>
+<span class="n">selector</span><span class="o">.</span><span class="n">get_support</span><span class="p">(</span><span class="n">indices</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([1, 4, 7])
+</pre></div>
+</div>
+</div>
+</div>
+<p>To estimate performance, reserve a test set before selection or put the entire selection procedure inside an outer cross-validation loop. For another practical example, see this <a class="reference external" href="https://www.kaggle.com/code/arsenyinfo/easy-feature-selection-pipeline-0-55-at-lb">Kaggle Notebook</a>.</p>
+</section>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./book/topic06"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="topic06_intro.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Topic 6. Feature Engineering and Feature Selection</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="demo_assignment06.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Assignment 6 (demo). Beating baselines in a competition</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#article-outline">Article outline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-extraction">Feature Extraction</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#texts">Texts</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#images">Images</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#geospatial-data">Geospatial data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#date-and-time">Date and time</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-series-web-etc">Time series, web, etc.</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-transformations">Feature transformations</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#normalization-and-changing-distribution">Normalization and changing distribution</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#interactions">Interactions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#filling-in-the-missing-values">Filling in the missing values</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-selection">Feature selection</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#statistical-approaches">Statistical approaches</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#selection-by-modeling">Selection by modeling</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grid-search">Grid search</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yury Kashnitsky (yorko)
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2027.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
