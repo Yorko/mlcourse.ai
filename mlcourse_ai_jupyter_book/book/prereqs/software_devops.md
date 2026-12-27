@@ -14,6 +14,7 @@ Here we cover:
 - [Jupyter Notebooks](jupyter-notebooks)
 - [Jupyter Book](jupyter-book)
 
+(git-bash-and-all)=
 ### Git, bash, and all
 
 Apart from installing the environment, it's highly recommended that you familiarize yourself with `git`, GitHub and `bash`. [Learn git branching](https://learngitbranching.js.org/) and [GitHowTo](https://githowto.com/) are nice interactive tutorials to grasp the basics of git.
@@ -21,6 +22,7 @@ Apart from installing the environment, it's highly recommended that you familiar
 As for `bash`, it's just very rewarding to be familiar with UNIX OS and command-line utils like `wc`, `cat`, `sed`, `sort`, etc. These utilities have been constantly optimized throughout several decades of UNIX existence, and many basic operations can be done with these `bash` utils very efficiently: counting the number of lines in a file, replacing an expression with another one for all files in a folder, etc.
 
 
+(setting-the-environment)=
 ### Setting the environment
 
 You've got several alternatives to set up your learning environment:
@@ -56,7 +58,7 @@ or via pip (on Windows, macOS, and Linux):
 pip install uv
 ```
 
-Installing dependencies from the [uv.lock](uv.lock) file:
+Installing dependencies from the [uv.lock](https://github.com/Yorko/mlcourse.ai/blob/main/uv.lock) file:
 
 ```shell
 uv sync
@@ -65,6 +67,7 @@ uv sync
 This will install the required packages. For the rest, please refer to [uv docs](https://docs.astral.sh/uv/getting-started/first-steps/).
 
 
+(jupyter-notebooks)=
 ### Jupyter Notebooks
 
 The recommended way of working with course materials is running Jupyter notebooks. If new to this, take a look at [jupyter.org](http://jupyter.org/). In a nutshell, this is a way of mixing code, graphics, MarkDown, latex, etc. in a single development environment. Perfect for sharing your work/ideas, for prototyping and for working with educative materials.
@@ -81,6 +84,7 @@ To start working with the course materials (i.e. Jupyter notebooks):
 ```{figure} /_static/img/intro_running_jupyter.png
 ```
 
+(jupyter-book)=
 ### Jupyter Book
 
 _Note: not to be confused with Jupyter Notebooks_
