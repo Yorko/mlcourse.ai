@@ -14,34 +14,34 @@ kernelspec:
 
 # Assignment #5 (demo). Logistic Regression and Random Forest in the credit scoring problem. Solution
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="mlcourse.ai" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
+
 Author: Vitaly Radchenko. All content is distributed under the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license.
 
-
-**Same assignment as a [Kaggle Kernel](https://www.kaggle.com/kashnitsky/a5-demo-logit-and-rf-for-credit-scoring) + [solution](https://www.kaggle.com/kashnitsky/a5-demo-logit-and-rf-for-credit-scoring-sol).**
+**Same assignment as a [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/a5-demo-logit-and-rf-for-credit-scoring) + [solution](https://www.kaggle.com/code/kashnitsky/a5-demo-logit-and-rf-for-credit-scoring-sol).**
 
 In this assignment, you will build models and answer questions using data on credit scoring.
 
-Please write your code in the cells with the "Your code here" placeholder. Then, answer the questions in the [form](https://docs.google.com/forms/d/1gKt0DA4So8ohKAHZNCk58ezvg7K_tik26d9QND7WC6M/edit).
+Try the {ref}`assignment <assignment05>` before reading the solutions. Submit your answers in the [form](https://docs.google.com/forms/d/1gKt0DA4So8ohKAHZNCk58ezvg7K_tik26d9QND7WC6M/viewform).
 
 Let's start with a warm-up exercise.
 
-**Question 1.** There are 5 jurors in a courtroom. Each of them can correctly identify the guilt of the defendant with 70% probability, independent of one another. What is the probability that the jurors will jointly reach the correct verdict if the final decision is by majority vote?
+**Question 1.** Five jurors vote independently, each with a 70% probability of choosing the correct verdict. What is the probability that the majority reaches the correct verdict?
 
 1. 70.00%
 2. 83.20%
-3. 83.70%
+3. 83.69%
 4. 87.50%
 
 **Answer:** 3.
 
 **Solution:**
 
-We will use the formula for $\mu$ from the article. Since the majority of votes begin with $3$, then $m = 3, ~N = 5, ~p = 0.7$. Substitute these values into the formula to get:
+The majority needs at least three correct votes. With independent votes, the number of correct decisions follows a binomial distribution with $N=5$ and $p=0.7$:
 
-$$\large \mu = \sum_{i=3}^{5}{5 \choose i}0.7^i(1-0.7)^{5-i} = 83.70\%$$
+$$\mu = \sum_{i=3}^{5}\binom{5}{i}0.7^i(1-0.7)^{5-i} = 0.83692 \approx 83.69\%.$$
 
 Great! Let's move on to machine learning.
 
@@ -49,119 +49,57 @@ Great! Let's move on to machine learning.
 
 ### Problem
 
-Predict whether the customer will repay their credit within 90 days. This is a binary classification problem; we will assign customers into good or bad categories based on our prediction.
+Predict whether a customer will become at least 90 days past due in the next two years. This is a binary classification problem, not a prediction of when the loan will be paid off.
 
 ### Data description
 
-| Feature | Variable Type | Value Type | Description |
-|:--------|:--------------|:-----------|:------------|
-| age | Input Feature | integer | Customer age |
-| DebtRatio | Input Feature | real | Total monthly loan payments (loan, alimony, etc.) / Total monthly income percentage |
-| NumberOfTime30-59DaysPastDueNotWorse | Input Feature | integer | The number of cases when client has overdue 30-59 days (not worse) on other loans during the last 2 years |
-| NumberOfTimes90DaysLate | Input Feature | integer | Number of cases when customer had 90+dpd overdue on other credits |
-| NumberOfTime60-89DaysPastDueNotWorse | Input Feature | integer | Number of cases when customer has 60-89dpd (not worse) during the last 2 years |
-| NumberOfDependents | Input Feature | integer | The number of customer dependents |
-| SeriousDlqin2yrs | Target Variable | binary: <br>0 or 1 | Customer hasn't paid the loan debt within 90 days |
+| Variable | Role | Description |
+|:---------|:-----|:------------|
+| `age` | Feature | Customer age in years |
+| `DebtRatio` | Feature | Monthly debt payments, alimony and living expenses divided by monthly gross income |
+| `NumberOfTime30-59DaysPastDueNotWorse` | Feature | Number of times 30–59 days past due in the previous two years |
+| `NumberOfTimes90DaysLate` | Feature | Number of times at least 90 days past due |
+| `NumberOfTime60-89DaysPastDueNotWorse` | Feature | Number of times 60–89 days past due in the previous two years |
+| `MonthlyIncome` | Feature | Monthly income |
+| `NumberOfDependents` | Feature | Number of dependents, excluding the customer |
+| `SeriousDlqin2yrs` | Target | 1 for serious delinquency in the next two years, 0 otherwise |
 
-
-Let's set up our environment:
-
+Use scikit-learn 1.10 for the code below. Let's load the data and check the column types and missing values.
 
 ```{code-cell} ipython3
-# Disable warnings in Anaconda
-import warnings
-
-warnings.filterwarnings("ignore")
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-%matplotlib inline
-import matplotlib.pyplot as plt
-import seaborn as sns
-
-sns.set()
-```
-
-
-```{code-cell} ipython3
-from matplotlib import rcParams
-
-rcParams["figure.figsize"] = 11, 8
-```
-
-Let's write the function that will replace *NaN* values with the median for each column.
-
-
-```{code-cell} ipython3
-def fill_nan(table):
-    for col in table.columns:
-        table[col] = table[col].fillna(table[col].median())
-    return table
-```
-
-Now, read the data:
-
-
-```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
-# you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
-DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
-```
-
-
-```{code-cell} ipython3
+# Prefer the local copy when running from this directory in the course repository.
+DATA_PATH = "../../../data/"
+if not Path(DATA_PATH, "credit_scoring_sample.csv").is_file():
+    DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
 data = pd.read_csv(DATA_PATH + "credit_scoring_sample.csv", sep=";")
 data.head()
 ```
 
-Look at the variable types:
-
-
 ```{code-cell} ipython3
-data.dtypes
+data.info()
 ```
 
-Check the class balance:
-
-
-```{code-cell} ipython3
-ax = data["SeriousDlqin2yrs"].hist(orientation="horizontal", color="red")
-ax.set_xlabel("number_of_observations")
-ax.set_ylabel("unique_value")
-ax.set_title("Target distribution")
-
-print("Distribution of the target:")
-data["SeriousDlqin2yrs"].value_counts() / data.shape[0]
-```
-
-Separate the input variable names by excluding the target:
-
+Separate the features and target. Check the class balance before fitting a model.
 
 ```{code-cell} ipython3
-independent_columns_names = [x for x in data if x != "SeriousDlqin2yrs"]
-independent_columns_names
+X = data.drop(columns="SeriousDlqin2yrs")
+y = data["SeriousDlqin2yrs"]
+y.value_counts().sort_index().plot.bar(
+    xlabel="Serious delinquency (0 = no, 1 = yes)", ylabel="Number of customers", rot=0
+)
+y.value_counts(normalize=True)
 ```
 
-Apply the function to replace *NaN* values:
-
-
-```{code-cell} ipython3
-table = fill_nan(data)
-```
-
-Separate the target variable and input features:
-
-
-```{code-cell} ipython3
-X = table[independent_columns_names]
-y = table["SeriousDlqin2yrs"]
-```
+All three late-payment columns contain unusually large counts (96 and 98). We'll keep the supplied data unchanged for reproducibility; in real work, check the meaning of these values with the data provider. We'll impute missing feature values using medians learned **inside each training fold**, not on the full dataset before validation.
 
 ## Bootstrapping
 
-**Question 2.** Make an interval estimate of the average age for the customers who delayed repayment with a 90% confidence level. Use the example from the article for reference. Also, use `np.random.seed(0)` as it was done in the article. What is the resulting interval estimate?
+**Question 2.** Estimate a 90% percentile bootstrap confidence interval for the mean age of customers with `SeriousDlqin2yrs == 1`. Follow the {ref}`bagging article <topic05_part1>`: set `np.random.seed(0)`, draw 1,000 samples of the same size with replacement using `np.random.randint`, and take the 5th and 95th percentiles of the sample means. Which interval do you get, in years?
 
 1. 52.59 – 52.86
 2. 45.71 – 46.13
@@ -171,7 +109,6 @@ y = table["SeriousDlqin2yrs"]
 **Answer:** 2.
 
 **Solution:**
-
 
 ```{code-cell} ipython3
 def get_bootstrap_samples(data, n_samples):
@@ -187,53 +124,45 @@ def stat_intervals(stat, alpha):
     return boundaries
 
 
-# Save the ages of those who let a delay
-churn = data[data["SeriousDlqin2yrs"] == 1]["age"].values
-
-# Set the random seed for reproducibility
+ages = X.loc[y == 1, "age"].to_numpy()
 np.random.seed(0)
-
-# Generate bootstrap samples and calculate the mean for each sample
-churn_mean_scores = [np.mean(sample) for sample in get_bootstrap_samples(churn, 1000)]
-
-# Print the interval estimate for the sample means
-print("Mean interval", stat_intervals(churn_mean_scores, 0.1))
+mean_ages = get_bootstrap_samples(ages, 1000).mean(axis=1)
+print("90% interval:", stat_intervals(mean_ages, 0.1))
 ```
 
 ## Logistic regression
 
-Let's set up to use logistic regression:
-
+Use `class_weight="balanced"` to give more weight to the minority class. Putting the imputer and classifier in a pipeline ensures that cross-validation refits both steps for each training fold.
 
 ```{code-cell} ipython3
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+
+
+def with_imputation(model):
+    return Pipeline([("impute", SimpleImputer(strategy="median")), ("model", model)])
+
+
+lr = with_imputation(
+    LogisticRegression(
+        solver="newton-cholesky", class_weight="balanced", max_iter=5000, random_state=5
+    )
+)
 ```
 
-Now, we will create a LogisticRegression model and use class_weight='balanced' to make up for our unbalanced classes.
-
-
-```{code-cell} ipython3
-lr = LogisticRegression(random_state=5, class_weight="balanced", max_iter=5000)
-```
-
-Let's try to find the best regularization coefficient, which is the coefficient `C` for logistic regression. Then, we will have an optimal model that is not overfit and is a good predictor of the target variable.
-
+We'll use the traditional inverse regularization strength `C`: smaller values mean stronger regularization. In scikit-learn 1.10, `C` is deprecated in favor of `alpha = 1 / C`. The prefix `model__` selects a parameter of the pipeline's classifier. Leave the features in their original units for this search.
 
 ```{code-cell} ipython3
-parameters = {"C": (0.0001, 0.001, 0.01, 0.1, 1, 10)}
-```
-
-In order to find the optimal value of `C`, let's apply stratified 5-fold validation and look at the *ROC AUC* against different values of the parameter `C`. Use the `StratifiedKFold` function for this:
-
-
-```{code-cell} ipython3
+c_values = (0.0001, 0.001, 0.01, 0.1, 1, 10)
+parameters = {"model__alpha": [1 / c for c in c_values]}
 skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=5)
 ```
 
-One of the important metrics of model quality is the *Area Under the Curve (AUC)*. *ROC AUC* varies from 0 to 1. The closer ROC AUC to 1, the better the quality of the classification model.
+ROC AUC measures how well the model ranks positives above negatives, not how well its probabilities are calibrated. A random ranking has expected ROC AUC 0.5; a perfect one scores 1.
 
-**Question 3.** Perform a *Grid Search* with the scoring metric "roc_auc" for the parameter `C`. Which value of the parameter `C` is optimal?
+**Question 3.** Use `GridSearchCV` with `scoring="roc_auc"` and `cv=skf`. Which value of `C` gives the highest mean validation ROC AUC?
 
 1. 0.0001
 2. 0.001
@@ -246,14 +175,17 @@ One of the important metrics of model quality is the *Area Under the Curve (AUC)
 
 **Solution:**
 
-
 ```{code-cell} ipython3
 grid_search = GridSearchCV(lr, parameters, n_jobs=-1, scoring="roc_auc", cv=skf)
-grid_search = grid_search.fit(X, y)
-grid_search.best_estimator_
+grid_search.fit(X, y)
+best_alpha = grid_search.best_params_["model__alpha"]
+print("Best C:", 1 / best_alpha)
+pd.Series(grid_search.cv_results_["mean_test_score"], index=c_values, name="Mean ROC AUC")
 ```
 
-**Question 4.** Can we consider the best model stable? The model is *stable* if the standard deviation on validation is less than 0.5%. Save the *ROC AUC* value of the best model, it will be useful for the following tasks.
+The leading scores are very close. Winning this search does not mean the same setting will win on another sample.
+
+**Question 4.** Call a model *stable* for this exercise if the standard deviation of its five validation ROC AUC scores is less than 0.005 (0.5 percentage points). Does the selected model meet this criterion? Save its mean ROC AUC for Question 8.
 
 1. Yes
 2. No
@@ -262,21 +194,15 @@ grid_search.best_estimator_
 
 **Solution:**
 
-
 ```{code-cell} ipython3
-grid_search.cv_results_["std_test_score"][grid_search.best_index_]
-```
-
-The *ROC AUC* value of the best model:
-
-
-```{code-cell} ipython3
-grid_search.best_score_
+logit_auc = grid_search.best_score_
+print("Mean ROC AUC:", logit_auc)
+print("Standard deviation:", grid_search.cv_results_["std_test_score"][grid_search.best_index_])
 ```
 
 ## Feature importance
 
-**Question 5.** *Feature importance* is defined by the absolute value of its corresponding coefficient. First you need to normalize all the feature values so that it will be correct to compare them. What is the most important feature for the best logistic regression model?
+**Question 5.** Refit logistic regression on all rows with the same `alpha` as in Question 3, but this time apply `StandardScaler` after median imputation. Which feature has the largest *absolute* coefficient?
 
 1. age
 2. NumberOfTime30-59DaysPastDueNotWorse
@@ -290,36 +216,43 @@ grid_search.best_score_
 
 **Solution:**
 
-
 ```{code-cell} ipython3
 from sklearn.preprocessing import StandardScaler
 
-lr = LogisticRegression(C=0.001, random_state=5, class_weight="balanced", max_iter=5000)
-scal = StandardScaler()
-lr.fit(scal.fit_transform(X), y)
-
-pd.DataFrame(
-    {"feat": independent_columns_names, "coef": lr.coef_.flatten().tolist()}
-).sort_values(by="coef", ascending=False)
+scaled_lr = Pipeline([
+    ("impute", SimpleImputer(strategy="median")),
+    ("scale", StandardScaler()),
+    ("model", LogisticRegression(
+        alpha=best_alpha, solver="newton-cholesky", class_weight="balanced",
+        random_state=5, max_iter=5000,
+    )),
+])
+scaled_lr.fit(X, y)
+coefficients = pd.Series(scaled_lr.named_steps["model"].coef_[0], index=X.columns)
+coefficients.sort_values(key=abs, ascending=False)
 ```
 
-**Question 6.** Calculate how much `DebtRatio` affects the prediction using the [softmax function](https://en.wikipedia.org/wiki/Softmax_function). What is its value?
+These coefficients measure changes in fitted log-odds per standard deviation, holding the other features fixed. Scaling changes the effect of regularization, so the selected `alpha` need not be optimal for this new fit.
+
+**Question 6.** Apply the [softmax function](https://en.wikipedia.org/wiki/Softmax_function) to the seven *signed* coefficients from Question 5, excluding the intercept. What is the resulting value for `DebtRatio`, rounded to two decimal places?
 
 1. 0.38
 2. -0.02
-3. 0.11
+3. 0.02
 4. 0.24
 
 **Answer:** 3.
 
 **Solution:**
 
-
 ```{code-cell} ipython3
-print((np.exp(lr.coef_[0]) / np.sum(np.exp(lr.coef_[0])))[2])
+weights = np.exp(coefficients - coefficients.max())
+print(weights["DebtRatio"] / weights.sum())
 ```
 
-**Question 7.** Let's see how we can interpret the impact of our features. For this, recalculate the logistic regression with absolute values, that is without scaling. Next, modify the customer's age by adding 20 years, keeping the other features unchanged. How many times will the chance that the customer will not repay their debt increase? You can find an example of the theoretical calculation [here](https://www.unm.edu/~schrader/biostat/bio2/Spr06/lec11.pdf).
+This is just a normalization exercise. The result is neither a class probability nor a measure of how much `DebtRatio` changes a customer's predicted risk.
+
+**Question 7.** Return to the selected model from Question 3, refitted on all rows *without scaling*. Holding all other features fixed, by what factor do the predicted *odds* of serious delinquency change when age increases by 20 years? Round to two decimal places.
 
 1. -0.01
 2. 0.55
@@ -330,55 +263,32 @@ print((np.exp(lr.coef_[0]) / np.sum(np.exp(lr.coef_[0])))[2])
 
 **Solution:**
 
-
 ```{code-cell} ipython3
-lr = LogisticRegression(C=0.001, random_state=5, class_weight="balanced", max_iter=5000)
-lr.fit(X, y)
-
-pd.DataFrame(
-    {"feat": independent_columns_names, "coef": lr.coef_.flatten().tolist()}
-).sort_values(by="coef", ascending=False)
+unscaled_lr = grid_search.best_estimator_.named_steps["model"]
+age_coef = pd.Series(unscaled_lr.coef_[0], index=X.columns)["age"]
+np.exp(age_coef * 20)
 ```
 
-
-```{code-cell} ipython3
-np.exp(lr.coef_[0][0] * 20)
-```
-
-It is $\exp^{\beta\delta}$ times more likely that the customer won't repay the debt, where $\delta$ is the feature value increment. That means that if we increased the age by 20 years, the odds that the customer won't repay would change by 0.55 times.
+A change of $\delta$ in a feature with coefficient $\beta$ adds $\beta\delta$ to the log-odds. The odds are therefore multiplied by $\exp(\beta\delta)$. Here they fall by about 45%. This is a model-based comparison, not a causal effect of aging or a 45-percentage-point drop in probability.
 
 ## Random Forest
 
-Import the Random Forest classifier:
-
+Use 100 trees, balanced class weights, median imputation and the same folds as before.
 
 ```{code-cell} ipython3
 from sklearn.ensemble import RandomForestClassifier
-```
 
-Initialize Random Forest with 100 trees and balance target classes:
-
-
-```{code-cell} ipython3
-rf = RandomForestClassifier(
-    n_estimators=100, n_jobs=-1, random_state=42, class_weight="balanced"
+rf = with_imputation(
+    RandomForestClassifier(n_estimators=100, random_state=42, class_weight="balanced")
 )
-```
-
-We will search for the best parameters among the following values:
-
-
-```{code-cell} ipython3
 parameters = {
-    "max_features": [1, 2, 4],
-    "min_samples_leaf": [3, 5, 7, 9],
-    "max_depth": [5, 10, 15],
+    "model__max_features": [1, 2, 4],
+    "model__min_samples_leaf": [3, 5, 7, 9],
+    "model__max_depth": [5, 10, 15],
 }
 ```
 
-Also, we will use the stratified k-fold validation again. You should still have the `skf` variable.
-
-**Question 8.** How much higher is the *ROC AUC* of the best random forest model than that of the best logistic regression on validation? Select the closest answer.
+**Question 8.** Use `GridSearchCV` with `scoring="roc_auc"` and `cv=skf`. How much higher is the best mean validation ROC AUC for the forest than for logistic regression in Question 3? Select the closest difference on the 0–1 scale.
 
 1. 0.05
 2. 0.04
@@ -389,17 +299,14 @@ Also, we will use the stratified k-fold validation again. You should still have 
 
 **Solution:**
 
-
 ```{code-cell} ipython3
-%%time
-rf_grid_search = GridSearchCV(
-    rf, parameters, n_jobs=-1, scoring="roc_auc", cv=skf, verbose=True
-)
-rf_grid_search = rf_grid_search.fit(X, y)
-print(rf_grid_search.best_score_ - grid_search.best_score_)
+rf_grid_search = GridSearchCV(rf, parameters, n_jobs=-1, scoring="roc_auc", cv=skf)
+rf_grid_search.fit(X, y)
+print("Forest ROC AUC:", rf_grid_search.best_score_)
+print("Improvement:", rf_grid_search.best_score_ - logit_auc)
 ```
 
-**Question 9.** What feature has the weakest impact in Random Forest model?
+**Question 9.** Which feature has the smallest impurity-based importance (`feature_importances_`) in the selected random forest?
 
 1. age
 2. NumberOfTime30-59DaysPastDueNotWorse
@@ -413,59 +320,42 @@ print(rf_grid_search.best_score_ - grid_search.best_score_)
 
 **Solution:**
 
-
 ```{code-cell} ipython3
-independent_columns_names[
-    np.argmin(rf_grid_search.best_estimator_.feature_importances_)
-]
+best_forest = rf_grid_search.best_estimator_.named_steps["model"]
+pd.Series(best_forest.feature_importances_, index=X.columns).sort_values()
 ```
 
-Rating of the feature importance:
+**Question 10.** Which advantage of logistic regression over a random forest does the odds-ratio calculation in Question 7 illustrate?
 
-
-```{code-cell} ipython3
-pd.DataFrame(
-    {
-        "feat": independent_columns_names,
-        "coef": rf_grid_search.best_estimator_.feature_importances_,
-    }
-).sort_values(by="coef", ascending=False)
-```
-
-**Question 10.** What is the most significant advantage of using *Logistic Regression* versus *Random Forest* for this problem?
-
-1. Spent less time for model fitting;
-2. Fewer variables to iterate;
-3. Feature interpretability;
-4. Linear properties of the algorithm.
+1. Shorter fitting time
+2. Fewer hyperparameters to tune
+3. Feature interpretability
+4. A linear decision boundary
 
 **Answer:** 3.
 
 **Solution:**
 
-On the one hand, the Random Forest model works better for our credit scoring problem. Its performance is 4% higher. The reason for such a result is a small number of features and the compositional property of random forests.
-
-On the other hand, the main advantage of Logistic Regression is that we can interpret the feature impact on the model outcome.
+The random forest ranks customers better on these validation folds, but logistic regression offers a direct interpretation of each coefficient in terms of odds, holding the other inputs fixed. The estimates from these searches are not independent test scores.
 
 ## Bagging
 
-Import modules and set up the parameters for bagging:
-
+Use the same fold-local imputation as before. The parameter prefix `model__estimator__` addresses the base estimator inside the bagging classifier.
 
 ```{code-cell} ipython3
 from sklearn.ensemble import BaggingClassifier
-from sklearn.model_selection import RandomizedSearchCV, cross_val_score
+from sklearn.model_selection import RandomizedSearchCV
 
 parameters = {
-    "max_features": [2, 3, 4],
-    "max_samples": [0.5, 0.7, 0.9],
-    "base_estimator__C": [0.0001, 0.001, 0.01, 1, 10, 100],
+    "model__max_features": [2, 3, 4],
+    "model__max_samples": [0.5, 0.7, 0.9],
+    "model__estimator__alpha": [10000, 1000, 100, 1, 0.1, 0.01],
 }
 ```
 
-**Question 11.** Fit a bagging classifier with `random_state=42`. For the base classifiers, use 100 logistic regressors and use `RandomizedSearchCV` instead of `GridSearchCV`. It will take a lot of time to iterate over all 54 variants, so set the maximum number of iterations for `RandomizedSearchCV` to 20. Don't forget to set the parameters `cv` and `random_state=1`. What is the best *ROC AUC* you achieve?
+**Question 11.** Fit a `BaggingClassifier` with 100 logistic regression estimators and `random_state=42`. Use `class_weight="balanced"`, `solver="newton-cholesky"` and `max_iter=5000` for each base estimator, without scaling. Try 20 of the 54 combinations using `RandomizedSearchCV` with `n_iter=20`, `scoring="roc_auc"`, `cv=skf` and `random_state=1`. What is the best mean validation ROC AUC as a percentage, rounded to two decimal places?
 
-1. 80.75%
+1. 80.59%
 2. 80.12%
 3. 79.62%
 4. 76.50%
@@ -474,47 +364,39 @@ parameters = {
 
 **Solution:**
 
-_(the following code is commented out for the Jupyter-book version as it takes ~16 min. to run, a bit too long for CI/CD)_
-
-
-```{code-cell} ipython3
-# bg = BaggingClassifier(
-#     LogisticRegression(class_weight="balanced"),
-#     n_estimators=100,
-#     n_jobs=-1,
-#     random_state=42,
-# )
-# r_grid_search = RandomizedSearchCV(
-#     bg,
-#     parameters,
-#     n_jobs=-1,
-#     scoring="roc_auc",
-#     cv=skf,
-#     n_iter=20,
-#     random_state=1,
-#     verbose=True,
-# )
-# r_grid_search = r_grid_search.fit(X, y)
-```
-
+The search fits 10,000 base models during cross-validation, plus the final refit. It is skipped during the book build; run the following cell locally to reproduce the result.
 
 ```{code-cell} ipython3
-# r_grid_search.best_score_
-# 0.8076172570918905
+:tags: [skip-execution]
+
+bg = with_imputation(
+    BaggingClassifier(
+        LogisticRegression(solver="newton-cholesky", class_weight="balanced", max_iter=5000),
+        n_estimators=100,
+        random_state=42,
+    )
+)
+r_grid_search = RandomizedSearchCV(
+    bg, parameters, n_jobs=-1, scoring="roc_auc", cv=skf, n_iter=20, random_state=1
+)
+r_grid_search.fit(X, y)
+print(r_grid_search.best_score_, r_grid_search.best_params_)
 ```
 
-**Question 12.** Give an interpretation of the best parameters for bagging. Why are these values of `max_features` and `max_samples` the best?
+The best mean ROC AUC is about 0.805857, or 80.59%. Each base learner uses two features and a bootstrap sample with 70% as many draws as there are training rows. The selected `alpha` is 0.01.
 
-1. For bagging it's important to use as few features as possible;
-2. Bagging works better on small samples;
-3. Less correlation between single models;
-4. The higher the number of features, the lower the loss of information.
+**Question 12.** Why might sampling different subsets of features and training examples improve the performance of the bagged logistic regressions?
+
+1. Using as few features as possible is always best
+2. Smaller samples always produce more accurate models
+3. Less correlation between single models
+4. Using more features always improves the ensemble
 
 **Answer:** 3.
 
 **Solution:**
 
-The advantage of *Random Forest* is that the trees in the composition are not highly correlated. Similarly, for bagging with logistic regression, the weaker the correlation between single models, the higher the accuracy. Since in logistic regression there is almost no randomness, we have to change the set of features to minimize the correlation between our single models.
+Sampling different rows and features can make the models' errors less correlated, so averaging their predictions can reduce variance. Too little data or too few features can also weaken the individual models. The winning settings reflect a trade-off in this search, not a general rule.
 
 ```{admonition} Ready for the real challenge? Next step: Bonus Assignment 5
 :class: tip

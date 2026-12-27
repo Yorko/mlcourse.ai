@@ -14,12 +14,13 @@ kernelspec:
 
 # Topic 5. Ensembles and random forest. Part 2. Random Forest
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="mlcourse.ai" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
 
 
-Authors: [Vitaliy Radchenko](https://www.linkedin.com/in/vitaliyradchenk0/), and [Yury Kashnitsky](https://yorko.github.io). Translated and edited by [Christina Butsko](https://www.linkedin.com/in/christinabutsko/), [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/), [Anastasia Manokhina](https://www.linkedin.com/in/anastasiamanokhina/), [Anna Shirshova](http://linkedin.com/in/anna-shirshova-b908458b), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
+
+Authors: [Vitaliy Radchenko](https://www.linkedin.com/in/vitaliyradchenk0/), and [Yury Kashnitsky](https://yorko.github.io). Translated and edited by [Christina Butsko](https://www.linkedin.com/in/christinabutsko/), [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/), [Anastasia Manokhina](https://www.linkedin.com/in/anastasiamanokhina/), [Anna Shirshova](https://www.linkedin.com/in/anna-shirshova-b908458b), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
 
 
 ## Article outline
@@ -34,57 +35,45 @@ $\DeclareMathOperator{\Err}{Err}$
 $\DeclareMathOperator{\Bias}{Bias}$
 $\DeclareMathOperator{\E}{\mathbb{E}}$
 
-Leo Breiman managed to apply bootstrapping not only in statistics but also in machine learning. He, along with Adel Cutler, extended and improved the random forest algorithm [proposed by Tin Kam Ho](https://ieeexplore.ieee.org/document/598994). They combined the construction of uncorrelated trees using [CART](https://en.wikipedia.org/wiki/Decision_tree_learning), bagging, and the [random subspace method](https://en.wikipedia.org/wiki/Random_subspace_method).  
+Leo Breiman's random forest builds on earlier work, including [Tin Kam Ho's random decision forests](https://ieeexplore.ieee.org/document/598994). Breiman and Adel Cutler's implementation combines [CART](https://en.wikipedia.org/wiki/Decision_tree_learning) trees, bagging, and random feature selection.
 
-Decision trees are a good choice for the base classifier in bagging because they are quite sophisticated and can achieve zero classification error on any sample. The random subspace method reduces the correlation between the trees and thus prevents overfitting. With bagging, the base algorithms are trained on different random subsets of the original feature set.
+Deep trees are useful base models for bagging because they can fit complex patterns but are sensitive to small changes in the training sample. Bagging resamples *observations*. The [random subspace method](https://en.wikipedia.org/wiki/Random_subspace_method) instead selects a random subset of *features* for each model:
 
-The following algorithm constructs an ensemble of models using the random subspace method:
-
-1. Let the number of instances be equal to $\large \ell$, and the number of features be equal to $\large d$.
-2. Choose $\large L$ as the number of individual models in the ensemble.
-3. For each model $\large l$, choose the number of features $\large dl < d$. As a rule, the same value of $\large dl$ is used for all the models.
-4. For each model $\large l$, create a training set by selecting $\large dl$ features at random from the whole set of $\large d$ features.
-5. Train each model.
-6. Apply the resulting ensemble model to a new instance by combining the results from all the models in $\large L$. You can use either majority voting or aggregation of the posterior probabilities.
+1. Start with $\ell$ training examples and $d$ features. Choose the number of models $L$ and a subset size $m<d$.
+2. For each model, select $m$ features at random without replacement and train on those features.
+3. For a new observation, apply each model to its own feature subset and combine the predictions.
 
 ## 1. Algorithm
 
-The algorithm for constructing a random forest of $\large N$ trees goes as follows:
+A random forest typically redraws the feature subset **at each split**, not just once per tree. This can reduce correlation between trees that would otherwise rely on the same strong predictors.
 
-* For each $\large k = 1, \dots, N$:
+For each tree $k=1,\dots,N$:
 
-    * Generate a bootstrap sample $\large X_k$.
-    * Build a decision tree $\large b_k$ on the sample $\large X_k$:
+1. Draw a bootstrap sample $X_k$ of the training rows.
+2. At each node, randomly select $m$ candidate features from the $d$ available ones. Find the best valid split among them by the chosen criterion. Scikit-learn may inspect more features if necessary to find a valid split.
+3. Recurse on both children. Stop at a node if it is pure, no valid split is available, or a stopping rule such as the maximum depth has been reached.
 
-        * Pick the best feature according to the given criteria. Split the sample by this feature to create a new tree level. Repeat this procedure until the sample is exhausted.
-        * Build the tree until any of its leaves contains no more than $\large n_\text{min}$ instances or until a certain depth is reached.
-        * For each split, we first randomly pick $\large m$ features from the $\large d$ original ones and then search for the next best split only among the subset.
+For regression, average the tree predictions:
 
-The final classifier is defined by:
+$$a(x) = \frac{1}{N}\sum_{k=1}^{N} b_k(x).$$
 
-$$\large a(x) = \frac{1}{N}\sum_{k = 1}^N b_k(x)$$
+For classification, one approach is to vote on tree labels. Scikit-learn instead averages the trees' predicted class probabilities and returns the class with the highest average probability.
 
-We use the majority voting for classification and the mean for regression.
-
-For classification problems, it is advisable to set $\large m = \sqrt{d}$. For regression problems, we usually take $\large m = \frac{d}{3}$, where $\large d$ is the number of features. It is recommended to build each tree until all of its leaves contain only $\large n_\text{min} = 1$ examples for classification and $\large n_\text{min} = 5$ examples for regression.
-
-You can see random forest as bagging of decision trees with the modification of selecting a random subset of features at each split.
+Traditional starting points are roughly $\sqrt{d}$ features per split for classification and $d/3$ for regression, with minimum leaf sizes of one and five, respectively. These are heuristics, not requirements. In particular, scikit-learn's regression default considers all features at each split.
 
 ## 2. Comparison with Decision Trees and Bagging
 
 
 ```{code-cell} ipython3
-# Disable warnings in Anaconda
-import warnings
-warnings.filterwarnings('ignore')
-import numpy as np
+from pathlib import Path
 
+import numpy as np
 from matplotlib import pyplot as plt
-plt.style.use('ggplot')
-plt.rcParams['figure.figsize'] = 10, 6
+
+plt.style.use("ggplot")
+plt.rcParams["figure.figsize"] = 10, 6
 %config InlineBackend.figure_format = 'retina'
 
-import seaborn as sns
 from sklearn.datasets import make_circles
 from sklearn.ensemble import (BaggingClassifier, BaggingRegressor,
                               RandomForestClassifier, RandomForestRegressor)
@@ -94,144 +83,106 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 
 ```{code-cell} ipython3
-n_train = 150  
-n_test = 1000  
+n_train = 150
+n_test = 1000
 noise = 0.1
+rng = np.random.RandomState(42)
 
-# Generate data
+
 def f(x):
     x = x.ravel()
-    return np.exp(-x ** 2) + 1.5 * np.exp(-(x - 2) ** 2)
+    return np.exp(-x**2) + 1.5 * np.exp(-(x - 2) ** 2)
+
 
 def generate(n_samples, noise):
-    X = np.random.rand(n_samples) * 10 - 5
-    X = np.sort(X).ravel()
-    y = np.exp(-X ** 2) + 1.5 * np.exp(-(X - 2) ** 2)\
-        + np.random.normal(0.0, noise, n_samples)
-    X = X.reshape((n_samples, 1))
-
+    X = np.sort(rng.uniform(-5, 5, n_samples)).reshape(-1, 1)
+    y = f(X) + rng.normal(0, noise, n_samples)
     return X, y
 
-X_train, y_train = generate(n_samples=n_train, noise=noise)
-X_test, y_test = generate(n_samples=n_test, noise=noise)
 
-# One decision tree regressor
-dtree = DecisionTreeRegressor().fit(X_train, y_train)
-d_predict = dtree.predict(X_test)
+X_train, y_train = generate(n_train, noise)
+X_test, y_test = generate(n_test, noise)
 
-plt.figure(figsize=(10, 6))
-plt.plot(X_test, f(X_test), "b")
-plt.scatter(X_train, y_train, c="b", s=20)
-plt.plot(X_test, d_predict, "g", lw=2)
-plt.xlim([-5, 5])
-plt.title("Decision tree, MSE = %.2f"
-          % np.sum((y_test - d_predict) ** 2))
-
-# Bagging with a decision tree regressor
-bdt = BaggingRegressor(DecisionTreeRegressor()).fit(X_train, y_train)
-bdt_predict = bdt.predict(X_test)
-
-plt.figure(figsize=(10, 6))
-plt.plot(X_test, f(X_test), "b")
-plt.scatter(X_train, y_train, c="b", s=20)
-plt.plot(X_test, bdt_predict, "y", lw=2)
-plt.xlim([-5, 5])
-plt.title("Bagging for decision trees, MSE = %.2f" % np.sum((y_test - bdt_predict) ** 2));
-
-# Random Forest
-rf = RandomForestRegressor(n_estimators=10).fit(X_train, y_train)
-rf_predict = rf.predict(X_test)
-
-plt.figure(figsize=(10, 6))
-plt.plot(X_test, f(X_test), "b")
-plt.scatter(X_train, y_train, c="b", s=20)
-plt.plot(X_test, rf_predict, "r", lw=2)
-plt.xlim([-5, 5])
-plt.title("Random forest, MSE = %.2f" % np.sum((y_test - rf_predict) ** 2));
+regressors = {
+    "Decision tree": DecisionTreeRegressor(random_state=42),
+    "Bagged trees": BaggingRegressor(
+        DecisionTreeRegressor(), n_estimators=10, random_state=42
+    ),
+    "Random forest": RandomForestRegressor(n_estimators=10, random_state=42),
+}
+for name, regressor in regressors.items():
+    regressor.fit(X_train, y_train)
+    predictions = regressor.predict(X_test)
+    mse = np.mean((y_test - predictions) ** 2)
+    plt.figure(figsize=(10, 6))
+    plt.plot(X_test, f(X_test), "b", label="True function")
+    plt.scatter(X_train, y_train, c="b", s=20, label="Training data")
+    plt.plot(X_test, predictions, "r", lw=2, label="Prediction")
+    plt.xlim(-5, 5)
+    plt.title(f"{name}, test MSE = {mse:.4f}")
+    plt.legend()
+    plt.show()
 ```
 
-As we can see from our graphs and the MSE values above, a random forest of 10 trees achieves a better result than a single decision tree and is comparable to bagging with 10 trees. The main difference between random forests and bagging is that, in a random forest, the best feature for a split is selected from a random subset of the available features while, in bagging, all features are considered for the next best split.
+Compare the **mean** squared test errors. Both ensembles use ten trees. With only one feature, a random forest cannot benefit from selecting different features at each split. The ensembles may still differ because of how their bootstrap samples are generated.
 
 We can also look at the advantages of random forests and bagging in classification problems:
 
 
 ```{code-cell} ipython3
-np.random.seed(42)
 X, y = make_circles(n_samples=500, factor=0.1, noise=0.35, random_state=42)
-X_train_circles, X_test_circles, y_train_circles, y_test_circles = \
-    train_test_split(X, y, test_size=0.2)
+X_train_circles, X_test_circles, y_train_circles, y_test_circles = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
 
-dtree = DecisionTreeClassifier(random_state=42)
-dtree.fit(X_train_circles, y_train_circles)
-
+classifiers = {
+    "Decision tree": DecisionTreeClassifier(random_state=42),
+    "Bagged trees": BaggingClassifier(
+        DecisionTreeClassifier(), n_estimators=300, random_state=42
+    ),
+    "Random forest": RandomForestClassifier(n_estimators=300, random_state=42),
+}
 x_range = np.linspace(X.min(), X.max(), 100)
 xx1, xx2 = np.meshgrid(x_range, x_range)
-y_hat = dtree.predict(np.c_[xx1.ravel(), xx2.ravel()])
-y_hat = y_hat.reshape(xx1.shape)
-plt.contourf(xx1, xx2, y_hat, alpha=0.2)
-plt.scatter(X[:,0], X[:,1], c=y, cmap='viridis', alpha=.7)
-plt.title("Decision tree")
-plt.show()
-
-b_dtree = BaggingClassifier(DecisionTreeClassifier(),
-                            n_estimators=300, random_state=42)
-b_dtree.fit(X_train_circles, y_train_circles)
-
-x_range = np.linspace(X.min(), X.max(), 100)
-xx1, xx2 = np.meshgrid(x_range, x_range)
-y_hat = b_dtree.predict(np.c_[xx1.ravel(), xx2.ravel()])
-y_hat = y_hat.reshape(xx1.shape)
-plt.contourf(xx1, xx2, y_hat, alpha=0.2)
-plt.scatter(X[:,0], X[:,1], c=y, cmap='viridis', alpha=.7)
-plt.title("Bagging (decision trees)")
-plt.show()
-
-rf = RandomForestClassifier(n_estimators=300, random_state=42)
-rf.fit(X_train_circles, y_train_circles)
-
-x_range = np.linspace(X.min(), X.max(), 100)
-xx1, xx2 = np.meshgrid(x_range, x_range)
-y_hat = rf.predict(np.c_[xx1.ravel(), xx2.ravel()])
-y_hat = y_hat.reshape(xx1.shape)
-plt.contourf(xx1, xx2, y_hat, alpha=0.2)
-plt.scatter(X[:,0], X[:,1], c=y, cmap='viridis', alpha=.7)
-plt.title("Random forest")
-plt.show()
+for name, classifier in classifiers.items():
+    classifier.fit(X_train_circles, y_train_circles)
+    y_hat = classifier.predict(np.c_[xx1.ravel(), xx2.ravel()]).reshape(xx1.shape)
+    accuracy = classifier.score(X_test_circles, y_test_circles)
+    plt.contourf(xx1, xx2, y_hat, alpha=0.2)
+    plt.scatter(X[:, 0], X[:, 1], c=y, cmap="viridis", alpha=0.7)
+    plt.title(f"{name}, test accuracy = {accuracy:.1%}")
+    plt.show()
 ```
 
-The figures above show that the decision boundary of the decision tree is quite jagged and has a lot of acute angles that suggest overfitting and a weak ability to generalize. We would have trouble making reliable predictions on new test data. In contrast, the bagging algorithm has a rather smooth boundary and has no obvious signs of overfitting.
+The single tree has a jagged decision boundary. Averaging smooths some of these irregularities. The plots show all observations, but the reported accuracies use only the held-out points. A smooth boundary alone does not establish better generalization.
 
 Now, let's investigate some parameters which can help us increase the model accuracy.
 
 ## 3. Parameters
 
-The [scikit-learn library](http://scikit-learn.org/stable/) implements random forests by providing two estimators: `RandomForestClassifier` and `RandomForestRegressor`.
+The [scikit-learn library](https://scikit-learn.org/stable/) implements random forests by providing two estimators: `RandomForestClassifier` and `RandomForestRegressor`.
 
-The full list of random forest parameters for regression is shown below:
+Here are some key parameters of [RandomForestRegressor](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestRegressor.html):
 
+- `n_estimators` — number of trees (default 100).
+- `criterion` — split quality measure, such as `"squared_error"` (default), `"absolute_error"` or `"poisson"`.
+- `max_features` — number of candidate features per split. Use an integer count, a fraction, `"sqrt"` or `"log2"`. The default `1.0` considers all features, unlike the integer `1`, which requests one feature.
+- `max_depth` and `max_leaf_nodes` — limits on tree depth and number of leaves (both default to `None`).
+- `min_samples_split` and `min_samples_leaf` — minimum sample counts for splitting a node and for each resulting leaf (defaults 2 and 1). Fractions of the training set are also allowed.
+- `min_weight_fraction_leaf` — minimum fraction of total sample weight in a leaf (default 0).
+- `min_impurity_decrease` — minimum weighted decrease in impurity needed to split (default 0).
+- `bootstrap` — whether to sample rows with replacement (default `True`). With `max_samples=None`, each bootstrap sample has as many draws as the training set has rows.
+- `oob_score` — whether to evaluate out-of-bag predictions (default `False`). With `True`, regression uses $R^2$ and classification uses accuracy.
+- `n_jobs` — parallel jobs for fitting and prediction (default `None`; `-1` uses all available processors).
+- `random_state` — pass an integer for reproducibility (default `None`).
+- `verbose` — controls progress messages (default 0).
+- `warm_start` — when `True`, reuse the existing forest when increasing `n_estimators` and fitting again (default `False`).
 
-   - `n_estimators` — the number of trees in the forest (default = 10)
-   - `criterion` — the function used to measure the quality of a split. Supported criteria are “mse” for the mean squared error, which is equal to variance reduction as feature selection criterion, and “mae” for the mean absolute error (default = "mse")
-   - `max_features` — the number of features to consider when looking for the best split. You can specify the number or percentage of features, or choose from the available values: "auto" (all features), "sqrt", "log2". (default = "auto")
-   -  `max_depth` — the maximum depth of the tree (default means that nodes are expanded until all leaves are pure or until all leaves contain less than min_samples_split samples)
-   -  `min_samples_split` — the minimum number of samples required to split an internal node. Can be specified as the number or as a percentage of a total number of samples (default = 2)
-   -  `min_samples_leaf` — the minimum number of samples required at a leaf node (default = 1)
-   -  `min_weight_fraction_leaf` — the minimum weighted fraction of the sum total of weights (of all the input samples) required to be at a leaf node. Samples have equal weight when sample_weight is not provided (default = 0)
-   - `max_leaf_nodes` — the maximum number of leaves (default = no restrictions)
-   - `min_impurity_split` — threshold for early stopping in tree growth. A node will split if its impurity is above the threshold, otherwise it is a leaf (default = 1е-7)
-   - `bootstrap` — whether bootstrap samples are used when building trees (default = True)
-   - `oob_score` — whether to use out-of-bag samples to estimate the R^2 on unseen data (default = False)
-   - `n_jobs` — the number of jobs to run in parallel for both fit and predict. If -1, then the number of jobs is set to the number of cores (default = 1)
-   - `random_state` — if int, random_state is the seed used by the random number generator; if RandomState instance, random_state is the random number generator; if None, the random number generator is the RandomState instance used by np.random (default = None)
-   - `verbose` — controls the verbosity of the tree building process (default = 0)
-   - `warm_start` — when set to True, reuse the solution of the previous call to fit and add more estimators to the ensemble, otherwise, just fit a whole new forest (default = False)
+[RandomForestClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html) differs in several respects:
 
-
-
-In case of classification, parameters are mostly the same. Only the following differ for `RandomForestClassifier` as compared to `RandomForestRegressor`:
-
-   - `criterion` — the function used to measure the quality of a split. Supported criteria are “gini” for the Gini impurity and “entropy” for the information gain. Note: this parameter is tree-specific (default = "gini")
-   - `class_weight` — the weight of each class (by default all weights equal to 1, but you can create a dictionary with weights or specify it as "balanced" - uses the values of classes to automatically adjust weights inversely proportional to class frequencies in the input data or as "balanced_subsample" - the same as “balanced” except that weights are computed based on the bootstrap sample for every tree grown)
+- `criterion` defaults to `"gini"`; `"entropy"` and `"log_loss"` use information gain.
+- `max_features` defaults to `"sqrt"`.
+- `class_weight` defaults to `None`. Supply a dictionary of weights or use `"balanced"` for weights inversely proportional to class frequencies. With `"balanced_subsample"`, weights are recalculated on each bootstrap sample.
 
 Below are the parameters which we need to pay attention to when we are building a new model:
 
@@ -243,367 +194,188 @@ Below are the parameters which we need to pay attention to when we are building 
 
 ### Practice with random forests in a real problem
 
-In this example we will look at predicting customer churn. This is a classification problem, so we will use accuracy for model evaluation.
-
-First, let's build a simple classifier which we will use as a baseline. For the sake of simplicity, we will use only numeric features.
-
+We'll predict customer churn using only numeric features. We report accuracy for simplicity, but most customers don't churn. Compare with a majority-class baseline and consider precision and recall for the churn class before using such a model.
 
 ```{code-cell} ipython3
 import pandas as pd
-from sklearn.metrics import accuracy_score
-from sklearn.model_selection import (GridSearchCV, StratifiedKFold,
-                                     cross_val_score)
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_score, validation_curve
 
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
-# you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
-DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
-
-# Load data
+# Prefer the local copy when running from this directory in the course repository.
+DATA_PATH = "../../../data/"
+if not Path(DATA_PATH, "telecom_churn.csv").is_file():
+    DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
 df = pd.read_csv(DATA_PATH + "telecom_churn.csv")
-
-# Choose the numeric features
-cols = []
-for i in df.columns:
-    if (df[i].dtype == "float64") or (df[i].dtype == 'int64'):
-        cols.append(i)
-
-# Divide the dataset into the input and target
-X, y = df[cols].copy(), np.asarray(df["Churn"],dtype='int8')
-
-# Initialize a stratified split of our dataset for the validation process
+X = df.drop(columns="Churn").select_dtypes(include="number")
+y = df["Churn"].astype(int)
 skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-
-# Initialize the classifier with the default parameters
-rfc = RandomForestClassifier(random_state=42, n_jobs=-1)
-
-# Train it on the training set
-results = cross_val_score(rfc, X, y, cv=skf)
-
-# Evaluate the accuracy on the test set
-print("CV accuracy score: {:.2f}%".format(results.mean() * 100))
+rfc = RandomForestClassifier(random_state=42)
+results = cross_val_score(rfc, X, y, cv=skf, scoring="accuracy")
+print(f"Majority-class accuracy: {y.value_counts(normalize=True).max():.2%}")
+print(f"CV accuracy: {results.mean():.2%}")
 ```
 
-We have accuracy equal to 91.18%. Now, let's try to improve this result, and take a look at the behavior of the learning curves when we change the basic parameters.
-
-Let's start with the number of trees:
-
+The default forest scores about 92.35%, compared with 85.51% for the majority class. Let's vary one parameter at a time, leaving the others at their defaults. A **validation curve** shows how training and validation accuracy change as we vary that parameter. The shaded bands below span one and two standard deviations across folds; they are not confidence intervals.
 
 ```{code-cell} ipython3
-# Initialize the validation
-skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+def plot_validation_curve(parameter, values):
+    train, valid = validation_curve(
+        rfc, X, y, param_name=parameter, param_range=values,
+        cv=skf, scoring="accuracy", n_jobs=-1,
+    )
+    mean, std = valid.mean(axis=1), valid.std(axis=1)
+    best = mean.argmax()
+    print(f"Best CV accuracy: {mean[best]:.2%} at {parameter}={values[best]}")
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.plot(values, train.mean(axis=1), color="blue", label="Training")
+    ax.plot(values, mean, color="red", label="Validation")
+    for width in (1, 2):
+        ax.fill_between(values, mean - width * std, mean + width * std,
+                        color="gray", alpha=0.2)
+    ax.set(xlabel=parameter, ylabel="Accuracy")
+    ax.legend()
+    plt.show()
 
-# Create lists to save the values of accuracy on training and test sets
-train_acc = []
-test_acc = []
-temp_train_acc = []
-temp_test_acc = []
-trees_grid = [5, 10, 15, 20, 30, 50, 75, 100]
 
-for ntrees in trees_grid:
-    rfc = RandomForestClassifier(n_estimators=ntrees, random_state=42, n_jobs=-1)
-    temp_train_acc = []
-    temp_test_acc = []
-    for train_index, test_index in skf.split(X, y):
-        X_train, X_test = X.iloc[train_index], X.iloc[test_index]
-        y_train, y_test = y[train_index], y[test_index]
-        rfc.fit(X_train, y_train)
-        temp_train_acc.append(rfc.score(X_train, y_train))
-        temp_test_acc.append(rfc.score(X_test, y_test))
-    train_acc.append(temp_train_acc)
-    test_acc.append(temp_test_acc)
-
-train_acc, test_acc = np.asarray(train_acc), np.asarray(test_acc)
-print("Best CV accuracy is {:.2f}% with {} trees".format(max(test_acc.mean(axis=1))*100,
-                                                        trees_grid[np.argmax(test_acc.mean(axis=1))]))
+plot_validation_curve("n_estimators", [5, 10, 15, 20, 30, 50, 75, 100])
 ```
 
+As the number of trees grows, the validation curve tends to level off. Training accuracy near 100% is not proof of overfitting by itself. The gap between training and validation scores suggests checking whether regularization helps.
+
+Let's start with `max_depth`, keeping the number of trees at 100:
 
 ```{code-cell} ipython3
-plt.style.use('ggplot')
-
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(trees_grid, train_acc.mean(axis=1), alpha=0.5, color='blue', label='train')
-ax.plot(trees_grid, test_acc.mean(axis=1), alpha=0.5, color='red', label='cv')
-ax.fill_between(trees_grid, test_acc.mean(axis=1) - test_acc.std(axis=1),
-                test_acc.mean(axis=1) + test_acc.std(axis=1), color='#888888', alpha=0.4)
-ax.fill_between(trees_grid, test_acc.mean(axis=1) - 2*test_acc.std(axis=1),
-                test_acc.mean(axis=1) + 2*test_acc.std(axis=1), color='#888888', alpha=0.2)
-ax.legend(loc='best')
-ax.set_ylim([0.88,1.02])
-ax.set_ylabel("Accuracy")
-ax.set_xlabel("N_estimators");
+plot_validation_curve("max_depth", [3, 5, 7, 9, 11, 13, 15, 17, 20, 22, 24])
 ```
 
-As you can see, when a certain number of trees is reached, our accuracy on the test set is very close to the asymptote. You can decide by yourself which value would be the optimal number of trees for your problem.
-
-The figures also show that we achieved 100% accuracy on the training set, which tells us that we overfit. In order to avoid overfitting, we need to add regularization parameters to our model.
-
-We will start with the maximum depth of trees `max_depth` and fix the number of trees at 100:
-
+Limiting depth prevents very fine splits. Another way to regularize a tree is to require more observations per leaf:
 
 ```{code-cell} ipython3
-# Create lists to save accuracy values on the training and test sets
-train_acc = []
-test_acc = []
-temp_train_acc = []
-temp_test_acc = []
-max_depth_grid = [3, 5, 7, 9, 11, 13, 15, 17, 20, 22, 24]
-
-for max_depth in max_depth_grid:
-    rfc = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1, max_depth=max_depth)
-    temp_train_acc = []
-    temp_test_acc = []
-    for train_index, test_index in skf.split(X, y):
-        X_train, X_test = X.iloc[train_index], X.iloc[test_index]
-        y_train, y_test = y[train_index], y[test_index]
-        rfc.fit(X_train, y_train)
-        temp_train_acc.append(rfc.score(X_train, y_train))
-        temp_test_acc.append(rfc.score(X_test, y_test))
-    train_acc.append(temp_train_acc)
-    test_acc.append(temp_test_acc)
-
-train_acc, test_acc = np.asarray(train_acc), np.asarray(test_acc)
-print("Best CV accuracy is {:.2f}% with {} max_depth".format(max(test_acc.mean(axis=1))*100,
-                                                        max_depth_grid[np.argmax(test_acc.mean(axis=1))]))
-
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(max_depth_grid, train_acc.mean(axis=1), alpha=0.5, color='blue', label='train')
-ax.plot(max_depth_grid, test_acc.mean(axis=1), alpha=0.5, color='red', label='cv')
-ax.fill_between(max_depth_grid, test_acc.mean(axis=1) - test_acc.std(axis=1),
-                test_acc.mean(axis=1) + test_acc.std(axis=1), color='#888888', alpha=0.4)
-ax.fill_between(max_depth_grid, test_acc.mean(axis=1) - 2*test_acc.std(axis=1),
-                test_acc.mean(axis=1) + 2*test_acc.std(axis=1), color='#888888', alpha=0.2)
-ax.legend(loc='best')
-ax.set_ylim([0.88,1.02])
-ax.set_ylabel("Accuracy")
-ax.set_xlabel("Max_depth");
+plot_validation_curve("min_samples_leaf", [1, 3, 5, 7, 9, 11, 13, 15, 17, 20, 22, 24])
 ```
 
-Parameter `max_depth` copes well with the regularization of our model and it does not overfit as badly as before. The model accuracy has increased slightly.
+Increasing `min_samples_leaf` can narrow the training–validation gap at the cost of underfitting. Compare the validation scores, not just the size of that gap.
 
-Another important parameter worth tuning is `min_samples_leaf`. It also contributes to regularization.
-
+For classification, the default number of candidate features is $\max(1,\lfloor\sqrt{d}\rfloor)$, where $d$ is the number of input features. Here that gives four. Let's check the alternatives:
 
 ```{code-cell} ipython3
-# Create lists to save accuracy values on the training and test sets
-train_acc = []
-test_acc = []
-temp_train_acc = []
-temp_test_acc = []
-min_samples_leaf_grid = [1, 3, 5, 7, 9, 11, 13, 15, 17, 20, 22, 24]
-
-for min_samples_leaf in min_samples_leaf_grid:
-    rfc = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1,
-                                 min_samples_leaf=min_samples_leaf)
-    temp_train_acc = []
-    temp_test_acc = []
-    for train_index, test_index in skf.split(X, y):
-        X_train, X_test = X.iloc[train_index], X.iloc[test_index]
-        y_train, y_test = y[train_index], y[test_index]
-        rfc.fit(X_train, y_train)
-        temp_train_acc.append(rfc.score(X_train, y_train))
-        temp_test_acc.append(rfc.score(X_test, y_test))
-    train_acc.append(temp_train_acc)
-    test_acc.append(temp_test_acc)
-
-train_acc, test_acc = np.asarray(train_acc), np.asarray(test_acc)
-print("Best CV accuracy is {:.2f}% with {} min_samples_leaf".format(max(test_acc.mean(axis=1))*100,
-                                                        min_samples_leaf_grid[np.argmax(test_acc.mean(axis=1))]))
+plot_validation_curve("max_features", [2, 4, 6, 8, 10, 12, 14, 16])
 ```
 
+These parameters can interact. Let's use `GridSearchCV` to compare combinations on the same folds:
 
 ```{code-cell} ipython3
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(min_samples_leaf_grid, train_acc.mean(axis=1), alpha=0.5, color='blue', label='train')
-ax.plot(min_samples_leaf_grid, test_acc.mean(axis=1), alpha=0.5, color='red', label='cv')
-ax.fill_between(min_samples_leaf_grid, test_acc.mean(axis=1) - test_acc.std(axis=1),
-                test_acc.mean(axis=1) + test_acc.std(axis=1), color='#888888', alpha=0.4)
-ax.fill_between(min_samples_leaf_grid, test_acc.mean(axis=1) - 2*test_acc.std(axis=1),
-                test_acc.mean(axis=1) + 2*test_acc.std(axis=1), color='#888888', alpha=0.2)
-ax.legend(loc='best')
-ax.set_ylim([0.88,1.02])
-ax.set_ylabel("Accuracy")
-ax.set_xlabel("Min_samples_leaf");
+parameters = {
+    "max_features": [4, 7, 10, 13],
+    "min_samples_leaf": [1, 3, 5, 7],
+    "max_depth": [5, 10, 15, 20],
+}
+gcv = GridSearchCV(rfc, parameters, scoring="accuracy", n_jobs=-1, cv=skf, verbose=1)
+gcv.fit(X, y);
 ```
-
-In this case, we do not see an improvement in accuracy on the validation set, but we significantly reduce the overfitting down to 2% while keeping the accuracy at about 92%.
-
-Let's consider the parameter `max_features`. For classification, the value $\large \sqrt{d}$ (the total number of features) is typically used as the default choice. Let's check whether it would be optimal to use 4 features in our case:
-
-
-```{code-cell} ipython3
-# Create lists to save accuracy values on the training and test sets
-train_acc = []
-test_acc = []
-temp_train_acc = []
-temp_test_acc = []
-max_features_grid = [2, 4, 6, 8, 10, 12, 14, 16]
-
-for max_features in max_features_grid:
-    rfc = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1,
-                                 max_features=max_features)
-    temp_train_acc = []
-    temp_test_acc = []
-    for train_index, test_index in skf.split(X, y):
-        X_train, X_test = X.iloc[train_index], X.iloc[test_index]
-        y_train, y_test = y[train_index], y[test_index]
-        rfc.fit(X_train, y_train)
-        temp_train_acc.append(rfc.score(X_train, y_train))
-        temp_test_acc.append(rfc.score(X_test, y_test))
-    train_acc.append(temp_train_acc)
-    test_acc.append(temp_test_acc)
-
-train_acc, test_acc = np.asarray(train_acc), np.asarray(test_acc)
-print("Best CV accuracy is {:.2f}% with {} max_features".format(max(test_acc.mean(axis=1))*100,
-                                                        max_features_grid[np.argmax(test_acc.mean(axis=1))]))
-
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(max_features_grid, train_acc.mean(axis=1), alpha=0.5, color='blue', label='train')
-ax.plot(max_features_grid, test_acc.mean(axis=1), alpha=0.5, color='red', label='cv')
-ax.fill_between(max_features_grid, test_acc.mean(axis=1) - test_acc.std(axis=1),
-                test_acc.mean(axis=1) + test_acc.std(axis=1), color='#888888', alpha=0.4)
-ax.fill_between(max_features_grid, test_acc.mean(axis=1) - 2*test_acc.std(axis=1),
-                test_acc.mean(axis=1) + 2*test_acc.std(axis=1), color='#888888', alpha=0.2)
-ax.legend(loc='best')
-ax.set_ylim([0.88,1.02])
-ax.set_ylabel("Accuracy")
-ax.set_xlabel("Max_features");
-```
-
-In our case, the optimal number of features is equal to 10. This is the value at which the best result is achieved.
-
-We have seen how the learning curves change with different values of the basic parameters. Now, let's use `GridSearch` to find the optimal parameters for our example:
-
-
-```{code-cell} ipython3
-# Initialize the set of parameters for exhaustive search and fit
-parameters = {'max_features': [4, 7, 10, 13],
-              'min_samples_leaf': [1, 3, 5, 7],
-              'max_depth': [5, 10, 15, 20]}
-rfc = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
-gcv = GridSearchCV(rfc, parameters, n_jobs=-1, cv=skf, verbose=1)
-gcv.fit(X, y)
-```
-
 
 ```{code-cell} ipython3
 gcv.best_params_, gcv.best_score_
 ```
 
+The winning score is a model-selection result, not an independent estimate of test accuracy. For that, evaluate on untouched data or use nested cross-validation.
+
 ## 4. Variance and Decorrelation
 
-Let's write the variance of a random forest as
+Fix an input $x$ and consider a scalar prediction, such as a regression estimate or the probability of one class. Let $Z$ be a random training set and $T_k(x)=T(x;Z,\Theta_k)$ the prediction of tree $k$. Conditional on $Z$, the trees' random choices $\Theta_k$ (bootstrap draws and feature subsets) are independent and identically distributed.
 
-$$\large \Var f(x) = \rho(x)\sigma^2(x)$$
+Across repeated training sets and tree randomizations, define
 
-$$\large \rho(x) = \Corr\left[T(x_1,\Theta_1(Z)),T(x_2,\Theta_2(Z))\right],$$
+$$\sigma^2(x)=\Var[T_1(x)], \qquad \rho(x)=\Corr[T_1(x),T_2(x)],$$
 
-where
+assuming positive variance. Both trees use the *same* training set and are evaluated at the *same* $x$. This is not the empirical correlation between two fitted trees' predictions over many different inputs.
 
-* $\large \rho(x)$ is the sample correlation coefficient between any two trees used in averaging:
-* $\large \Theta_1(Z)$ and $\large \Theta_2(Z)$ are a randomly selected pair of trees on randomly selected elements of the sample $Z$;
-* $\large T(x,\Theta_i(Z))$ is the output of the $\large i$-th tree classifier on an input vector $\large x$;
-* $\large \sigma^2(x)$ is the sample variance of any randomly selected tree:
+The variance of the mean of $N$ trees includes $N$ variance terms and $N(N-1)$ ordered covariance terms:
 
-$$\large \sigma^2(x) = \Var\left[T(x,\Theta(X))\right]$$
+$$\begin{aligned}
+\Var[f_N(x)] &= \frac{N\sigma^2(x)+N(N-1)\rho(x)\sigma^2(x)}{N^2} \\
+&= \rho(x)\sigma^2(x) + \frac{1-\rho(x)}{N}\sigma^2(x).
+\end{aligned}$$
 
-It is easy to confuse $\large \rho(x)$ with the average correlation between the trained trees in a given random forest when we consider trees as N-vectors and calculate the average pairwise correlation between them. But this is not the case.
+Conditional on $Z$, the covariance is zero. Unconditionally, the trees share the variation due to sampling $Z$. This explains why the variance approaches $\rho(x)\sigma^2(x)$ rather than necessarily vanishing as $N$ grows. Reducing `max_features` can reduce correlation, though it can also change the variance and bias of each tree. *The Elements of Statistical Learning* illustrates this trade-off:
 
-In fact, this conditional correlation is not directly related to the averaging process, and the dependence of $\large \rho(x)$ on $\large x$ warns us of this difference. $\large \rho(x)$ is the theoretical correlation between a pair of random trees estimated on the input $\large x$. Its value comes from the repeated sampling of the training set from the population $\large Z$ and the subsequent random choice of a pair of trees. In statistics jargon, this is the correlation caused by the sampling distribution of $\large Z$ and $\large \Theta$.
-
-The conditional covariance of any pair of trees is equal to 0 because bootstrapping and feature selection are independent and identically distributed.
-
-
-If we consider the variance of a single tree, it barely depends on the parameters of the splitting ($\large m$). But they are crucial for ensembles. The variance of a tree is much higher than the one of an ensemble. The book *The Elements of Statistical Learning (Trevor Hastie, Robert Tibshirani and Jerome Friedman)* has a great example that demonstrates this fact:
-
-![image](../../_static/img/topic5_variance_rf.png)
+![Variance of a tree and a forest as the number of candidate features changes](../../_static/img/topic5_variance_rf.png)
 
 ## 5. Bias
 
-Just as in bagging, the bias of a random forest is the same as the bias of a single tree $\large T(x,\Theta(Z))$:
+Averaging does not change the expected value of identically distributed tree predictions. Using the convention that bias is the expected prediction minus the true conditional mean $\mu(x)$,
 
-$$ \large \begin{array}{rcl} \Bias &=& \mu(x) - \E_Z \, f_{rf}(x) \\
-&=& \mu(x) - \E_Z \, \E_{\Theta | Z} \, T(x,\Theta(Z))\end{array}$$  
+$$\Bias[f_N(x)] = \E_{Z,\Theta}[f_N(x)]-\mu(x)
+= \E_Z\left[\E_{\Theta_1\mid Z}[T_1(x)]\right]-\mu(x).$$
 
-In absolute value, the bias is usually higher than that of an unpruned tree because randomization and sample space reduction impose their own restrictions on the model. Therefore, the improvements in prediction accuracy obtained by bagging and random forests are solely the result of variance reduction.
+Thus the average has the same bias as a **randomized** base tree. It need not have the same bias as one unpruned tree fitted to the full dataset. Even if randomization increases squared bias, the reduction in variance can more than compensate.
 
-##  6. Extremely Randomized Trees
+## 6. Extremely Randomized Trees
 
 Extremely Randomized Trees employ a greater degree of randomization at the cut-point choice when splitting a tree node. As in random forests, a random subset of features is used. But, instead of the search for the optimal thresholds, their values are selected at random for each possible feature, and the best one among these randomly generated thresholds is used as the best rule to split the node. This usually trades off a slight reduction in the model variance with a small increase of the bias.
 
-In the `scikit-learn` library, there are 2 implementations of Extremely Randomized Trees: [ExtraTreesClassifier](http://scikit-learn.org/stable/modules/generated/sklearn.ensemble.ExtraTreesClassifier.html#sklearn.ensemble.ExtraTreesClassifier) and [ExtraTreesRegressor](http://scikit-learn.org/stable/modules/generated/sklearn.ensemble.ExtraTreesRegressor.html#sklearn.ensemble.ExtraTreesRegressor).
+In the `scikit-learn` library, there are 2 implementations of Extremely Randomized Trees: [ExtraTreesClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.ExtraTreesClassifier.html#sklearn.ensemble.ExtraTreesClassifier) and [ExtraTreesRegressor](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.ExtraTreesRegressor.html#sklearn.ensemble.ExtraTreesRegressor).
 
-This method should be used if you have greatly overfit with random forests or gradient boosting.
+Scikit-learn’s extra trees use the full dataset by default (`bootstrap=False`). Compare their validation scores with those of a random forest rather than assuming that extra randomization always helps.
 
 ## 7. Similarities between Random Forest and k-Nearest Neighbors
-The random forest method is similar to the nearest neighbors technique. Random forests' predictions are based on labels of alike examples from the training set. The more often these examples appear in the same leaf of a tree, the higher their similarity. Let's prove this formally.
+The random forest method is similar to the nearest neighbors technique. Random forests' predictions are based on labels of alike examples from the training set. A useful similarity measure is the proportion of trees in which a pair of examples reach the same leaf. Let's prove this formally.
 
-Let's consider a regression problem with the quadratic loss function. Let $\large T_n(x)$ be the number of the leaf of the $\large n$-th tree in a random forest with input $\large x$.
-The algorithm response for the input vector $\large x$ equals the averaged response over all the examples of the training sample that fall into the leaf $\large T_n(x)$. This can be written as
+Consider squared-error regression with $\ell$ training examples. In this section, let $T_n(x)$ denote the leaf reached by $x$ in tree $n$, and let $c_{ni}$ count how often example $i$ appears in its bootstrap sample. With no additional sample weights, the leaf prediction is
 
-$$\large b_n(x) = \sum_{i=1}^{l}w_n(x,x_i)y_i,$$
+$$b_n(x)=\sum_{i=1}^{\ell} w_n(x,x_i)y_i, \qquad
+w_n(x,x_i)=\frac{c_{ni}\,\mathbf{1}\{T_n(x)=T_n(x_i)\}}
+{\sum_{j=1}^{\ell} c_{nj}\,\mathbf{1}\{T_n(x)=T_n(x_j)\}}.$$
 
-where
+An OOB example has weight zero, even if it would reach the same leaf. Without bootstrapping, set all $c_{ni}=1$. Averaging over trees gives
 
-$$ \large w_n(x, x_i) = \frac{\left[T_n(x) = T_n(x_i)\right]}{\sum_{j=1}^{l}\left[T_n(x) = T_n(x_j)\right]}$$  
+$$\begin{aligned}
+a(x)&=\frac{1}{N}\sum_{n=1}^N\sum_{i=1}^{\ell}w_n(x,x_i)y_i \\
+&= \sum_{i=1}^{\ell}\left(\frac{1}{N}\sum_{n=1}^N w_n(x,x_i)\right)y_i.
+\end{aligned}$$
 
-Then, the response of the composition is
+Thus a random forest predicts a weighted average of training responses. Its neighborhoods are learned from the data rather than defined by a fixed distance metric.
 
-$$ \large \begin{array}{rcl} a_n(x) &=& \frac{1}{N}\sum_{n=1}^{N}\sum_{i=1}^{l}w_n(x,x_i)y_i \\
-&=& \sum_{i=1}^{l}\left(\frac{1}{N}\sum_{j=1}^{N}w_n(x,x_j)\right)y_i \end{array}$$
-
-You can see that the response of a random forest is a weighted sum of responses over all training examples.
-
-It is also worth noting that the number of the leaf $ \large T_n(x)$, where the instance $\large x$ ended up, is a valuable feature by itself. For example, the following approach works well: 1) A composition of a small number of trees is trained on a sample using a random forest or gradient boosting. 2) The categorical features $\large T_1(x), \dots, T_n(x)$ are added to the sample.
+Leaf IDs $T_1(x),\dots,T_N(x)$ can also serve as categorical features for a second model. Encode them separately per tree; their numeric ordering is meaningless. Fit the tree-based transformation inside each training fold so validation labels cannot affect it.
 
 These new features are the result of the non-linear space splitting, and they provide information about similarity between examples. In the book *The Elements of Statistical Learning*, there is a good illustrative example that demonstrates this similarity between random forests and the k-nearest neighbors technique:
 
-![image](../../_static/img/topic5_knn_vs_rf.png)
+![Neighborhoods for k-nearest neighbors and a random forest](../../_static/img/topic5_knn_vs_rf.png)
 
 ## 8. Transformation of a dataset into a high-dimensional representation
 
 Random forests are mostly used in supervised learning, but there is a way to apply them in the unsupervised setting.
 
-Using the `scikit-learn` method [RandomTreesEmbedding](http://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomTreesEmbedding.html#sklearn.ensemble.RandomTreesEmbedding), we can transform our dataset into a high-dimensional, [sparse](https://en.wikipedia.org/wiki/Sparse_matrix) representation. We first build extremely randomized trees and then use the index of the leaf containing the example as a new feature.
+Using the `scikit-learn` method [RandomTreesEmbedding](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomTreesEmbedding.html#sklearn.ensemble.RandomTreesEmbedding), we can transform our dataset into a high-dimensional, [sparse](https://en.wikipedia.org/wiki/Sparse_matrix) representation. We first build extremely randomized trees and then use the index of the leaf containing the example as a new feature.
 
-For example, if the input appears in the first leaf, we assign $1$ as the feature value; if not, we assign $0$. This is a so-called *binary coding*. We can control the number of features and the sparseness of data by increasing or decreasing the number of trees and their depth. Because nearby data points are likely to fall into the same leaf, this transformation provides an implicit nonparametric estimate of their density.
+For example, if the input appears in the first leaf, we assign $1$ as the feature value; if not, we assign $0$. This is a so-called *binary coding*. We can control the number of features and the sparseness of data by increasing or decreasing the number of trees and their depth. Nearby points often share leaf indicators, so the fraction of matching leaves defines a similarity measure.
 
 ## 9. Pros and cons of random forests
 
-### Pros:
+### Pros
 
-- High prediction accuracy; will perform better than linear algorithms in most problems; the accuracy is comparable with that of boosting.
-- Robust to outliers, thanks to random sampling.
-- Insensitive to the scaling of features as well as any other monotonic transformations due to the random subspace selection.
-- Doesn't require fine-grained parameter tuning, works quite well out-of-the-box. With tuning, it is possible to achieve a 0.5–3% gain in accuracy, depending on the problem setting and data.
-- Efficient for datasets with a large number of features and classes.
-- Handles both continuous and discrete variables equally well.
-- Rarely overfits. In practice, an increase in the tree number almost always improves the composition. But, after reaching a certain number of trees, the learning curve is very close to the asymptote.
-- There are developed methods to estimate feature importance.
-- Works well with missing data and maintains good accuracy even when a large part of data is missing.
-- Provides means to weight classes on the whole dataset as well as for each tree sample.
-- Under the hood, calculates proximities between pairs of examples that can subsequently be used in clustering, outlier detection, or interesting data representations.
-- The above functionality and properties may be extended to unlabeled data to enable unsupervised clustering, data visualization, and outlier detection.
-- Easily parallelized and highly scalable.
+- Forests capture nonlinear relationships and interactions, often giving a strong baseline on tabular data without extensive tuning.
+- Tree splits depend mainly on feature order, so scaling numeric inputs is rarely necessary.
+- Averaging can stabilize predictions. Adding trees generally gives diminishing returns rather than a guaranteed increase in accuracy.
+- The implementation supports class weighting, out-of-bag estimates when bootstrapping, and feature importance measures.
+- Current scikit-learn forests support missing values for common criteria, though predictive quality still depends on how and why data are missing.
+- Shared leaf membership provides a way to construct similarities for clustering and outlier detection.
+- Trees can be fitted and evaluated in parallel.
 
-### Cons:
+### Cons
 
- - In comparison with a single decision tree, Random Forest's output is more difficult to interpret.
- - There are no formal p-values for feature significance estimation.
- - Performs worse than linear methods in the case of sparse data: text inputs, bag of words, etc.
- - Unlike linear regression, Random Forest is unable to extrapolate. But, this can be also regarded as an advantage because outliers do not cause extreme values in Random Forests.
- - Prone to overfitting in some problems, especially, when dealing with noisy data.
- - In the case of categorical variables with varying level numbers, random forests favor variables with a greater number of levels. The tree will fit more towards a feature with many levels because this gains greater accuracy.
- - If a dataset contains groups of correlated features, preference might be given to groups of smaller size ("correlation bias"). See [this work](https://academic.oup.com/bioinformatics/article/27/14/1986/194387)
- - The resulting model is large and requires a lot of RAM.
+- A forest is harder to interpret than one small decision tree. Standard feature importances are not p-values.
+- Linear methods often work better on high-dimensional sparse data such as bag-of-words text features.
+- A standard regression forest averages observed responses and cannot extrapolate beyond their range. Extreme target values can still influence leaf means.
+- Forests can overfit, particularly on noisy data. More trees alone cannot undo a systematic error.
+- Impurity-based importance can favor features with many possible split points. Correlated features can also distort rankings (see [this study](https://academic.oup.com/bioinformatics/article/27/14/1986/194387)).
+- Large forests of deep trees can consume substantial memory.
 
 ## 10. Useful resources
 - Main course [site](https://mlcourse.ai), [course repo](https://github.com/Yorko/mlcourse.ai), and YouTube [channel](https://www.youtube.com/watch?v=QKTuw4PNOsU&list=PLVlY_7IJCMJeRfZ68eVfEcu-UcN9BbwiX)
 - mlcourse.ai [lecture](https://www.youtube.com/watch?v=neXJL-AqI_c) on Random Forest
 - Medium ["story"](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-5-ensembles-of-algorithms-and-random-forest-8e05246cbba7) based on this notebook
-- Course materials as a [Kaggle Dataset](https://www.kaggle.com/kashnitsky/mlcourse)
-- If you read Russian: an [article](https://habr.com/ru/company/ods/blog/324402/) on Habr.com with ~ the same material. And a [lecture](https://youtu.be/G0DmuuFeC30) on YouTube
+- Course materials as a [Kaggle Dataset](https://www.kaggle.com/datasets/kashnitsky/mlcourse)
+- If you read Russian: an [article](https://habr.com/ru/companies/ods/articles/324402/) on Habr.com with approximately the same material. And a [lecture](https://youtu.be/G0DmuuFeC30) on YouTube
 - Chapter 15 of the book “[Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/)” by Jerome H. Friedman, Robert Tibshirani, and Trevor Hastie.
-- More about practical applications of random forests and other algorithms can be found in the [official documentation](http://scikit-learn.org/stable/modules/ensemble.html) of `scikit-learn`.
+- More about practical applications of random forests and other algorithms can be found in the [official documentation](https://scikit-learn.org/stable/modules/ensemble.html) of `scikit-learn`.
 - For a more in-depth discussion of variance and decorrelation of random forests, see the [original paper](https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf).

@@ -14,76 +14,71 @@ kernelspec:
 
 # Assignment #10 (demo). Gradient boosting
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="mlcourse.ai" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
 
 Author: [Yury Kashnitsky](https://yorko.github.io). All content is distributed under the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license.
 
-
-Your task is to beat at least 2 benchmarks in this [Kaggle Inclass competition](https://www.kaggle.com/c/flight-delays-spring-2018). Here, you won’t be provided with detailed instructions. We only give you a brief description of how the second benchmark was achieved using Xgboost. Hopefully, at this stage of the course, it's enough for you to take a quick look at the data in order to understand that this is the type of task where gradient boosting will perform well. Most likely it will be Xgboost; however, we have plenty of categorical features here.
+Your task is to beat at least two benchmarks from the [Flight Delays competition on Kaggle](https://www.kaggle.com/c/flight-delays-spring-2018). We'll walk through a two-feature XGBoost baseline and describe how the author built the second benchmark. The rest is up to you. If submissions are closed, compare your models on the same validation split instead.
 
 ```{figure} /_static/img/xgboost_meme.jpg
-:name: ods_stickers
+:alt: XGBoost meme
 :width: 444px
 ```
 
-
 ```{code-cell} ipython3
-import warnings
+from pathlib import Path
 
-warnings.filterwarnings("ignore")
-import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 ```
 
+When running this notebook from its directory in the cloned repository, use the local data. Otherwise, load the files from GitHub.
 
 ```{code-cell} ipython3
-# for Jupyter-book, we copy data from GitHub, locally, to save Internet traffic,
-# you can specify the data/ folder from the root of your cloned
-# https://github.com/Yorko/mlcourse.ai repo, to save Internet traffic
-DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
+DATA_PATH = "../../../data/"
+if not Path(DATA_PATH, "flight_delays_train.csv").is_file():
+    DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
 ```
 
+Load the labeled training set and the unlabeled test set.
 
 ```{code-cell} ipython3
 train = pd.read_csv(DATA_PATH + "flight_delays_train.csv")
 test = pd.read_csv(DATA_PATH + "flight_delays_test.csv")
 ```
 
+Let's inspect the features available for each flight.
 
 ```{code-cell} ipython3
 train.head()
 ```
 
+The target, `dep_delayed_15min`, indicates whether a flight's departure was delayed by more than 15 minutes (`Y` for yes, `N` for no). The test set has the same features but no target column.
 
 ```{code-cell} ipython3
 test.head()
 ```
 
-Given flight departure time, carrier's code, departure airport, destination location, and flight distance, you have to predict departure delay for more than 15 minutes. As the simplest benchmark, let's take an Xgboost classifier and two features that are easiest to take: DepTime and Distance. Such a model results in 0.68202 on the LB.
-
+For the baseline, take just the flight distance (`Distance`) and departure time (`DepTime`). Set aside 30% of the labeled data for validation. Keep the same split when comparing models.
 
 ```{code-cell} ipython3
-X_train = train[["Distance", "DepTime"]].values
-y_train = train["dep_delayed_15min"].map({"Y": 1, "N": 0}).values
-X_test = test[["Distance", "DepTime"]].values
+X_train = train[["Distance", "DepTime"]].to_numpy()
+y_train = train["dep_delayed_15min"].map({"Y": 1, "N": 0}).to_numpy()
+X_test = test[["Distance", "DepTime"]].to_numpy()
 
 X_train_part, X_valid, y_train_part, y_valid = train_test_split(
     X_train, y_train, test_size=0.3, random_state=17
 )
 ```
 
-We'll train Xgboost with default parameters on a part of the data and estimate holdout ROC AUC.
-
+Fit XGBoost on the remaining 70% and measure ROC AUC on the validation set. Use the probability of class 1, not a hard class prediction.
 
 ```{code-cell} ipython3
-xgb_model = XGBClassifier(seed=17)
+xgb_model = XGBClassifier(random_state=17)
 
 xgb_model.fit(X_train_part, y_train_part)
 xgb_valid_pred = xgb_model.predict_proba(X_valid)[:, 1]
@@ -91,8 +86,9 @@ xgb_valid_pred = xgb_model.predict_proba(X_valid)[:, 1]
 roc_auc_score(y_valid, xgb_valid_pred)
 ```
 
-Now we do the same with the whole training set, make predictions to the test set and form a submission file. This is how you beat the first benchmark.
+The holdout ROC AUC is about **0.70**. The original two-feature submission scored **0.68202** on the Kaggle leaderboard. These scores come from different datasets, and XGBoost defaults can also change between versions.
 
+Now refit on all labeled flights and write the test probabilities in the original row order.
 
 ```{code-cell} ipython3
 xgb_model.fit(X_train, y_train)
@@ -103,21 +99,22 @@ pd.Series(xgb_test_pred, name="dep_delayed_15min").to_csv(
 )
 ```
 
-The second benchmark in the leaderboard was achieved as follows:
+The resulting `xgb_2feat.csv` contains one probability per test flight. To improve on this baseline, consider how the route, carrier, and date might affect the chance of a delay.
 
-- Features `Distance` and `DepTime` were taken unchanged
-- A feature `Flight` was created from features `Origin` and `Dest`
-- Features `Month`, `DayofMonth`, `DayOfWeek`, `UniqueCarrier` and `Flight` were transformed with OHE (`LabelBinarizer`)
-- Logistic regression and gradient boosting (xgboost) were trained. Xgboost hyperparameters were tuned via cross-validation. First, the hyperparameters responsible for model complexity were optimized, then the number of trees was fixed at 500 and learning rate was tuned.
-- Predicted probabilities were made via cross-validation using `cross_val_predict`. A linear mixture of logistic regression and gradient boosting predictions was set in the form $w_1 * p_{logit} + (1 - w_1) * p_{xgb}$, where $p_{logit}$ is a probability of class 1, predicted by logistic regression, and $p_{xgb}$ – the same for xgboost. $w_1$ weight was selected manually.
-- A similar combination of predictions was made for test set.
+The author built the second benchmark as follows:
 
-Following the same steps is not mandatory. That’s just a description of how the result was achieved by the author of this assignment. Perhaps you might not want to follow the same steps, and instead, let’s say, add a couple of good features and train a random forest of a thousand trees.
+1. Keep `Distance` and `DepTime` unchanged. Combine `Origin` and `Dest` into a route feature called `Flight`.
+2. One-hot encode `Month`, `DayofMonth`, `DayOfWeek`, `UniqueCarrier`, and `Flight`. The original approach used `LabelBinarizer` separately for each column. You can also use `OneHotEncoder(handle_unknown="ignore")` to handle unseen categories.
+3. Train logistic regression and XGBoost. Use cross-validation to tune the tree complexity first, then fix the number of trees at 500 and tune the learning rate.
+4. Obtain out-of-fold class-1 probabilities from each model with `cross_val_predict(..., method="predict_proba")[:, 1]`. Try several weights $w \in [0,1]$ and compare the ROC AUC of the blends $w p_{\mathrm{logit}} + (1-w) p_{\mathrm{xgb}}$.
+5. Refit both models on all the training data and apply the chosen weight to their test probabilities.
 
-Good luck!
+If you are evaluating locally, do the tuning and blending on the training portion only, with preprocessing fitted inside each fold. Save the validation set for the final comparison.
+
+You don't have to follow this recipe. For instance, you might add a couple of useful features and train a random forest with a thousand trees. Good luck!
 
 ```{admonition} Ready for the real challenge? Next step: Bonus Assignment 10
 :class: tip
 
-Ready to look under the hood of XGBoost/LightGBM? Work through the math and **implement general Gradient Boosting from scratch** (minimizing log-loss, MSE, and RMSLE) while visualizing residuals at each iteration in [Bonus Assignment 10](bonus10) (full assignment + reference solution included in the Bonus Assignments pack).
+Work through the math and **implement gradient boosting from scratch** with log loss, MSE, and RMSLE. Visualize the residuals at each iteration in [Bonus Assignment 10](bonus10) (full assignment and reference solution included in the Bonus Assignments pack).
 ```

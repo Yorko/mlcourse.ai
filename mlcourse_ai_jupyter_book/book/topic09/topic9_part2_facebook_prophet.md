@@ -14,21 +14,21 @@ kernelspec:
 
 # Topic 9. Time series analysis in Python. Part 2. Predicting the future with Facebook Prophet
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="Open Machine Learning Course" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
 Author: [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/). Translated and edited by [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
 
 Time series forecasting finds wide application in data analytics. These are only some of the conceivable predictions of future trends that might be useful:
 - The number of servers that an online service will need next year.
 - The demand for a grocery product at a supermarket on a given day.
-- The tomorrow closing price of a tradable financial asset.
+- Tomorrow’s closing price of a tradable financial asset.
 
 For another example, we can make a prediction of some team's performance and then use it as a baseline: first to set goals for the team, and then to measure the actual team performance relative to the baseline.
 
-There are quite a few different methods to predict future trends, for example, [ARIMA](https://en.wikipedia.org/wiki/Autoregressive_integrated_moving_average), [ARCH](https://en.wikipedia.org/wiki/Autoregressive_conditional_heteroskedasticity), [regressive models](https://en.wikipedia.org/wiki/Autoregressive_model), [neural networks](https://medium.com/machine-learning-world/neural-networks-for-algorithmic-trading-1-2-correct-time-series-forecasting-backtesting-9776bfd9e589).
+There are quite a few different methods to predict future trends, for example, [ARIMA](https://en.wikipedia.org/wiki/Autoregressive_integrated_moving_average), [ARCH](https://en.wikipedia.org/wiki/Autoregressive_conditional_heteroskedasticity), [autoregressive models](https://en.wikipedia.org/wiki/Autoregressive_model), [neural networks](https://alexhonchar.medium.com/neural-networks-for-algorithmic-trading-1-2-correct-time-series-forecasting-backtesting-9776bfd9e589).
 
-In this article, we will look at [Prophet](https://facebook.github.io/prophet/), a library for time series forecasting released by Facebook and open-sourced on February 23, 2017. We will also try it out in the problem of predicting the daily number of posts published on Medium.
+In this article, we will look at [Prophet](https://meta.github.io/prophet/), a library for time series forecasting released by Facebook and open-sourced on February 23, 2017. We will also try it out in the problem of predicting the daily number of posts published on Medium.
 
 ## Article outline
 
@@ -37,7 +37,7 @@ In this article, we will look at [Prophet](https://facebook.github.io/prophet/),
 
 ## 1. Introduction
 
-According to the [article](https://facebook.github.io/prophet/static/prophet_paper_20170113.pdf) by Facebook Research, Prophet was initially developed for the purpose of creating high quality business forecasts. This library tries to address the following difficulties common to many business time series:
+According to the [article](https://doi.org/10.1080/00031305.2017.1380080) by Facebook Research, Prophet was initially developed for the purpose of creating high quality business forecasts. This library tries to address the following difficulties common to many business time series:
 - Seasonal effects caused by human behavior: weekly, monthly and yearly cycles, dips and peaks on public holidays.
 - Changes in trend due to new products and market events.
 - Outliers.
@@ -53,7 +53,7 @@ By the way, the original article is called "Forecasting at Scale", but it is not
 
 ## 2. The Prophet Forecasting Model
 
-Now, let's take a closer look at how Prophet works. In its essence, this library utilizes the [additive regression model](https://en.wikipedia.org/wiki/Additive_model) $y(t)$ comprising the following components:
+Now, let's take a closer look at how Prophet works. In its essence, by default the library uses an [additive regression model](https://en.wikipedia.org/wiki/Additive_model) $y(t)$ comprising the following components:
 
 $$y(t) = g(t) + s(t) + h(t) + \epsilon_{t},$$
 
@@ -66,40 +66,36 @@ Below, we will consider some important properties of these model components.
 
 ### Trend
 
-The Prophet library implements two possible trend models for $g(t)$.
+We will discuss two trend models for $g(t)$. Prophet also supports a flat trend.
 
 The first one is called *Nonlinear, Saturating Growth*. It is represented in the form of the [logistic growth model](https://en.wikipedia.org/wiki/Logistic_function):
 
 $$g(t) = \frac{C}{1+e^{-k(t - m)}},$$
 
 where:
-* $C$ is the carrying capacity (that is the curve's maximum value).
+* $C$ is the carrying capacity (that is the upper asymptote of the trend).
 * $k$ is the growth rate (which represents "the steepness" of the curve).
 * $m$ is an offset parameter.
 
-This logistic equation allows modelling non-linear growth with saturation, that is when the growth rate of a value decreases with its growth. One of the typical examples would be representing the growth of the audience of an application or a website.
+With constant $C>0$ and $k>0$, growth per unit of the current level decreases throughout. The absolute growth rate first increases, peaks at the inflection point ($t=m$, $g(t)=C/2$), then decreases as the trend approaches capacity. Think of an app whose audience grows rapidly before saturating.
 
-Actually, $C$ and $k$ are not necessarily constants and may vary over time. Prophet supports both automatic and manual tuning of their variability. The library can itself choose optimal points of trend changes by fitting the supplied historical data.
+The analyst supplies the capacity $C$ for each historical and future date; it may vary over time. Prophet can estimate changes in the growth rate $k$ at candidate changepoints, which can be selected automatically or supplied by the analyst. For example, a release date might be a plausible changepoint.
 
-Also, Prophet allows analysts to manually set changepoints of the growth rate and capacity values at different points in time. For instance, analysts may have insights about dates of past releases that prominently influenced some key product indicators.
-
-The second trend model is a simple *Piecewise Linear Model* with a constant rate of growth. It is best suited for problems without saturating growth.
+The second model, the default, is a *piecewise linear trend*. Its slope is constant **between** changepoints, not necessarily across the entire series. This is useful when we do not expect saturation.
 
 ### Seasonality
 
 The seasonal component $s(t)$ provides a flexible model of periodic changes due to weekly and yearly seasonality.
 
-Weekly seasonal data is modeled with dummy variables. Six new variables are added: `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`, which take values 0 or 1 depending on the day of the week. The feature `sunday` is not added because it would be a linear combination of the other days of the week, and this fact would have an adverse effect on the model.
+Prophet models both weekly and yearly seasonality with Fourier series. By default, weekly seasonality uses three sine–cosine pairs with a seven-day period, and yearly seasonality uses ten pairs with a 365.25-day period. The six weekly terms can represent a different effect for each weekday, subject to a zero-sum constraint.
 
-Yearly seasonality model in Prophet relies on Fourier series.
-
-Since [version 0.2](https://github.com/facebook/prophet) you can also use *sub-daily time series* and make *sub-daily forecasts* as well as employ the new *daily seasonality* feature.
+Since [version 0.2](https://github.com/meta/prophet) you can also use *sub-daily time series* and make *sub-daily forecasts* as well as employ the new *daily seasonality* feature.
 
 ### Holidays and Events
 
 The component $h(t)$ represents predictable abnormal days of the year including those on irregular schedules, e.g., Black Fridays.
 
-To utilize this feature, the analyst needs to provide a custom list of events.
+Supply the dates of past and future events, or add a supported country’s holiday calendar.
 
 ### Error
 
@@ -107,34 +103,34 @@ The error term $\epsilon(t)$ represents information that was not reflected in th
 
 ### Prophet Benchmarking
 
-For a detailed description of the model and algorithms behind Prophet refer to the paper ["Forecasting at scale"](https://peerj.com/preprints/3190/) by Sean J. Taylor and Benjamin Letham.
+For a detailed description of the model and algorithms behind Prophet refer to the paper ["Forecasting at scale"](https://doi.org/10.1080/00031305.2017.1380080) by Sean J. Taylor and Benjamin Letham.
 
-The authors also compared their library with several other methods for time series forecasting. They used [Mean Absolute Percentage Error (MAPE)](https://en.wikipedia.org/wiki/Mean_absolute_percentage_error) as a measure of prediction accuracy. In this research, Prophet has shown substantially lower forecasting error than the other models.
+The authors also compared their library with several other methods for time series forecasting. They used [Mean Absolute Percentage Error (MAPE)](https://en.wikipedia.org/wiki/Mean_absolute_percentage_error) as a measure of prediction accuracy. The benchmark illustrates how errors vary with forecast horizon; performance on other datasets may differ.
 
-<img src="../../_static/img/topic9_benchmarking_prophet.png" />
+<img src="../../_static/img/topic9_benchmarking_prophet.png" alt="Comparison of forecast errors across Prophet and baseline models" />
 
 Let's look closer at how the forecasting quality was measured in the article. To do this, we will need the formula of Mean Absolute Percentage Error.
 
 Let $y_{i}$ be the *actual (historical) value* and $\hat{y}_{i}$ be the *forecast value* given by our model.
 
-Then $e_{i} = y_{i} - \hat{y}_{i}$ is the *forecast error* and $p_{i} =\frac{\displaystyle e_{i}}{\displaystyle y_{i}}$ is the *relative forecast error*.
+Then $e_{i} = y_{i} - \hat{y}_{i}$ is the *forecast error* and $p_{i} =\frac{\displaystyle e_{i}}{\displaystyle y_{i}}$ is the *relative forecast error* for a nonzero actual value.
 
 We define
 
-$$MAPE = mean\big(\left |p_{i} \right |\big)$$
+$$MAPE = \frac{100}{n}\sum_{i=1}^n |p_i|$$
 
 MAPE is widely used as a measure of prediction accuracy because it expresses error as a percentage and thus can be used in model evaluations on different datasets.
 
 In addition, when evaluating a forecasting algorithm, it may prove useful to calculate [MAE (Mean Absolute Error)](https://en.wikipedia.org/wiki/Mean_absolute_error) in order to have a picture of errors in absolute numbers. Using previously defined components, its equation will be
 
-$$MAE = mean\big(\left |e_{i}\right |\big)$$
+$$MAE = \frac{1}{n}\sum_{i=1}^n |e_i|$$
 
 A few words about the algorithms that Prophet was compared with. Most of them are quite simple and often are used as a baseline for other models:
 * `naive` is a simplistic forecasting approach where we predict all future values relying solely on the observation at the last available point of time.
 * `snaive` (seasonal naive) is a model that makes constant predictions taking into account information about seasonality. For instance, in the case of weekly seasonal data for each future Monday, we would predict the value from the last Monday, and for all future Tuesdays we would use the value from the last Tuesday and so on.
 * `mean` uses the averaged value of data as a forecast.
 * `arima` stands for *Autoregressive Integrated Moving Average*, see [Wikipedia](https://en.wikipedia.org/wiki/Autoregressive_integrated_moving_average) for details.
-* `ets` stands for *Exponential Smoothing*, see [Wikipedia](https://en.wikipedia.org/wiki/Exponential_smoothing) for more.
+* `ets` denotes an exponential smoothing model with *Error, Trend and Seasonal* components, see [Wikipedia](https://en.wikipedia.org/wiki/Exponential_smoothing) for more.
 
 ## 3. Practice with Facebook Prophet
 
@@ -142,74 +138,52 @@ A few words about the algorithms that Prophet was compared with. Most of them ar
 
 First, you need to install the library. Prophet is available for Python and R. The choice will depend on your personal preferences and project requirements. Further in this article we will use Python.
 
-In Python you can install Prophet using PyPI:
-```
-$ pip install fbprophet
-```
+The course environment already includes the `prophet` package. To add it to a separate Python project managed by uv, use `uv add prophet`.
 
-In R you can find the corresponding CRAN package. Refer to the [documentation](https://facebook.github.io/prophet/docs/installation.html) for details.
+In R you can find the corresponding CRAN package. Refer to the [documentation](https://meta.github.io/prophet/docs/installation.html) for details.
 
 Let's import the modules that we will need, and initialize our environment:
 
 
 ```{code-cell} ipython3
-import os
 from pathlib import Path
-import warnings
-warnings.filterwarnings("ignore")
 
 import numpy as np
 import pandas as pd
-import statsmodels.api as sm
 from scipy import stats
-
-import matplotlib.pyplot as plt
-#%config InlineBackend.figure_format = 'retina'
 ```
 
 ### 3.2 Dataset
 
 We will predict the daily number of posts published on [Medium](https://medium.com/).
 
-First, we load our dataset.
+First, load the course dataset. The file is tab-separated despite its extension. In a fresh checkout, the cell uses the course’s `gdown` dependency to fetch it once.
 
 ```{code-cell} ipython3
-def download_file_from_gdrive(file_url, filename, out_path: Path, overwrite=False):
-    """
-    Downloads a file from GDrive given an URL
-    :param file_url: a string formated as https://drive.google.com/uc?id=<file_id>
-    :param: the desired file name
-    :param: the desired folder where the file will be downloaded to
-    :param overwrite: whether to overwrite the file if it already exists
-    """
-    file_exists = (out_path / filename).exists()
+file_path = Path("../../../data/large_files/medium_posts.csv")
+if not file_path.is_file():
+    import gdown
 
-    if (file_exists and overwrite) or (not file_exists):
-        os.system(f'gdown {file_url} -O {out_path}/{filename}')
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    if not gdown.download(id="1et3FfGQzm_lw0AWtZ0125TKKbD6dTwdi", output=str(file_path)):
+        raise RuntimeError("Could not download the Medium posts dataset.")
+
+df = pd.read_csv(file_path, sep="\t", usecols=["published", "url"])
+print(df.isna().sum())
+print("Duplicate publication records:", df.duplicated().sum())
 ```
 
-```{code-cell} ipython3
-FILE_URL = "https://drive.google.com/uc?id=1et3FfGQzm_lw0AWtZ0125TKKbD6dTwdi"
-FILE_NAME = "medium_posts.csv"
-DATA_PATH = Path("../../../data/large_files")
-
-download_file_from_gdrive(file_url=FILE_URL, filename= FILE_NAME, out_path=DATA_PATH)
-
-df = pd.read_csv(DATA_PATH / FILE_NAME,  sep="\t")
-```
-
-Next, we leave out all columns except `published` and `url`. The former corresponds to the time dimension while the latter uniquely identifies a post by its URL. Along the way we get rid of possible duplicates and missing values in the data:
-
+We count distinct publication records (`published`, `url`) in this sample, not every post on Medium. We drop missing entries and the 11 duplicate pairs. The same URL with a different timestamp counts as a separate record.
 
 ```{code-cell} ipython3
-df = df[["published", "url"]].dropna().drop_duplicates()
+df = df.dropna().drop_duplicates()
 ```
 
 Next, we need to convert `published` to the datetime format because by default `pandas` treats this field as string-valued.
 
 
 ```{code-cell} ipython3
-df["published"] = pd.to_datetime(df["published"])
+df["published"] = pd.to_datetime(df["published"], utc=True)
 ```
 
 Let's sort the dataframe by time and take a look at what we've got:
@@ -224,7 +198,7 @@ Medium's public release date was August 15, 2012. But, as you can see from the d
 
 ```{code-cell} ipython3
 df = df[
-    (df["published"] > "2012-08-15") & (df["published"] < "2017-06-26")
+    (df["published"] >= "2012-08-15") & (df["published"] < "2017-06-26")
 ].sort_values(by=["published"])
 df.head(n=3)
 ```
@@ -234,7 +208,7 @@ df.head(n=3)
 df.tail(n=3)
 ```
 
-As we are going to predict the number of published posts, we will aggregate and count unique posts at each given point in time. We will name the corresponding new column `posts`:
+As we are going to predict the number of published posts, we will aggregate and count publication records at each timestamp. We will name the corresponding new column `posts`:
 
 
 ```{code-cell} ipython3
@@ -249,7 +223,7 @@ In this practice, we are interested in the number of posts **a day**. But at thi
 aggr_df.head(n=3)
 ```
 
-To fix this, we need to aggregate the post counts by "bins" of a date size. In time series analysis, this process is referred to as *resampling*. If we *reduce* the sampling rate of data, it is often called *downsampling*.
+To fix this, we need to aggregate the post counts by "bins" of one UTC day. In time series analysis, this process is referred to as *resampling*. If we *reduce* the sampling rate of data, it is often called *downsampling*.
 
 Luckily, `pandas` has a built-in functionality for this task. We will resample our time index down to 1-day bins:
 
@@ -326,7 +300,7 @@ One of the most useful functions that `Plotly` provides is the ability to quickl
 
 For example, zooming-in on a couple of consecutive years shows us time points corresponding to Christmas holidays, which greatly influence human behaviors.
 
-Now, we're going to omit the first few years of observations, up to 2015. First, they won't contribute much into the forecast quality in 2017. Second, these first years, having very low number of posts per day, are likely to increase noise in our predictions, as the model would be forced to fit this abnormal historical data along with more relevant and indicative data from the recent years.
+Now, we're going to omit the first few years of observations, up to 2015. First, they won't contribute much to the forecast quality in 2017. Second, these first years, having very low number of posts per day, are likely to increase noise in our predictions, as the model would be forced to fit this abnormal historical data along with more relevant and indicative data from the recent years.
 
 
 ```{code-cell} ipython3
@@ -339,18 +313,16 @@ To sum up, from visual analysis we can see that our dataset is non-stationary wi
 ### 3.4 Making a forecast
 
 Prophet's API is very similar to the one you can find in `sklearn`. First we create a model, then call the method `fit`, and, finally, make a forecast. The input to the method `fit` is a `DataFrame` with two columns:
-* `ds` (datestamp) must be of type `date` or `datetime`.
+* `ds` contains dates or timestamps without a time zone.
 * `y` is a numeric value we want to predict.
 
-To get started, we'll import the library and mute unimportant diagnostic messages:
+Let’s import Prophet and set the random seed for the simulated uncertainty intervals:
 
 
 ```{code-cell} ipython3
-import logging
-
 from prophet import Prophet
 
-logging.getLogger().setLevel(logging.ERROR)
+np.random.seed(42)
 ```
 
 Let's convert our dataframe to the format required by Prophet:
@@ -359,19 +331,19 @@ Let's convert our dataframe to the format required by Prophet:
 ```{code-cell} ipython3
 df = daily_df.reset_index()
 df.columns = ["ds", "y"]
-# converting timezones (issue https://github.com/facebook/prophet/issues/831)
+# converting timezones (issue https://github.com/meta/prophet/issues/831)
 df["ds"] = df["ds"].dt.tz_convert(None)
 df.tail(n=3)
 ```
 
 The authors of the library generally advise to make predictions based on at least several months, ideally, more than a year of historical data. Luckily, in our case we have more than a couple of years of data to fit the model.
 
-To measure the quality of our forecast, we need to split our dataset into the *historical part*, which is the first and biggest slice of our data, and the *prediction part*, which will be located at the end of the timeline. We will remove the last month from the dataset in order to use it later as a prediction target:
+To measure the quality of our forecast, we need to split our dataset into the *historical part*, which is the first and biggest slice of our data, and the *prediction part*, which will be located at the end of the timeline. We will remove the final 30 days from the dataset in order to use it later as a prediction target:
 
 
 ```{code-cell} ipython3
 prediction_size = 30
-train_df = df[:-prediction_size]
+train_df = df.iloc[:-prediction_size].copy()
 train_df.tail(n=3)
 ```
 
@@ -399,7 +371,7 @@ forecast = m.predict(future)
 forecast.tail(n=3)
 ```
 
-In the resulting dataframe you can see many columns characterizing the prediction, including trend and seasonality components as well as their confidence intervals. The forecast itself is stored in the `yhat` column.
+In the resulting dataframe you can see many columns characterizing the prediction, including trend and seasonality components as well as their uncertainty intervals. The forecast itself is stored in the `yhat` column.
 
 The Prophet library has its own built-in tools for visualization that enable us to quickly evaluate the result.
 
@@ -410,7 +382,7 @@ First, there is a method called `Prophet.plot` that plots all the points from th
 m.plot(forecast);
 ```
 
-This chart doesn't look very informative. The only definitive conclusion that we can draw here is that the model treated many of the data points as outliers.
+The points are observations, the line is the model’s estimate, and the shading is a prediction interval. A point outside the band is not automatically an outlier.
 
 The second function `Prophet.plot_components` might be much more useful in our case. It allows us to observe different components of the model separately: trend, yearly and weekly seasonality. In addition, if you supply information about holidays and events to your model, they will also be shown in this plot.
 
@@ -468,24 +440,11 @@ def calculate_forecast_errors(df, prediction_size):
            prediction_size: number of days at the end to predict.
     """
 
-    # Make a copy
-    df = df.copy()
-
-    # Now we calculate the values of e_i and p_i according to the formulas given in the article above.
-    df["e"] = df["y"] - df["yhat"]
-    df["p"] = 100 * df["e"] / df["y"]
-
-    # Recall that we held out the values of the last `prediction_size` days
-    # in order to predict them and measure the quality of the model.
-
-    # Now cut out the part of the data which we made our prediction for.
-    predicted_part = df[-prediction_size:]
-
-    # Define the function that averages absolute error values over the predicted part.
-    error_mean = lambda error_name: np.mean(np.abs(predicted_part[error_name]))
-
-    # Now we can calculate MAPE and MAE and return the resulting dictionary of errors.
-    return {"MAPE": error_mean("p"), "MAE": error_mean("e")}
+    predicted = df.tail(prediction_size)
+    error = predicted["y"] - predicted["yhat"]
+    if predicted["y"].eq(0).any():
+        raise ValueError("MAPE is undefined when an actual count is zero.")
+    return {"MAPE": 100 * (error / predicted["y"]).abs().mean(), "MAE": error.abs().mean()}
 ```
 
 Let's use our function:
@@ -500,7 +459,7 @@ As a result, the relative error of our forecast (MAPE) is about 22.6%, and on av
 
 ### 3.6 Visualization
 
-Let's create our own visualization of the model built by Prophet. It will comprise the actual values, forecast and confidence intervals.
+Let's create our own visualization of the model built by Prophet. It will comprise the actual values, forecast and uncertainty intervals.
 
 First, we will plot the data for a shorter period of time to make the data points easier to distinguish. Second, we will show the model performance only for the period that we predicted, that is the last 30 days. It seems that these two measures should give us a more legible plot.
 
@@ -552,34 +511,32 @@ def show_forecast(cmp_df, num_predictions, num_values, title, width=800, height=
 show_forecast(cmp_df, prediction_size, 100, "New posts on Medium")
 ```
 
-At first glance, the prediction of the mean values by our model seems to be sensible. The high value of MAPE that we got above may be explained by the fact that the model failed to catch on to increasing peak-to-peak amplitude of weekly seasonality.
+At first glance, the prediction of the mean values by our model seems to be sensible. The weekly swings appear to grow with the level, whereas the default model adds a weekly effect of constant amplitude.
 
-Also, we can conclude from the graph above that many of the actual values lie outside the confidence interval. Prophet may not be suitable for time series with unstable variance, at least when the default settings are used. We will try to fix this by applying a transform to our data.
+Also, we can conclude from the graph above that many of the actual values lie outside the prediction interval. Prophet may not be suitable for time series with unstable variance, at least when the default settings are used. We will try to fix this by applying a transform to our data.
 
 ## 4. Box-Cox Transformation
 
-So far we have used Prophet with the default settings and the original data. We will leave the parameters of the model alone. But despite this we still have some room for improvement. In this section, we will apply the [Box–Cox transformation](http://onlinestatbook.com/2/transformations/box-cox.html) to our original series. Let's see where it will lead us.
+So far we have used Prophet with the default settings and the original data. We will leave the parameters of the model alone. But despite this we still have some room for improvement. In this section, we will apply the [Box–Cox transformation](https://onlinestatbook.com/2/transformations/box-cox.html) to our original series. Let's see where it will lead us.
 
 A few words about this transformation. This is a monotonic data transformation that can be used to stabilize variance. We will use the one-parameter Box–Cox transformation, which is defined by the following expression:
 
-$$
-\begin{equation}
-  boxcox^{(\lambda)}(y_{i}) = \begin{cases}
-    \frac{\displaystyle y_{i}^{\lambda} - 1}{\displaystyle \lambda} &, \text{if $\lambda \neq 0$}.\\
-    ln(y_{i}) &, \text{if $\lambda = 0$}.
-  \end{cases}
-\end{equation}
-$$
-
-We will need to implement the inverse of this function in order to be able to restore the original data scale. It is easy to see that the inverse is defined as:
+For $y>0$,
 
 $$
-\begin{equation}
-  invboxcox^{(\lambda)}(y_{i}) = \begin{cases}
-    e^{\left (\frac{\displaystyle ln(\lambda y_{i} + 1)}{\displaystyle \lambda} \right )} &, \text{if $\lambda \neq 0$}.\\
-    e^{y_{i}} &, \text{if $\lambda = 0$}.
-  \end{cases}
-\end{equation}
+B_\lambda(y) = \begin{cases}
+    (y^\lambda-1)/\lambda & \lambda \ne 0, \\
+    \ln(y) & \lambda = 0.
+\end{cases}
+$$
+
+To restore the original scale we invert the transform. For a transformed value $z$, require $1+\lambda z>0$ when $\lambda\ne 0$:
+
+$$
+B_\lambda^{-1}(z) = \begin{cases}
+    (1+\lambda z)^{1/\lambda} & \lambda \ne 0, \\
+    e^z & \lambda = 0.
+\end{cases}
 $$
 
 The corresponding function in Python is implemented as follows:
@@ -587,7 +544,7 @@ The corresponding function in Python is implemented as follows:
 
 ```{code-cell} ipython3
 def inverse_boxcox(y, lambda_):
-    return np.exp(y) if lambda_ == 0 else np.exp(np.log(lambda_ * y + 1) / lambda_)
+    return np.exp(y) if lambda_ == 0 else np.exp(np.log1p(lambda_ * y) / lambda_)
 ```
 
 First, we prepare our dataset by setting its index:
@@ -597,7 +554,7 @@ First, we prepare our dataset by setting its index:
 train_df2 = train_df.copy().set_index("ds")
 ```
 
-Then, we apply the function `stats.boxcox` from `Scipy`, which applies the Box–Cox transformation. In our case it will return two values. The first one is the transformed series and the second one is the found value of $\lambda$ that is optimal in terms of the maximum log-likelihood:
+Then, we apply the function `stats.boxcox` from SciPy, which applies the Box–Cox transformation. In our case it will return two values. The first one is the transformed series and the second one is the found value of $\lambda$ that is optimal in terms of the maximum log-likelihood:
 
 
 ```{code-cell} ipython3
@@ -632,9 +589,9 @@ for err_name, err_value in calculate_forecast_errors(cmp_df2, prediction_size).i
     print(err_name, err_value)
 ```
 
-So, we can definitely state an increase in the quality of the model.
+For these 30 days the transformed model reduces MAPE to about 11.7% and MAE to about 39 posts. Back-transforming a point forecast does not generally yield the expected count. Since we tried this transformation after inspecting the original errors, evaluate on fresh dates before assuming the improvement will persist.
 
-Finally, let's plot our previous performance with the latest results side-by-side. Note that we use `prediction_size` for the third parameter in order to zoom in on the interval being predicted:
+Finally, let's plot our previous performance with the latest results one after the other. The second argument sets the forecast horizon to 30 days, while the third shows the last 100 observed days for context:
 
 
 ```{code-cell} ipython3
@@ -656,8 +613,8 @@ All in all, the Prophet library is worth being a part of your analytical toolbox
 
 ## 6. References
 
-- Official [Prophet repository](https://github.com/facebook/prophet) on GitHub.
-- Official [Prophet documentation](https://facebook.github.io/prophet/docs/quick_start.html#python-api).
-- Sean J. Taylor, Benjamin Letham ["Forecasting at scale"](https://facebook.github.io/prophet/static/prophet_paper_20170113.pdf) — scientific paper explaining the algorithm which lays the foundation of `Prophet`.
-- [Forecasting Website Traffic Using Facebook’s Prophet Library](http://pbpython.com/prophet-overview.html) — `Prophet` overview with an example of website traffic forecasting.
-- Rob J. Hyndman, George Athanasopoulos ["Forecasting: principles and practice"](https://www.otexts.org/fpp) – a very good online book about time series forecasting.
+- Official [Prophet repository](https://github.com/meta/prophet) on GitHub.
+- Official [Prophet documentation](https://meta.github.io/prophet/docs/quick_start.html#python-api).
+- Sean J. Taylor, Benjamin Letham ["Forecasting at scale"](https://doi.org/10.1080/00031305.2017.1380080) — scientific paper explaining the algorithm which lays the foundation of `Prophet`.
+- [Forecasting Website Traffic Using Facebook’s Prophet Library](https://pbpython.com/prophet-overview.html) — `Prophet` overview with an example of website traffic forecasting.
+- Rob J. Hyndman, George Athanasopoulos ["Forecasting: principles and practice"](https://otexts.com/fpp3/) – a very good online book about time series forecasting.

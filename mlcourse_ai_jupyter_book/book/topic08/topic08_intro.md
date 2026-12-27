@@ -5,20 +5,15 @@
 ```{figure} /_static/img/topic8-teaser.png
 :name: topic8-teaser
 :width: 200px
+:alt: The Vowpal Wabbit rabbit
 ```
 
-The theoretical part here covers the analysis of Stochastic Gradient Descent; it was this optimization method that made it possible to successfully train both neural networks and linear models on really large training sets. Here we also discuss what can be done in cases with millions of features in a supervised learning task (“hashing trick”) and move on to Vowpal Wabbit, a utility that allows you to train a model with gigabytes of data in a matter of minutes, and sometimes of acceptable quality. We consider several cases including StackOverflow questions tagging with a training set of several gigabytes.
+How can we train a model when the data won't fit in memory? We'll use stochastic gradient descent (SGD) to update a model one example at a time, and feature hashing to represent millions of possible features in a fixed amount of space. Then we'll use Vowpal Wabbit to classify newsgroup posts and movie reviews. The accompanying Kaggle Notebook also covers tagging Stack Overflow questions.
 
 ## Steps in this block
 
-1\. Read the [article](topic08) (same as a [Kaggle Notebook](https://www.kaggle.com/kashnitsky/topic-8-online-learning-and-vowpal-wabbit));
-
-2\. Watch a video lecture series in 2 parts:
- - [Stochastic Gradient Descent](https://youtu.be/EUSXbdzaQE8);
- - [Vowpal Wabbit](https://www.youtube.com/watch?v=gyCjancgR9U);
-
-3\. Complete [demo assignment 8](assignment08) (same as a [Kaggle Notebook](https://www.kaggle.com/kashnitsky/a8-demo-implementing-online-regressor)) which walks you through implementation from scratch, very good for the intuitive understanding of the algorithm;
-
-4\. Check out the [solution](assignment08_solution) (same as a [Kaggle Notebook](https://www.kaggle.com/kashnitsky/a8-demo-implementing-online-regressor-solution)) to the demo assignment (optional);
-
-5\. Complete [Bonus Assignment 8](bonus08) where we go through the math and implement two algorithms -- a regressor and a classifier -- driven by stochastic gradient descent (SGD). (optional, available under Patreon ["Bonus Assignments" tier](https://www.patreon.com/ods_mlcourse)).
+1. Read the {ref}`article <topic08>` (also available as a [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/topic-8-online-learning-and-vowpal-wabbit)).
+2. Watch the {ref}`two-part video lecture <videolecture08>` on stochastic gradient descent and Vowpal Wabbit.
+3. Implement an SGD regressor from scratch in {ref}`demo assignment 8 <assignment08>` (also available as a [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/a8-demo-implementing-online-regressor)).
+4. Compare your implementation with the {ref}`solution <assignment08_solution>` (also available on [Kaggle](https://www.kaggle.com/code/kashnitsky/a8-demo-implementing-online-regressor-solution)).
+5. Optional: derive the update equations and implement both a regressor and a classifier in {ref}`Bonus Assignment 8 <bonus08>`, available through the [Bonus Assignments tier](https://www.patreon.com/cw/ods_mlcourse).

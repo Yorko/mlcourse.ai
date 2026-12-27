@@ -12,11 +12,11 @@ You can purchase a Bonus Assignments pack with the best non-demo versions of [ml
   <div class="col-md-8" markdown="1">
   <p align="center">
   <a href="https://www.patreon.com/ods_mlcourse">
-         <img src="../../_static/img/become_a_patron.png">
+         <img src="../../_static/img/become_a_patron.png" alt="Become a patron">
   </a>
   &nbsp;&nbsp;
   <a href="https://boosty.to/ods_mlcourse">
-         <img src="../../_static/img/boosty_logo.png" width=200px >
+         <img src="../../_static/img/boosty_logo.png" width="200" alt="Boosty">
   </a>
   </p>
   </div>
@@ -31,16 +31,18 @@ mlcourse.ai is never supposed to go fully monetized (it's created in the wonderf
   </div>
 </div><br>
 
-In this assignment, we go through the math and implement the general gradient boosting algorithm from scratch. The same class will implement a binary classifier that minimizes the logistic loss function and two regressors that minimize the mean squared error (MSE) and the root mean squared logarithmic error (RMSLE). This way, we will see that we can optimize arbitrary differentiable functions using gradient boosting and how this technique adapts to different contexts. Here is one of the questions:
+In this assignment, we derive the gradients and implement gradient boosting from scratch. We'll use the same class for a binary classifier with logistic loss and two regressors, one for mean squared error (MSE) and one for root mean squared logarithmic error (RMSLE). Here is one of the questions:
 
 <div align="center">
-<img src="../../_static/img/assignment10_teaser_math.png" />
+<img src="../../_static/img/assignment10_teaser_math.png" alt="Question 1: What is the gradient of the mean squared error with respect to the predictions?" />
 </div>
 <br>
 
-Residuals at each gradient boosting iteration and the corresponding tree prediction:
+**Correction to the screenshot:** The minus sign in the first line of the log loss formula applies to both terms, as in the sum on the next line. For one observation with label $y \in \{0,1\}$ and predicted probability $0 < p < 1$, the loss is $-[y\log p + (1-y)\log(1-p)]$.
+
+Here are the residuals at successive boosting iterations and the corresponding tree predictions:
 
 <div align="center">
-<img src="../../_static/img/assignment10_teaser_residuals.png" />
+<img src="../../_static/img/assignment10_teaser_residuals.png" alt="Residuals in blue and fitted trees in red; the residuals shrink over successive iterations." />
 </div>
 <br>

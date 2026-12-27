@@ -14,18 +14,18 @@ kernelspec:
 
 # Assignment #9 (demo). Time series analysis
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="Open Machine Learning Course" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course**
 
-Author: Mariya Mansurova, Analyst & developer in Yandex.Metrics team. Translated by Ivan Zakharov, ML enthusiast. This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
+Author: Mariya Mansurova, analyst and developer on the Yandex.Metrics team. Translated by Ivan Zakharov, ML enthusiast. This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
 
 
-**Same assignment as a [Kaggle Notebook](https://www.kaggle.com/kashnitsky/a9-demo-time-series-analysis) + [solution](https://www.kaggle.com/kashnitsky/a9-demo-time-series-analysis-solution).**
+**Same assignment as a [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/a9-demo-time-series-analysis) + [solution](https://www.kaggle.com/code/kashnitsky/a9-demo-time-series-analysis-solution).**
 
 **In this assignment, we are using Prophet and ARIMA to analyze the number of views for a Wikipedia [page](https://en.wikipedia.org/wiki/Machine_learning) on Machine Learning.**
 
-**Fill cells marked with "Your code here" and submit your answers to the questions through the [web form](https://docs.google.com/forms/d/1UYQ_WYSpsV3VSlZAzhSN_YXmyjV7YlTP8EYMg8M8SoM/edit).**
+**Fill in the cells marked "Your code here" in an editable notebook and submit your answers through the [web form](https://docs.google.com/forms/d/1UYQ_WYSpsV3VSlZAzhSN_YXmyjV7YlTP8EYMg8M8SoM/viewform).**
 
 
 ```{code-cell} ipython3
@@ -54,11 +54,17 @@ def plotly_df(df, title="", width=800, height=500):
 
 ## Data preparation
 
+We treat the lone zero count as missing rather than a genuine day with no views. Prophet can fit irregular observations, but we will restore a daily grid for the ARIMA analysis.
+
 
 ```{code-cell} ipython3
 local_csv = Path("../../../data/wiki_machine_learning.csv")
 DATA_PATH = "https://raw.githubusercontent.com/Yorko/mlcourse.ai/main/data/"
-df = pd.read_csv(local_csv if local_csv.is_file() else DATA_PATH + "wiki_machine_learning.csv", sep=" ")
+df = pd.read_csv(
+    local_csv if local_csv.is_file() else DATA_PATH + "wiki_machine_learning.csv",
+    sep=" ",
+    index_col=0,
+).sort_values("date")
 df = df[df["count"] != 0]
 df.head()
 
@@ -69,12 +75,13 @@ df.head()
 df.shape
 ```
 
-## Predicting with FB Prophet
-We will train on the earlier observations and forecast Wikipedia page views for the final 30 days.
+## Predicting with Prophet
+
+Hold out the last 30 days (December 22, 2015 through January 20, 2016). Fit `Prophet()` with its default settings on the earlier observations only. Use `make_future_dataframe` and `predict` to forecast daily page views, and inspect the forecast and its components.
 
 
 ```{code-cell} ipython3
-df.date = pd.to_datetime(df.date)
+df["date"] = pd.to_datetime(df["date"])
 ```
 
 
@@ -96,54 +103,55 @@ df.columns = ["ds", "y"]
 df.tail()
 ```
 
-Prophet forecasts can vary slightly across versions. For Questions 1–3, select the closest option.
+For Questions 1–3 use the point forecast (`yhat`), not a prediction interval bound. Round counts to the nearest whole view and MAPE to two decimals. Results can vary slightly across versions; select the closest option.
 
 **Question 1:** How many views does Prophet forecast for January 20, 2016?
 
 - 4947
-- 3426
+- 3428
 - 5229
 - 2744
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here
 ```
 
-Estimate the quality of the prediction with the last 30 points.
+Join the predictions to the actual counts by date. Evaluate only the 30 held-out days, using unrounded forecasts.
 
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here
 ```
 
 **Question 2:** What is the MAPE (in percent) for the last 30 days?
 
-- 34.5
+- 34.58
 - 42.42
 - 5.39
 - 65.91
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here
 ```
 
 **Question 3:** What is the MAE (in page views) for the last 30 days?
 
 - 355
 - 4007
-- 600
+- 601
 - 903
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here
 ```
 
 ## Predicting with ARIMA
 
+Use the **training set only** for both remaining questions. Set `ds` as the index, restore a daily frequency with `asfreq("D")`, and use linear interpolation for the two missing dates (February 5 and October 12, 2015). Otherwise a lag of seven observations need not equal one week.
+
 
 ```{code-cell} ipython3
-%matplotlib inline
 import matplotlib.pyplot as plt
 import statsmodels.api as sm
 from scipy import stats
@@ -151,26 +159,26 @@ from scipy import stats
 plt.rcParams["figure.figsize"] = (15, 10)
 ```
 
-**<font color='red'>Question 4:</font> Let's verify the stationarity of the series using the Dickey-Fuller test. Is the series stationary? What is the p-value?**
+**Question 4:** Apply the augmented Dickey–Fuller test (`sm.tsa.stattools.adfuller` with default test settings) to the untransformed, undifferenced training series. At the 5% significance level, what is the decision and the p-value rounded to three decimals?
 
-- Series is stationary, p_value = 0.107
-- Series is not stationary, p_value = 0.107
-- Series is stationary, p_value = 0.001
-- Series is not stationary, p_value = 0.001
-
+- Reject the unit-root null, p = 0.102
+- Fail to reject the unit-root null, p = 0.102
+- Reject the unit-root null, p = 0.001
+- Fail to reject the unit-root null, p = 0.001
 
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here
 ```
 
-**Next, we turn to the construction of the SARIMAX model (`sm.tsa.statespace.SARIMAX`).<br> <font color='red'>Question 5:</font> What parameters are the best for the model according to the `AIC` criterion?**
+For Question 5, transform the **interpolated training counts** with `scipy.stats.boxcox`, estimating the transformation parameter on those counts. Do not difference the input yourself: `sm.tsa.statespace.SARIMAX` does that internally. For each choice use `order=(p, d, q)`, `seasonal_order=(P, D, Q, 7)`, `enforce_stationarity=False`, `enforce_invertibility=False` and `loglikelihood_burn=37`. This excludes the same 37 initial observations from each likelihood, enough for the largest model's initialization. Fit with `maxiter=200` and check convergence.
+
+**Question 5:** Which of the following four models has the lowest Akaike information criterion (AIC) on the Box–Cox transformed series?
 
 - D = 1, d = 0, Q = 0, q = 2, P = 3, p = 1
 - D = 2, d = 1, Q = 1, q = 2, P = 3, p = 1
 - D = 1, d = 1, Q = 1, q = 2, P = 3, p = 1
 - D = 0, d = 0, Q = 0, q = 2, P = 3, p = 1
 
-
 ```{code-cell} ipython3
-# You code here (read-only in a JupyterBook, pls run jupyter-notebook to edit)
+# Your code here
 ```

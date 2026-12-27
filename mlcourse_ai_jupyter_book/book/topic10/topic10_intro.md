@@ -3,20 +3,15 @@
 # Topic 10. Gradient Boosting
 
 <div align="center">
-<img src="../../_static/img/topic10-teaser.jpeg" />
+<img src="../../_static/img/topic10-teaser.jpeg" alt="Gradient boosting" />
 </div>
 <br>
 
-Gradient boosting is one of the most prominent Machine Learning algorithms; it finds a lot of industrial applications. For instance, the Yandex search engine is a big and complex system with gradient boosting (MatrixNet) somewhere deep inside. Many recommender systems are also built on boosting. It is a very versatile approach applicable to classification, regression, and ranking. Therefore, here we cover both the theoretical basics of gradient boosting and the specifics of the most widespread implementations – Xgboost, LightGBM, and Catboost.
+Gradient boosting is widely used for classification, regression, and ranking. For example, Yandex used a boosting algorithm called MatrixNet to rank search results. Recommender systems also use boosting to rank items. Here we cover the theory behind gradient boosting and compare three popular implementations: XGBoost, LightGBM, and CatBoost.
 
 ## Steps in this block
 
-1\. Read the [article](topic10) (same as a [Kaggle Notebook](https://www.kaggle.com/kashnitsky/topic-10-gradient-boosting));
-
-2\. Watch a video lecture on gradient boosting coming in 2 parts:
- - the [theoretical part](https://youtu.be/g0ZOtzZqdqk) covers fundamental ideas behind gradient boosting;
- - the [practical part](https://youtu.be/V5158Oug4W8) reviews key ideas behind major implementations: Xgboost, LightGBM, and CatBoost;
-
-3\. Complete [demo assignment 10](assignment10) where you'll be beating baselines in a Kaggle "Flight delays" [competition](https://www.kaggle.com/c/flight-delays-fall-2018) provided a CatBoost [starter](https://www.kaggle.com/kashnitsky/mlcourse-ai-fall-2019-catboost-starter-with-gpu);
-
-4\. Complete [Bonus Assignment 10](https://www.patreon.com/ods_mlcourse) where you'll be implementing gradient boosting from scratch (optional, available under Patreon ["Bonus Assignments" tier](https://www.patreon.com/ods_mlcourse)).
+1. Read the [article](topic10), also available as a [Kaggle Notebook](https://www.kaggle.com/code/kashnitsky/topic-10-gradient-boosting).
+2. Watch the two-part {ref}`video lecture <videolecture10>` on the fundamentals of gradient boosting and the differences between XGBoost, LightGBM, and CatBoost.
+3. Complete [Demo Assignment 10](assignment10). Try to beat the benchmarks in the [Flight Delays competition](https://www.kaggle.com/c/flight-delays-spring-2018) on Kaggle. You can also try this [CatBoost starter](https://www.kaggle.com/code/kashnitsky/mlcourse-ai-fall-2019-catboost-starter-with-gpu) from a later edition.
+4. Implement gradient boosting from scratch in [Bonus Assignment 10](bonus10) (optional, available in the paid bonus pack).

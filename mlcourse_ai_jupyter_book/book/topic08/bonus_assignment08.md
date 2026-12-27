@@ -4,23 +4,24 @@
 
 ```{figure} /_static/img/topic8-teaser.png
 :width: 200px
+:alt: The Vowpal Wabbit rabbit
 ```
 
-You can purchase a Bonus Assignments pack with the best non-demo versions of [mlcourse.ai](https://mlcourse.ai/) assignments. Select the ["Bonus Assignments" tier](https://www.patreon.com/ods_mlcourse) on Patreon or a [similar tier](https://boosty.to/ods_mlcourse/purchase/1142055?ssource=DIRECT&share=subscription_link) on Boosty (rus).
+You can purchase a Bonus Assignments pack with the best non-demo versions of [mlcourse.ai](https://mlcourse.ai/) assignments. Select the ["Bonus Assignments" tier](https://www.patreon.com/cw/ods_mlcourse) on Patreon or a [similar tier](https://boosty.to/ods_mlcourse/purchase/1142055?ssource=DIRECT&share=subscription_link) on Boosty (in Russian).
 
 <div class="row">
-  <div class="col-md-8" markdown="1">
+  <div class="col-md-8">
   <p align="center">
-  <a href="https://www.patreon.com/ods_mlcourse">
-         <img src="../../_static/img/become_a_patron.png">
+  <a href="https://www.patreon.com/cw/ods_mlcourse">
+         <img src="../../_static/img/become_a_patron.png" alt="Become a patron">
   </a>
   &nbsp;&nbsp;
   <a href="https://boosty.to/ods_mlcourse">
-         <img src="../../_static/img/boosty_logo.png" width=200px >
+         <img src="../../_static/img/boosty_logo.png" width="200" alt="Support on Boosty">
   </a>
   </p>
   </div>
-  <div class="col-md-4" markdown="1">
+  <div class="col-md-4">
   <details>
   <summary>Details of the deal</summary>
 
@@ -31,17 +32,19 @@ mlcourse.ai is never supposed to go fully monetized (it's created in the wonderf
   </div>
 </div><br>
 
-This assignment is an extended version of the [demo assignment](assignment08) where the SGD regressor is implemented. Also, we go deeper into the math behind this wonderful optimization algorithm. Here is one of the questions:
+This assignment extends the {ref}`demo assignment <assignment08>` on implementing an SGD regressor. It also explores the mathematics behind stochastic gradient descent. Here is one of the questions:
 
 <br>
 <div align="center">
-<img src='../../_static/img/assignment8_teaser_update_formula.png'>  
+<img src="../../_static/img/assignment8_teaser_update_formula.png" alt="Which SGD update minimizes the L2-regularized logistic loss?">
 </div>
 
 
-Finally, we implement both an SGD regressor and an SGD classifier from scratch and validate both with real-world datasets.
+**A note on scaling:** The answer choices assume that $C$ multiplies the *mean* logistic loss. The screenshot shows a *sum* over $\ell$ examples instead. To express that same objective using the mean loss, use $\ell C$ in place of $C$ and leave the regularization term unchanged.
 
-<p float="left">
-  <img src="../../_static/img/assignment8_teaser_sdg_classifier.png" width="450" />
-    <img src="../../_static/img/assignment8_teaser_loss.png" width="250" />
+Finally, we implement an SGD regressor and an SGD classifier from scratch and validate both on real-world datasets.
+
+<p>
+  <img src="../../_static/img/assignment8_teaser_sdg_classifier.png" width="450" alt="Starter code for an SGD classifier" />
+    <img src="../../_static/img/assignment8_teaser_loss.png" width="250" alt="Training log loss decreasing from about 0.69 to 0.31" />
 </p>

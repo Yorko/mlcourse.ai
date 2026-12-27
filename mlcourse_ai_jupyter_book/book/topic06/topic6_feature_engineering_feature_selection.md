@@ -14,117 +14,72 @@ kernelspec:
 
 # Topic 6. Feature Engineering and Feature Selection
 
-<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" />
+<img src="https://habrastorage.org/webt/ia/m9/zk/iam9zkyzqebnf_okxipihkgjwnw.jpeg" alt="mlcourse.ai banner" />
 
-**<center>[mlcourse.ai](https://mlcourse.ai) – Open Machine Learning Course** </center><br>
+**[mlcourse.ai](../index.md) – Open Machine Learning Course**
 
 Author: [Arseny Kravchenko](https://arseny.info/#about_me). Translated and edited by [Christina Butsko](https://www.linkedin.com/in/christinabutsko/), [Yury Kashnitsky](https://yorko.github.io/), [Egor Polusmak](https://www.linkedin.com/in/egor-polusmak/), [Anastasia Manokhina](https://www.linkedin.com/in/anastasiamanokhina/), [Anna Larionova](https://www.linkedin.com/in/anna-larionova-74434689/), [Evgeny Sushko](https://www.linkedin.com/in/evgenysushko/), and [Yuanyuan Pao](https://www.linkedin.com/in/yuanyuanpao/). This material is subject to the terms and conditions of the [Creative Commons CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. Free use is permitted for any non-commercial purpose.
-
 
 ## Article outline
 
 ```{contents}
 ```
 
-In this course, we have already seen several key machine learning algorithms. However, before moving on to the more fancy ones, we’d like to take a small detour and talk about data preparation. The well-known concept of “garbage in — garbage out” applies 100% to any task in machine learning. Any experienced professional can recall numerous times when a simple model trained on high-quality data was proven to be better than a complicated multi-model ensemble built on data that wasn’t clean.
+Before we move on to more complex algorithms, let’s take a detour and talk about data preparation. “Garbage in, garbage out” applies to machine learning too. A simple model trained on high-quality data can outperform a complicated ensemble trained on messy data.
 
-To start, I wanted to review three similar but different tasks:
+We'll look at three related tasks:
 
-* **feature extraction** and **feature engineering**: transformation of raw data into features suitable for modeling;
-* **feature transformation**: transformation of data to improve the accuracy of the algorithm;
-* **feature selection**: removing unnecessary features.
+* **Feature extraction and engineering:** turn raw data into features suitable for modeling.
+* **Feature transformation:** change the representation of features to suit a model.
+* **Feature selection:** remove unnecessary features.
 
-This article will contain almost no math, but there will be a fair amount of code. Some examples will use the dataset from Renthop company, which is used in the [Two Sigma Connect: Rental Listing Inquiries Kaggle competition](https://www.kaggle.com/c/two-sigma-connect-rental-listing-inquiries). The file `train.json` is also kept [here](https://drive.google.com/file/d/1N8eav5HWd6A7rG0ZCRo7rNFryqZS4tVg/view?usp=sharing) as `renthop_train.json.gz` (so do unpack it first). In this task, you need to predict the popularity of a new rental listing, i.e., classify the listing into three classes: `['low', 'medium' , 'high']`. To evaluate the solutions, we will use the log loss metric (the smaller, the better). Those who do not have a Kaggle account will have to register; you will also need to accept the rules of the competition in order to download the data.
+This article contains little math but quite a bit of code. Some examples use RentHop data from the [Two Sigma Connect: Rental Listing Inquiries Kaggle competition](https://www.kaggle.com/c/two-sigma-connect-rental-listing-inquiries). The task is to predict the level of interest in a new rental listing (`low`, `medium`, or `high`). The competition uses multiclass log loss: the smaller, the better.
 
+To download the data from Kaggle, you need an account and must accept the competition rules. The code below uses a local copy of `train.json` compressed as `renthop_train.json.gz`. If the file is missing, it downloads the [compressed copy](https://drive.google.com/file/d/1N8eav5HWd6A7rG0ZCRo7rNFryqZS4tVg/view?usp=sharing) with `gdown`. No need to unpack it: pandas reads gzip files directly. The paths here are relative to the topic folder in the course repository.
 
 ```{code-cell} ipython3
-# preload dataset automatically, if not already in place.
-import os
 from pathlib import Path
 from pprint import pprint
+
 import numpy as np
 import pandas as pd
-
-def download_file_from_gdrive(file_url, filename, out_path: Path, overwrite=False):
-    """
-    Downloads a file from GDrive given an URL
-    :param file_url: a string formated as https://drive.google.com/uc?id=<file_id>
-    :param: the desired file name
-    :param: the desired folder where the file will be downloaded to
-    :param overwrite: whether to overwrite the file if it already exists
-    """
-    file_exists = os.path.exists(f'{out_path}/{filename}')
-
-    if (file_exists and overwrite) or (not file_exists):
-        os.system(f'gdown {file_url} -O {out_path}/{filename}')
 ```
-
 
 ```{code-cell} ipython3
-FILE_URL = "https://drive.google.com/uc?id=1N8eav5HWd6A7rG0ZCRo7rNFryqZS4tVg"
-FILE_NAME = "renthop_train.json.gz"
-DATA_PATH = Path("../../_static/data/")
+data_file = Path("../../_static/data/renthop_train.json.gz")
+if not data_file.is_file():
+    import gdown
 
-download_file_from_gdrive(file_url=FILE_URL, filename= FILE_NAME, out_path=DATA_PATH)
+    data_file.parent.mkdir(parents=True, exist_ok=True)
+    gdown.download(id="1N8eav5HWd6A7rG0ZCRo7rNFryqZS4tVg", output=str(data_file))
 
-df = pd.read_json(DATA_PATH / FILE_NAME, compression="gzip",
-                  convert_dates=['created'])
+df = pd.read_json(data_file)
+df["created"] = pd.to_datetime(df["created"])
+df["interest_level"].value_counts()
 ```
-
-## Article outline
-
-1. Feature Extraction
-        1. Texts
-        2. Images
-        3. Geospatial data
-        4. Date and time
-        5. Time series, web, etc.
-
-2. Feature transformations
-        1. Normalization and changing distribution
-        2. Interactions
-        3. Filling in the missing values
-
-3. Feature selection
-        1. Statistical approaches
-        2. Selection by modeling
-        3. Grid search
 
 ## Feature Extraction
 
-In practice, data rarely comes in the form of ready-to-use matrices. That's why every task begins with feature extraction. Sometimes, it can be enough to read the csv file and convert it into `numpy.array`, but this is a rare exception. Let's look at some of the popular types of data from which features can be extracted.
+In practice, data rarely comes in the form of ready-to-use matrices. Sometimes it's enough to read a CSV file into a NumPy array. More often, we have to decide how to turn the raw data into features. Let's look at some examples.
 
 ### Texts
 
-Text is a type of data that can come in different formats; there are so many text processing methods that cannot fit in a single article. Nevertheless, we will review the most popular ones.
+There are too many text processing methods to cover in one article. Let's start with **tokenization**: splitting text into units called tokens. These might be words, but the choice depends on the task. For instance, we might want to treat “Santa Barbara” as one place name or keep “rock'n'roll” intact. Even language-specific tokenizers can make mistakes, especially with slang or misspellings.
 
-Before working with text, one must tokenize it. Tokenization implies splitting the text into units (hence, tokens). Most simply, tokens are just the words. But splitting by word can lose some of the meaning -- "Santa Barbara" is one token, not two, but "rock'n'roll" should not be split into two tokens. There are ready-to-use tokenizers that take into account peculiarities of the language, but they make mistakes as well, especially when you work with specific sources of text (newspapers, slang, misspellings, typos).
-
-After tokenization, you will normalize the data. For text, this is about stemming and/or lemmatization; these are similar processes used to process different forms of a word. One can read about the difference between them [here](http://nlp.stanford.edu/IR-book/html/htmledition/stemming-and-lemmatization-1.html).
+An optional next step is to normalize different forms of a word. *Stemming* applies rules to remove affixes, whereas *lemmatization* aims to recover the dictionary form of a word, often using grammatical information.
 
 So, now that we have turned the document into a sequence of words, we can represent it with vectors. The easiest approach is called Bag of Words: we create a vector with the length of the vocabulary, compute the number of occurrences of each word in the text, and place that number of occurrences in the appropriate position in the vector. The process described looks simpler in code:
-
 
 ```{code-cell} ipython3
 texts = ["i have a cat", "you have a dog", "you and i have a cat and a dog"]
 
-vocabulary = list(
-    enumerate(set([word for sentence in texts for word in sentence.split()]))
-)
+words = sorted({word for sentence in texts for word in sentence.split()})
+vocabulary = list(enumerate(words))
+
 print("Vocabulary:", vocabulary)
 
-
-def vectorize(text):
-    vector = np.zeros(len(vocabulary))
-    for i, word in vocabulary:
-        num = 0
-        for w in text:
-            if w == word:
-                num += 1
-        if num:
-            vector[i] = num
-    return vector
-
+def vectorize(tokens):
+    return np.array([tokens.count(word) for word in words])
 
 print("Vectors:")
 for sentence in texts:
@@ -133,42 +88,38 @@ for sentence in texts:
 
 Here is an illustration of the process:
 
-<img src='../../_static/img/topic6_bag_of_words.png' width=50%>
+<img src="../../_static/img/topic6_bag_of_words.png" alt="Mapping tokens from a sentence to counts in a fixed vocabulary" style="width: 50%;">
 
 This is an extremely naive implementation. In practice, you need to consider stop words, the maximum length of the vocabulary, more efficient data structures (usually text data is converted to a sparse vector), etc.
 
-When using algorithms like Bag of Words, we lose the order of the words in the text, which means that the texts "i have no cows" and "no, i have cows" will appear identical after vectorization when, in fact, they have the opposite meaning. To avoid this problem, we can revisit our tokenization step and use N-grams (the *sequence* of N consecutive tokens) instead.
-
+A bag of individual words loses word order. “I have no cows” and “No, I have cows” mean opposite things, but after lowercasing and ignoring punctuation they have identical word counts. We can capture local order with **n-grams**, sequences of $n$ consecutive tokens. Compare unigrams alone with unigrams plus bigrams. We adjust `CountVectorizer`'s default pattern to keep one-letter words like “I”.
 
 ```{code-cell} ipython3
 from sklearn.feature_extraction.text import CountVectorizer
 
-vect = CountVectorizer(ngram_range=(1, 1))
-vect.fit_transform(["no i have cows", "i have no cows"]).toarray()
+sentences = ["No, I have cows", "I have no cows"]
+token_pattern = r"(?u)\b\w+\b"
+vect = CountVectorizer(token_pattern=token_pattern, ngram_range=(1, 1))
+vect.fit_transform(sentences).toarray()
 ```
-
 
 ```{code-cell} ipython3
 vect.vocabulary_
 ```
 
-
 ```{code-cell} ipython3
-vect = CountVectorizer(ngram_range=(1, 2))
-vect.fit_transform(["no i have cows", "i have no cows"]).toarray()
+vect = CountVectorizer(token_pattern=token_pattern, ngram_range=(1, 2))
+vect.fit_transform(sentences).toarray()
 ```
-
 
 ```{code-cell} ipython3
 vect.vocabulary_
 ```
 
-Also note that one does not have to use only words. In some cases, it is possible to generate N-grams of characters. This approach would be able to account for similarity of related words or handle typos.
-
+The bigrams “have cows” and “have no” now distinguish the sentences. We can also generate character n-grams. These allow related words or misspellings to share features. Here `char_wb` forms character trigrams inside word boundaries, padding each word with spaces.
 
 ```{code-cell} ipython3
 from scipy.spatial.distance import euclidean
-from sklearn.feature_extraction.text import CountVectorizer
 
 vect = CountVectorizer(ngram_range=(3, 3), analyzer="char_wb")
 
@@ -179,77 +130,57 @@ n1, n2, n3, n4 = vect.fit_transform(
 euclidean(n1, n2), euclidean(n2, n3), euclidean(n3, n4)
 ```
 
-Adding onto the Bag of Words idea: words that are rarely found in the corpus (in all the documents of this dataset) but are present in this particular document might be more important. Then it makes sense to increase the weight of more domain-specific words to separate them out from common words. This approach is called TF-IDF (term frequency-inverse document frequency), which cannot be written in a few lines, so you should look into the details in references such as [this wiki](https://en.wikipedia.org/wiki/Tf%E2%80%93idf). The default option is as follows:
+A word that occurs in only a few documents may help distinguish them from the rest. **TF-IDF** (term frequency–inverse document frequency) gives such words more weight than words that occur everywhere. Let $D$ be a corpus of documents, $d$ one document, $\mathrm{tf}(t,d)$ the count of term $t$ in $d$, and $\mathrm{df}(t,D)$ the number of documents in $D$ that contain $t$. With [scikit-learn's default smoothing](https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting), the weights before normalization are
 
-$$ \large idf(t,D) = \log\frac{\mid D\mid}{df(d,t)+1} $$
+$$\mathrm{idf}(t,D) = \log\frac{1+|D|}{1+\mathrm{df}(t,D)} + 1,$$
 
-$$ \large tfidf(t,d,D) = tf(t,d) \times idf(t,D) $$
+$$\mathrm{tfidf}(t,d,D) = \mathrm{tf}(t,d)\,\mathrm{idf}(t,D).$$
 
-Ideas similar to Bag of Words can also be found outside of text problems e.g. bag of sites in the [Catch Me If You Can competition](https://inclass.kaggle.com/c/catch-me-if-you-can-intruder-detection-through-webpage-session-tracking), [bag of apps](https://www.kaggle.com/xiaoml/talkingdata-mobile-user-demographics/bag-of-app-id-python-2-27392), etc.
+A term present in every document therefore has an IDF of 1. By default, `TfidfVectorizer` then scales each nonzero document vector to unit Euclidean length. When evaluating a model, learn the vocabulary and IDF on the training documents only.
 
-![image](../../_static/img/topic6_bag_of_words.png)
+We can use the same idea outside text problems: count websites visited during each session in the [“Alice” competition](https://www.kaggle.com/c/catch-me-if-you-can-intruder-detection-through-webpage-session-tracking2), or apps used by each phone owner.
 
-Using these algorithms, it is possible to obtain a working solution for a simple problem, which can serve as a baseline. However, for those who do not like the classics, there are new approaches. The most popular method in the new wave is [Word2Vec](https://arxiv.org/pdf/1310.4546.pdf), but there are a few alternatives as well ([GloVe](https://nlp.stanford.edu/pubs/glove.pdf), [Fasttext](https://arxiv.org/abs/1607.01759), etc.).
+Bag-of-words features make a useful baseline. Another option is a **word embedding**: a dense vector, often with a few hundred dimensions. Examples include [Word2Vec](https://arxiv.org/abs/1310.4546), [GloVe](https://aclanthology.org/D14-1162/), and [fastText](https://arxiv.org/abs/1607.01759).
 
-Word2Vec is a special case of the word embedding algorithms. Using Word2Vec and similar models, we can not only vectorize words in a high-dimensional space (typically a few hundred dimensions) but also compare their semantic similarity. This is a classic example of operations that can be performed on vectorized concepts: king - man + woman = queen.
+Word2Vec learns from the contexts in which words appear. Words used in similar contexts tend to have similar vectors. In a classic analogy, the vector for “king” minus the vector for “man” plus the vector for “woman” may be close to the vector for “queen”. This is an approximate empirical pattern, not an identity or evidence that the model understands the words.
 
-![image](https://cdn-images-1.medium.com/max/800/1*K5X4N-MJKt8FGFtrTHwidg.gif)
+![An illustration of arithmetic with word vectors](https://cdn-images-1.medium.com/v2/resize:fit:800/1*K5X4N-MJKt8FGFtrTHwidg.gif)
 
-It is worth noting that this model does not comprehend the meaning of the words but simply tries to position the vectors such that words used in common context are close to each other. If this is not taken into account, a lot of fun examples will come up.
-
-Such models need to be trained on very large datasets in order for the vector coordinates to capture the semantics. A pretrained model for your own tasks can be downloaded [here](https://github.com/3Top/word2vec-api#where-to-get-a-pretrained-model).
+Training embeddings from scratch often requires a large corpus. You can also start with [pretrained vectors](https://github.com/3Top/word2vec-api#where-to-get-a-pretrained-model).
 
 Similar methods are applied in other areas such as bioinformatics. An unexpected application is [food2vec](https://jaan.io/food2vec-augmented-cooking-machine-intelligence/). You can probably think of a few other fresh ideas; the concept is universal enough.
 
 ### Images
 
-Working with images is easier and harder at the same time. It is easier because it is possible to just use one of the popular pretrained networks without much thinking but harder because, if you need to dig into the details, you may end up going really deep. Let's start from the beginning.
+Before deep learning became popular, image feature extraction was a field of its own. Practitioners designed features to detect corners, edges, and color distributions. [Haar-like features](https://en.wikipedia.org/wiki/Haar-like_feature), for example, compare intensities in neighboring rectangular regions. Convolutional networks also detect local patterns, but learn their filters from data. For classical approaches see [scikit-image](https://scikit-image.org/docs/stable/api/skimage.feature.html).
 
-In a time when GPUs were weaker and the "renaissance of neural networks" had not happened yet, feature generation from images was its own complex field. One had to work at a low level, determining corners, borders of regions, color distributions statistics, and so on. Experienced specialists in computer vision could draw a lot of parallels between older approaches and neural networks; in particular, convolutional layers in today's networks are similar to [Haar cascades](https://en.wikipedia.org/wiki/Haar-like_feature). If you are interested in reading more, here are a couple of links to some interesting libraries: [skimage](http://scikit-image.org/docs/stable/api/skimage.feature.html) and [SimpleCV](http://simplecv.readthedocs.io/en/latest/SimpleCV.Features.html).
+You don't have to train a convolutional network from scratch. For *feature extraction*, remove the original classification head and use the output of the pretrained network as input to another classifier. For *fine-tuning*, train a new head for your task and update some or all of the pretrained layers as well.
 
-Often for problems associated with images, a convolutional neural network is used. You do not have to come up with the architecture and train a network from scratch. Instead, download a pretrained state-of-the-art network with the weights from public sources. Data scientists often do so-called fine-tuning to adapt these networks to their needs by "detaching" the last fully connected layers of the network, adding new layers chosen for a specific task, and then training the network on new data. If your task is to just vectorize the image (for example, to use some non-network classifier), you only need to remove the last layers and use the output from the previous layers:
+**Optional example: extracting an image embedding with ResNet50.** This example requires [Keras](https://keras.io/api/applications/), a compatible backend, and pretrained ImageNet weights (downloaded on first use). These are not part of the course environment, so the book doesn't execute this block. We'll use the floor plan shown below. For a new task, choose training images similar to the ones you expect to encounter.
 
+```python
+from keras.applications.resnet50 import ResNet50, preprocess_input
+from keras.utils import img_to_array, load_img
 
-```{code-cell} ipython3
-# # Install Keras and tensorflow (https://keras.io/)
-# from keras.applications.resnet50 import ResNet50, preprocess_input
-# from keras.preprocessing import image
-# from scipy.misc import face
-# import numpy as np
+# Drop the classification head and average each feature map over its spatial axes.
+resnet = ResNet50(weights="imagenet", include_top=False, pooling="avg")
+img = load_img("../../_static/img/topic6_apartment_plan.jpg", target_size=(224, 224))
 
-# resnet_settings = {'include_top': False, 'weights': 'imagenet'}
-# resnet = ResNet50(**resnet_settings)
-
-# # What a cute raccoon!
-# img = image.array_to_img(face())
-# img
+# Add a batch dimension: (batch_size, height, width, channels).
+x = np.expand_dims(img_to_array(img), axis=0)
+features = resnet.predict(preprocess_input(x))
+print(features.shape)  # (1, 2048): one feature vector for this image
 ```
 
-
-```{code-cell} ipython3
-# # In real life, you may need to pay more attention to resizing
-# img = img.resize((224, 224))
-
-# x = image.img_to_array(img)
-# x = np.expand_dims(x, axis=0)
-# x = preprocess_input(x)
-
-# # Need an extra dimension because model is designed to work with an array
-# # of images - i.e. tensor shaped (batch_size, width, height, n_channels)
-
-# features = resnet.predict(x)
-```
-
-<img src='https://cdn-images-1.medium.com/max/800/1*Iw_cKFwLkTVO2SPrOZU2rQ.png' width=60%>
+<img src="https://cdn-images-1.medium.com/v2/resize:fit:800/1*Iw_cKFwLkTVO2SPrOZU2rQ.png" alt="Replacing a pretrained network’s output layer for a new classification task" style="width: 60%;">
 
 *Here's a classifier trained on one dataset and adapted for a different one by "detaching" the last layer and adding a new one instead.*
 
-Nevertheless, we should not focus too much on neural network techniques. Features generated by hand are still very useful: for example, for predicting the popularity of a rental listing, we can assume that bright apartments attract more attention and create a feature such as "the average value of the pixel". You can find some inspiring examples in the documentation of [relevant libraries](https://pillow.readthedocs.io/en/stable/reference/ImageStat.html).
+Handcrafted features are still useful. When predicting the popularity of a rental listing, we might hypothesize that brighter apartments attract more attention. The [mean grayscale pixel value](https://pillow.readthedocs.io/en/stable/reference/ImageStat.html) of a photo is one rough proxy for brightness, although exposure settings also affect it.
 
-If there is text on the image, you can read it without unraveling a complicated neural network. For example, check out [pytesseract](https://github.com/madmaze/pytesseract).
+For text in an image, try optical character recognition (OCR) with [pytesseract](https://github.com/madmaze/pytesseract). These examples require the Tesseract executable and English language data on your system.
 
 ```{code-cell} ipython3
-# requires `tesseract` to be installed in the system
 import pytesseract
 from PIL import Image
 
@@ -261,9 +192,10 @@ with Image.open(image_dir / "topic6_bag_of_words.png") as img:
 print(text)
 ```
 
-It's good to keep in mind that `pytesseract` is not a "silver bullet".
+Let's see how well OCR handles a more challenging image: a floor plan with labels, lines, and symbols.
 
 ```{figure} /_static/img/topic6_apartment_plan.jpg
+:alt: Apartment floor plan with room names and dimensions
 :width: 444px
 ```
 
@@ -272,43 +204,42 @@ with Image.open(image_dir / "topic6_apartment_plan.jpg") as img:
     print(pytesseract.image_to_string(img))
 ```
 
-Another case where neural networks cannot help is extracting features from meta-information. For images, EXIF stores many useful meta-information: manufacturer and camera model, resolution, use of the flash, geographic coordinates of shooting, software used to process image and more.
+Compare the output with the floor plan. OCR may pick up room names but misread the dimensions. Review the errors before relying on the extracted features.
+
+Images may also contain EXIF metadata such as the camera model, resolution, flash settings, GPS coordinates, and editing software. These fields can be useful without any pixel analysis, but may be missing or sensitive.
 
 ### Geospatial data
 
-Geographic data is not so often found in problems, but it is still useful to master the basic techniques for working with it, especially since there are quite a number of ready-to-use solutions in this field.
+Geospatial data often comes as addresses or pairs of coordinates (latitude, longitude). *Geocoding* maps an address to coordinates, while *reverse geocoding* finds an address or place near a point. The two operations are not exact inverses. Services such as Google Maps and OpenStreetMap's Nominatim differ in coverage and accuracy. Libraries like [geopy](https://github.com/geopy/geopy) provide a common interface to these services.
 
-Geospatial data is often presented in the form of addresses or coordinates of (Latitude, Longitude). Depending on the task, you may need two mutually-inverse operations: geocoding (recovering a point from an address) and reverse geocoding (recovering an address from a point). Both operations are accessible in practice via external APIs from Google Maps or OpenStreetMap. Different geocoders have their own characteristics, and the quality varies from region to region. Fortunately, there are universal libraries like [geopy](https://github.com/geopy/geopy) that act as wrappers for these external services.
-
-If you have a lot of data, you will quickly reach the limits of external API. Besides, it is not always the fastest to receive information via HTTP. Therefore, it is necessary to consider using a local version of OpenStreetMap.
-
-If you have a small amount of data, enough time, and no desire to extract fancy features, you can use `reverse_geocoder` in lieu of OpenStreetMap:
+For large datasets, remote requests can be slow or subject to usage limits. You might host your own geocoder. If a nearby town or city is enough, `reverse_geocoder` can look up places offline. It uses a nearest-neighbor search on latitude and longitude, not a street address lookup. Here are the first two results:
 
 ```{code-cell} ipython3
 import reverse_geocoder as revgc
 
-results = revgc.search(list(zip(df.latitude, df.longitude)))
+# Load the bundled city database once and close the file after reading it.
+with open(revgc.rel_path(revgc.RG_FILE), encoding="utf-8", newline="") as cities:
+    geocoder = revgc.RGeocoder(mode=1, stream=cities)
 
+results = geocoder.query(list(zip(df.latitude, df.longitude)))
 pprint(results[:2])
 ```
 
-When working with geocoding, we must not forget that addresses may contain typos, which makes the data cleaning step necessary. Coordinates contain fewer misprints, but their positions can be incorrect due to GPS noise or bad accuracy in places like tunnels, downtown areas, etc. If the data source is a mobile device, the geolocation may not be determined by GPS but by WiFi networks in the area, which leads to holes in space and teleportation. While traveling along in Manhattan, there can suddenly be a WiFi location from Chicago.
+Look out for typos in addresses and implausible coordinates. GPS measurements can be unreliable in tunnels or between tall buildings. Wi-Fi positioning can also produce apparent jumps: if an access point moves, a database may still associate it with its old location. Even a precise-looking pair of coordinates can be a placeholder; for example, `(0, 0)` is not a plausible location for a New York apartment.
 
-> WiFi location tracking is based on the combination of SSID and MAC-addresses, which may correspond to different points e.g., a federal provider standardizes the firmware of routers up to MAC-address and places them in different cities. Even a company's move to another office with its routers can cause issues.
+Here's where domain knowledge comes in. For a rental listing, you might consider the distance to the nearest subway stop or grocery store, the number of stories in the building, or the number of ATMs nearby. Outside a city, elevation might be more useful.
 
-The point is usually located among infrastructure. Here, you can really unleash your imagination and invent features based on your life experience and domain knowledge: the proximity of a point to the subway, the number of stories in the building, the distance to the nearest store, the number of ATMs around, etc. For any task, you can easily come up with dozens of features and extract them from various external sources. For problems outside an urban environment, you may consider features from more specific sources e.g. the height above sea level.
-
-If two or more points are interconnected, it may be worthwhile to extract features from the route between them. In that case, distances (great circle distance and road distance calculated by the routing graph), number of turns with the ratio of left to right turns, number of traffic lights, junctions, and bridges will be useful. In one of my own tasks, I generated a feature called "the complexity of the road", which computed the graph-calculated distance divided by the GCD.
+If two points are connected by a route, consider road distance, the number of turns, traffic lights, junctions, or bridges. In one of my own tasks, I used a feature called “road complexity”: the road distance divided by the great-circle distance between the endpoints. Use the same units for both distances and handle coincident endpoints separately to avoid division by zero.
 
 ### Date and time
 
 You would think that date and time are standardized because of their prevalence, but, nevertheless, some pitfalls remain.
 
-Let's start with the day of the week, which are easy to turn into 7 dummy variables using one-hot encoding. In addition, we will also create a separate binary feature for the weekend called `is_weekend`.
+Let's start with the day of the week. Pandas numbers weekdays from Monday (0) to Sunday (6). We can one-hot encode these values if we want seven indicator columns. Here we keep the day number and add a separate binary feature for Saturday and Sunday.
 
 ```{code-cell} ipython3
-df['dow'] = df['created'].apply(lambda x: x.date().weekday())
-df['is_weekend'] = df['created'].apply(lambda x: 1 if x.date().weekday() in (5, 6) else 0)
+df["dow"] = df["created"].dt.day_of_week
+df["is_weekend"] = df["dow"].isin([5, 6]).astype(int)
 ```
 
 Some tasks may require additional calendar features. For example, cash withdrawals can be linked to a pay day; the purchase of a metro card, to the beginning of the month. In general, when working with time series data, it is a good idea to have a calendar with public holidays, abnormal weather conditions, and other important events.
@@ -317,47 +248,39 @@ Some tasks may require additional calendar features. For example, cash withdrawa
 
 > A: They all need to be put on the calendar of potential anomalies.
 
-Dealing with hour (minute, day of the month ...) is not as simple as it seems. If you use the hour as a real variable, we slightly contradict the nature of data: `0<23` while `0:00:00 02.01> 01.01 23:00:00`. For some problems, this can be critical. At the same time, if you encode them as categorical variables, you'll breed a large number of features and lose information about proximity -- the difference between 22 and 23 will be the same as the difference between 22 and 7.
+The hour of the day is **cyclic**. With a numeric encoding, 23:00 and 00:00 are 23 units apart, even though midnight is only an hour away. One-hot encoding treats every pair of different hours as equally far apart. Neither captures how close 23:00 is to midnight.
 
-There also exist some more esoteric approaches to such data like projecting the time onto a circle and using the two coordinates.
-
+Instead, we can place each hour on a circle and use the two coordinates as features.
 
 ```{code-cell} ipython3
 def make_harmonic_features(value, period=24):
-    value *= 2 * np.pi / period
-    return np.cos(value), np.sin(value)
+    angle = value * (2 * np.pi / period)
+    return np.cos(angle), np.sin(angle)
 ```
 
-This transformation preserves the distance between points, which is important for algorithms that estimate distance (kNN, SVM, k-means ...)
-
+This transformation preserves cyclic proximity, not the original distances. For a shortest time gap of $\Delta$ hours on a 24-hour clock, the Euclidean distance on the unit circle is $2\sin(\pi\Delta/24)$. The two-hour gaps from 23:00 to 01:00 and from 09:00 to 11:00 give the same distance. A 12-hour gap gives the maximum distance of 2.
 
 ```{code-cell} ipython3
-from scipy.spatial import distance
-
 euclidean(make_harmonic_features(23), make_harmonic_features(1))
 ```
-
 
 ```{code-cell} ipython3
 euclidean(make_harmonic_features(9), make_harmonic_features(11))
 ```
 
-
 ```{code-cell} ipython3
 euclidean(make_harmonic_features(9), make_harmonic_features(21))
 ```
 
-However, the difference between such coding methods is down to the third decimal place in the metric.
+The choice of encoding can matter for distance-based methods such as k-nearest neighbors and k-means. Compare encodings on validation data to see whether they help with your task.
 
 ### Time series, web, etc.
 
-Regarding time series — we will not go into too much detail here (mostly due to my personal lack of experience), but I will point you to a [useful library that automatically generates features for time series](https://github.com/blue-yonder/tsfresh).
+For time series, [tsfresh](https://github.com/blue-yonder/tsfresh) can generate many features automatically. When forecasting, compute features from observations available at the time of prediction, not from the entire series.
 
-If you are working with web data, then you usually have information about the user's User Agent. It is a wealth of information. First, one needs to extract the operating system from it. Secondly, make a feature `is_mobile`. Third, look at the browser.
-
+With web data, a user-agent string may tell us about the operating system, device type, and browser. Here is an example:
 
 ```{code-cell} ipython3
-# Install pyyaml ua-parser user-agents
 import user_agents
 
 ua = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Ubuntu Chromium/56.0.2924.76 Chrome/56.0.2924.76 Safari/537.36"
@@ -372,67 +295,54 @@ print("Browser Family: ", ua.browser.family)
 print("Browser Version: ", ua.browser.version)
 ```
 
-> As in other domains, you can come up with your own features based on intuition about the nature of the data. At the time of this writing, Chromium 56 was new, but, after some time, only users who haven't rebooted their browser for a long time will have this version. In this case, why not introduce a feature called "lag behind the latest version of the browser"?
+A feature you might try is the gap between the reported browser version and the latest release **at the time of the session**. A large gap might reflect delayed updates, but user-agent strings can also be incomplete or inaccurate.
 
-In addition to the operating system and browser, you can look at the referrer (not always available), [http_accept_language](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Accept-Language), and other meta information.
-
-The next useful piece of information is the IP-address, from which you can extract the country and possibly the city, provider, and connection type (mobile/stationary). You need to understand that there is a variety of proxy and outdated databases, so this feature can contain noise. Network administration gurus may try to extract even fancier features like suggestions for [using VPN](https://habrahabr.ru/post/216295/). By the way, the data from the IP-address is well combined with `http_accept_language`: if the user is sitting at the Chilean proxies and browser locale is `ru_RU`, something is unclean and worth a look in the corresponding column in the table (`is_traveler_or_proxy_user`).
-
-Any given area has so many specifics that it is too much for an individual to absorb completely. Therefore, I invite everyone to share their experiences and discuss feature extraction and generation in the comments section.
+Other possible features include the referrer and the [Accept-Language header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language). Where privacy rules permit, an IP address may give a rough indication of location or provider. These estimates can be wrong because of proxies, travel, or outdated databases. A mismatch between language and apparent location is not evidence of suspicious behavior.
 
 ## Feature transformations
 
 ### Normalization and changing distribution
 
-Monotonic feature transformation is critical for some algorithms and has no effect on others. This is one of the reasons for the increased popularity of decision trees and all its derivative algorithms (random forest, gradient boosting). Not everyone can or want to tinker with transformations, and these algorithms are robust to unusual distributions.
+A strictly increasing transformation preserves the order of feature values. For a decision tree that considers every possible split on one feature at a time, the same partitions of the training data remain available. This helps explain why trees and tree ensembles usually need little scaling. Rounding, approximate splits, and the placement of thresholds between training values can still affect predictions.
 
-There are also purely engineering reasons: `np.log` is a way of dealing with large numbers that do not fit in `np.float64`. This is an exception rather than a rule; often it's driven by the desire to adapt the dataset to the requirements of the algorithm. Parametric methods usually require the data distribution to be at least symmetric and unimodal, which is not always the case. There may be more stringent requirements; recall [our earlier article about linear models](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-4-linear-classification-and-regression-44a41b9b5220).
+A nonlinear transformation such as `np.log` can compress a long right tail or make a relationship more nearly linear. It cannot recover a number that has already overflowed to infinity. Nor do {ref}`linear models <topic04_part1>` generally require normally distributed features. For example, a normality assumption used in classical linear regression inference concerns the errors conditional on the features.
 
-However, data requirements are imposed not only by parametric methods; [K nearest neighbors](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-3-classification-decision-trees-and-k-nearest-neighbors-8613c6b6d2cd) will predict complete nonsense if features are not normalized e.g. when one distribution is located in the vicinity of zero and does not go beyond (-1, 1), while the other’s range is on the order of hundreds of thousands.
+Scale matters for {ref}`k-nearest neighbors <topic03>`. Suppose we want to predict the cost of an apartment from its distance to the city center and its number of rooms. The distance can be thousands of meters, whereas the number of rooms rarely exceeds five. Without scaling, a difference of just ten meters could outweigh a difference of several rooms in the Euclidean distance.
 
-A simple example: suppose that the task is to predict the cost of an apartment from two variables — the distance from city center and the number of rooms. The number of rooms rarely exceeds 5 whereas the distance from city center can easily be in the thousands of meters.
-
-The simplest transformation is Standard Scaling (or Z-score normalization):
+A common solution is **standardization** (z-score normalization). For a nonconstant feature with training mean $\mu$ and training standard deviation $\sigma$, compute
 
 $$ \large z= \frac{x-\mu}{\sigma} $$
 
-Note that Standard Scaling does not make the distribution normal in the strict sense.
-
+Fit the scaler on the training set and use the same mean and standard deviation for new observations. Standardization changes the center and scale, not the shape of the distribution. To see this, compare the Shapiro–Wilk normality test before and after scaling a sample from a skewed beta distribution.
 
 ```{code-cell} ipython3
-import numpy as np
 from scipy.stats import beta, shapiro
 from sklearn.preprocessing import StandardScaler
 
-data = beta(1, 10).rvs(1000).reshape(-1, 1)
+data = beta(1, 10).rvs(1000, random_state=17).reshape(-1, 1)
 shapiro(data)
 ```
 
-
 ```{code-cell} ipython3
-# Value of the statistic, p-value
 shapiro(StandardScaler().fit_transform(data))
-
-# With such p-value we'd have to reject the null hypothesis of normality of the data
 ```
 
-But, to some extent, it protects against outliers:
+Both p-values are far below 0.05, so at the 5% significance level we reject the null hypothesis of normality in both cases.
 
+Standardization is **sensitive to outliers**. In the next example, 100 pulls up the mean and inflates the standard deviation, squeezing the other standardized values into a narrow interval. Compare the output of `StandardScaler` with the formula above:
 
 ```{code-cell} ipython3
-data = np.array([1, 1, 0, -1, 2, 1, 2, 3, -2, 4, 100]).reshape(-1, 1).astype(np.float64)
+data = np.array([1, 1, 0, -1, 2, 1, 2, 3, -2, 4, 100], dtype=float).reshape(-1, 1)
 StandardScaler().fit_transform(data)
 ```
-
 
 ```{code-cell} ipython3
 (data - data.mean()) / data.std()
 ```
 
-Another fairly popular option is MinMax Scaling, which brings all the points within a predetermined interval (typically (0, 1)).
+Another option is **min-max scaling**. By default, it maps the minimum and maximum of a nonconstant training feature to 0 and 1, respectively. New observations can fall outside $[0, 1]$ if they lie beyond the training range.
 
 $$ \large X_{norm}=\frac{X-X_{min}}{X_{max}-X_{min}} $$
-
 
 ```{code-cell} ipython3
 from sklearn.preprocessing import MinMaxScaler
@@ -440,275 +350,221 @@ from sklearn.preprocessing import MinMaxScaler
 MinMaxScaler().fit_transform(data)
 ```
 
-
 ```{code-cell} ipython3
 (data - data.min()) / (data.max() - data.min())
 ```
 
-Standard Scaling and MinMax Scaling have similar applications and are often more or less interchangeable. However, if the algorithm involves the calculation of distances between points or vectors, the default choice is Standard Scaling. But MinMax Scaling is useful for visualization by bringing features within the interval (0, 255).
+Notice how 100 stretches the range here too: all the other values are mapped into the bottom 6% of the interval. If outliers are a concern, consider a `RobustScaler`, which uses the median and interquartile range. Min-max scaling is useful when a particular range matters, for instance mapping image intensities to the interval $[0, 255]$ for display.
 
-If we assume that some data is not normally distributed but is described by the [log-normal distribution](https://en.wikipedia.org/wiki/Log-normal_distribution), it can easily be transformed to a normal distribution:
-
+A nonlinear transformation can change the shape of the distribution. For example, the logarithm of a [lognormally distributed](https://en.wikipedia.org/wiki/Log-normal_distribution) variable is normally distributed.
 
 ```{code-cell} ipython3
 from scipy.stats import lognorm
 
-data = lognorm(s=1).rvs(1000)
+data = lognorm(s=1).rvs(1000, random_state=17)
 shapiro(data)
 ```
-
 
 ```{code-cell} ipython3
 shapiro(np.log(data))
 ```
 
-The lognormal distribution is suitable for describing salaries, price of securities, urban population, number of comments on articles on the internet, etc. However, to apply this procedure, the underlying distribution does not necessarily have to be lognormal; you can try to apply this transformation to any distribution with a heavy right tail. Furthermore, one can try to use other similar transformations, formulating their own hypotheses on how to approximate the available distribution to a normal. Examples of such transformations are [Box-Cox transformation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.boxcox.html) (logarithm is a special case of the Box-Cox transformation) or [Yeo-Johnson transformation](https://gist.github.com/mesgarpour/f24769cd186e2db853957b10ff6b7a95) (extends the range of applicability to negative numbers). In addition, you can also try adding a constant to the feature — `np.log (x + const)`.
+Here the p-value rises to about 0.40 after taking logs. We no longer reject normality at the 5% level. That alone does not prove that a distribution is normal.
 
-In the examples above, we have worked with synthetic data and strictly tested normality using the Shapiro-Wilk test. Let’s try to look at some real data and test for normality using a less formal method — [Q-Q plot](https://en.wikipedia.org/wiki/Q%E2%80%93Q_plot). For a normal distribution, it will look like a smooth diagonal line, and visual anomalies should be intuitively understandable.
+Salaries and prices are examples of positive quantities that may have long right tails. A log transform can help even if the distribution is not exactly lognormal. For real-valued output, `np.log(x)` needs positive inputs. For nonnegative counts that include zeros, try `np.log1p(x)`. Other options include the [Box–Cox transformation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.boxcox.html) (the logarithm is a special case) and the [Yeo–Johnson transformation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.yeojohnson.html), which also works with zero and negative values.
+
+A [normal Q–Q plot](https://en.wikipedia.org/wiki/Q%E2%80%93Q_plot) compares sample quantiles with the corresponding theoretical quantiles of a normal distribution. For a roughly normal sample, the points should fall close to a straight line. Compare these plots of a more strongly skewed lognormal sample before and after a log transformation:
 
 ```{figure} /_static/img/topic6_qq_lognorm.png
 :name: qq_lognorm
+:alt: Q–Q plot curving sharply upward in the right tail
 
-Q-Q plot for lognormal distribution
+Normal Q–Q plot for a lognormal sample.
 ```
 
 ```{figure} /_static/img/topic6_qq_log.png
 :name: qq_log
-Q-Q plot for the same distribution after taking the logarithm
+:alt: Q–Q plot with points close to a straight line after the log transformation
+
+Normal Q–Q plot for the same sample after taking logarithms.
 ```
 
+Now let's look at the RentHop prices. For clarity, we'll keep only prices above 500 and at most 20,000. This is an exploratory plot, not a training step. In each plot `fit=True` standardizes the sample for comparison with the standard normal distribution, and `line="45"` adds a diagonal reference line.
 
 ```{code-cell} ipython3
-# Let's draw plots!
 import statsmodels.api as sm
 
-# Let's take the price feature from Renthop dataset and filter by hands the most extreme values for clarity
-
-price = df.price[(df.price <= 20000) & (df.price > 500)]
+price = df.loc[(df["price"] > 500) & (df["price"] <= 20_000), "price"].to_numpy()
 price_log = np.log(price)
-
-# A lot of gestures so that sklearn didn't shower us with warnings
-price_mm = (
-    MinMaxScaler()
-    .fit_transform(price.values.reshape(-1, 1).astype(np.float64))
-    .flatten()
-)
-price_z = (
-    StandardScaler()
-    .fit_transform(price.values.reshape(-1, 1).astype(np.float64))
-    .flatten()
-)
+price_mm = MinMaxScaler().fit_transform(price.reshape(-1, 1)).ravel()
+price_z = StandardScaler().fit_transform(price.reshape(-1, 1)).ravel()
 ```
 
-Q-Q plot of the initial feature
-
+Original prices:
 
 ```{code-cell} ipython3
-sm.qqplot(price, loc=price.mean(), scale=price.std())
+sm.qqplot(price, fit=True, line="45");
 ```
 
-Q-Q plot after StandardScaler. Shape doesn’t change
-
+After `StandardScaler`, the shape is unchanged:
 
 ```{code-cell} ipython3
-sm.qqplot(price_z, loc=price_z.mean(), scale=price_z.std())
+sm.qqplot(price_z, fit=True, line="45");
 ```
 
-Q-Q plot after MinMaxScaler. Shape doesn’t change
-
+After `MinMaxScaler`, the shape is also unchanged:
 
 ```{code-cell} ipython3
-sm.qqplot(price_mm, loc=price_mm.mean(), scale=price_mm.std())
+sm.qqplot(price_mm, fit=True, line="45");
 ```
 
-Q-Q plot after taking the logarithm. Things are getting better!
-
+After taking logs, the points are closer to the diagonal, but departures remain:
 
 ```{code-cell} ipython3
-sm.qqplot(price_log, loc=price_log.mean(), scale=price_log.std())
+sm.qqplot(price_log, fit=True, line="45");
 ```
 
-Let’s see whether transformations can somehow help the real model. There is no silver bullet here.
+A straighter Q–Q plot does not guarantee a better model. To choose between transformations, compare performance on validation data.
 
 ### Interactions
 
-If previous transformations seemed rather math-driven, this part is more about the nature of the data; it can be attributed to both feature transformations and feature creation.
-
-Let’s come back again to the Two Sigma Connect: Rental Listing Inquiries problem. Among the features in this problem are the number of rooms and the price. Logic suggests that the cost per single room is more indicative than the total cost, so we can generate such a feature.
-
+We can also combine features using domain knowledge. In the rental listing problem, the price per bedroom might be more informative than the total price alone. Some listings are studios with zero bedrooms. To avoid dividing by zero, we'll count those as half a bedroom. This is a modeling choice, not a literal room count.
 
 ```{code-cell} ipython3
-rooms = df["bedrooms"].apply(lambda x: max(x, 0.5))
-# Avoid division by zero; .5 is chosen more or less arbitrarily
+rooms = df["bedrooms"].clip(lower=0.5)
 df["price_per_bedroom"] = df["price"] / rooms
 ```
 
-You should limit yourself in this process. If there are a limited number of features, it is possible to generate all the possible interactions and then weed out the unnecessary ones using the techniques described in the next section. In addition, not all interactions between features must have a physical meaning; for example, polynomial features (see [sklearn.preprocessing.PolynomialFeatures](http://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.PolynomialFeatures.html)) are often used in linear models and are almost impossible to interpret.
+When there are few features we can generate interactions systematically, then use feature selection to weed out unnecessary terms. For example, [PolynomialFeatures](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.PolynomialFeatures.html) can add products such as $x_1 x_2$ to a linear model. This lets the effect of one feature depend on another. The number of terms grows quickly with the number of features and the polynomial degree.
 
 ### Filling in the missing values
 
-Not many algorithms can work with missing values, and the real world often provides data with gaps. Fortunately, this is one of the tasks for which one doesn’t need any creativity. Both key python libraries for data analysis provide easy-to-use solutions: [pandas.DataFrame.fillna](http://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.fillna.html) and [sklearn.preprocessing.Imputer](http://scikit-learn.org/stable/modules/preprocessing.html#imputation).
+Some estimators handle missing values directly; others require complete inputs. Before filling gaps, check which values are missing and why. A missing value may signal a data processing error or carry information of its own. For example, a missing bedroom count does not necessarily mean the listing is a studio.
 
-These solutions do not have any magic happening behind the scenes. Approaches to handling missing values are pretty straightforward:
+Options include:
 
-* encode missing values with a separate blank value like `"n/a"` (for categorical variables);
-* use the most probable value of the feature (mean or median for the numerical variables, the most common value for categorical variables);
-* or, conversely, encode with some extreme value (good for decision-tree models since it allows the model to make a partition between the missing and non-missing values);
-* for ordered data (e.g. time series), take the adjacent value — next or previous.
+* Use a separate category such as `"missing"` for a categorical variable.
+* Fill numeric gaps with the training mean or median, or categorical gaps with the training mode.
+* Add a binary missingness indicator. An out-of-range sentinel can also let a tree isolate missing values, but may distort distances or linear relationships.
+* For ordered data, carry forward the last known observation when appropriate. In a forecast, never fill a gap with a future observation that wouldn't be available at prediction time.
 
-![image](https://cdn-images-1.medium.com/max/800/0*Ps-v8F0fBgmnG36S.)
-
-Easy-to-use library solutions sometimes suggest sticking to something like `df = df.fillna(0)` and not sweat the gaps. But this is not the best solution: data preparation takes more time than building models, so thoughtless gap-filling may hide a bug in processing and damage the model.
+Use [pandas.DataFrame.fillna](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.fillna.html) for a specified fill value or [sklearn.impute.SimpleImputer](https://scikit-learn.org/stable/modules/generated/sklearn.impute.SimpleImputer.html) to learn fill values within a pipeline. Fitting the imputer on each training fold keeps validation data out of those estimates.
 
 ## Feature selection
 
-Why would it even be necessary to select features? To some, this idea may seem counterintuitive, but there are at least two important reasons to get rid of unimportant features. The first is clear to every engineer: the more data, the higher the computational complexity. As long as we work with toy datasets, the size of the data is not a problem, but, for real loaded production systems, hundreds of extra features will be quite tangible. The second reason is that some algorithms take noise (non-informative features) as a signal and overfit.
+Why get rid of features? First, hundreds of unnecessary features can be expensive to collect, store, and process. Second, some models pick up spurious patterns in noisy features and overfit.
 
 ### Statistical approaches
 
-The most obvious candidate for removal is a feature whose value remains unchanged, i.e., it contains no information at all. If we build on this thought, it is reasonable to say that features with low variance are worse than those with high variance. So, one can consider cutting features with variance below a certain threshold.
+A feature that is constant across the training set cannot distinguish those observations. `VarianceThreshold` keeps features with variance **strictly above** a chosen threshold (zero by default). A larger threshold can remove nearly constant features, but low variance does not imply low predictive value: a rare event may be highly informative. Variance also depends on the units of measurement.
 
+Let's see how many columns survive three thresholds on the same synthetic dataset:
 
 ```{code-cell} ipython3
 from sklearn.datasets import make_classification
 from sklearn.feature_selection import VarianceThreshold
 
-x_data_generated, y_data_generated = make_classification()
+x_data_generated, y_data_generated = make_classification(random_state=17)
 x_data_generated.shape
 ```
-
 
 ```{code-cell} ipython3
 VarianceThreshold(0.7).fit_transform(x_data_generated).shape
 ```
 
-
 ```{code-cell} ipython3
 VarianceThreshold(0.8).fit_transform(x_data_generated).shape
 ```
-
 
 ```{code-cell} ipython3
 VarianceThreshold(0.9).fit_transform(x_data_generated).shape
 ```
 
-There are other ways that are also [based on classical statistics](http://scikit-learn.org/stable/modules/feature_selection.html#univariate-feature-selection).
+We start with 20 features. Thresholds of 0.7 and 0.8 each keep 19; a threshold of 0.9 keeps 16. These counts describe the full sample only.
 
+A [univariate statistical filter](https://scikit-learn.org/stable/modules/feature_selection.html#univariate-feature-selection) can also use the labels. `SelectKBest(f_classif, k=5)` keeps the five features with the highest ANOVA F-statistics, comparing variation between classes with variation within classes. It evaluates features individually, so it can miss interactions.
+
+Let's compare these selectors with logistic regression on all features. **Fit the selector inside each training fold** using a pipeline. Ranking features on the full dataset would let validation labels influence selection. Even a variance filter should estimate variances on training rows only.
 
 ```{code-cell} ipython3
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
 
-x_data_kbest = SelectKBest(f_classif, k=5).fit_transform(
-    x_data_generated, y_data_generated
-)
-x_data_varth = VarianceThreshold(0.9).fit_transform(x_data_generated)
+def mean_log_loss(model):
+    scores = cross_val_score(
+        model, x_data_generated, y_data_generated, scoring="neg_log_loss", cv=5
+    )
+    return -scores.mean()
 ```
 
+Scikit-learn maximizes scores, so `neg_log_loss` returns the negative of the loss. We reverse the sign to report mean log loss across the same five folds. **Lower is better.**
 
 ```{code-cell} ipython3
-logit = LogisticRegression(solver="lbfgs", random_state=17)
+logit = LogisticRegression(solver="lbfgs")
 ```
-
 
 ```{code-cell} ipython3
-cross_val_score(
-    logit, x_data_generated, y_data_generated, scoring="neg_log_loss", cv=5
-).mean()
+mean_log_loss(logit)
 ```
-
 
 ```{code-cell} ipython3
-cross_val_score(
-    logit, x_data_kbest, y_data_generated, scoring="neg_log_loss", cv=5
-).mean()
+mean_log_loss(make_pipeline(SelectKBest(f_classif, k=5), logit))
 ```
-
 
 ```{code-cell} ipython3
-cross_val_score(
-    logit, x_data_varth, y_data_generated, scoring="neg_log_loss", cv=5
-).mean()
+mean_log_loss(make_pipeline(VarianceThreshold(0.9), logit))
 ```
 
-We can see that our selected features have improved the quality of the classifier. Of course, this example is purely artificial; however, it is worth using for real problems.
+On this synthetic sample, both filters improve on the baseline (about 0.144). The five-feature model scores about 0.126 and the variance filter about 0.140. These small differences need not hold for other samples.
 
 ### Selection by modeling
 
-Another approach is to use some baseline model for feature evaluation because the model will clearly show the importance of the features. Two types of models are usually used: some “wooden” composition such as [Random Forest](https://medium.com/open-machine-learning-course/open-machine-learning-course-topic-5-ensembles-of-algorithms-and-random-forest-8e05246cbba7) or a linear model with Lasso regularization so that it is prone to nullify weights of weak features. The logic is intuitive: if features are clearly useless in a simple model, there is no need to drag them to a more complex one.
+Another approach is to rank features using a fitted model. A {ref}`random forest <topic05_part2>` provides feature importances. An L1-regularized linear model can shrink some coefficients to zero. Importance depends on the fitted model: a feature that looks unimportant to a simple model may still be valuable to a more complex one.
 
+Here `SelectFromModel` keeps features whose importance in a random forest is at least the mean importance. The forest is fitted separately inside each training fold. Compare logistic regression, the forest itself, and logistic regression with forest-based selection:
 
 ```{code-cell} ipython3
-# Synthetic example
-
-from sklearn.datasets import make_classification
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_selection import SelectFromModel
-from sklearn.model_selection import cross_val_score
-from sklearn.pipeline import make_pipeline
-
-x_data_generated, y_data_generated = make_classification()
 
 rf = RandomForestClassifier(n_estimators=10, random_state=17)
-pipe = make_pipeline(SelectFromModel(estimator=rf), logit)
+pipe = make_pipeline(SelectFromModel(rf), logit)
 
-print(
-    cross_val_score(
-        logit, x_data_generated, y_data_generated, scoring="neg_log_loss", cv=5
-    ).mean()
-)
-print(
-    cross_val_score(
-        rf, x_data_generated, y_data_generated, scoring="neg_log_loss", cv=5
-    ).mean()
-)
-print(
-    cross_val_score(
-        pipe, x_data_generated, y_data_generated, scoring="neg_log_loss", cv=5
-    ).mean()
-)
+print("Logistic regression:", mean_log_loss(logit))
+print("Random forest:", mean_log_loss(rf))
+print("Logistic regression with selection:", mean_log_loss(pipe))
 ```
 
-We must not forget that this is not a silver bullet again - it can make the performance worse.
-
+Does selection still help if we standardize the features first?
 
 ```{code-cell} ipython3
-# x_data, y_data = get_data()
-x_data = x_data_generated
-y_data = y_data_generated
-
-pipe1 = make_pipeline(StandardScaler(), SelectFromModel(estimator=rf), logit)
-
+pipe1 = make_pipeline(StandardScaler(), SelectFromModel(rf), logit)
 pipe2 = make_pipeline(StandardScaler(), logit)
 
-print(
-    "LR + selection: ",
-    cross_val_score(pipe1, x_data, y_data, scoring="neg_log_loss", cv=5).mean(),
-)
-print(
-    "LR: ", cross_val_score(pipe2, x_data, y_data, scoring="neg_log_loss", cv=5).mean()
-)
-print("RF: ", cross_val_score(rf, x_data, y_data, scoring="neg_log_loss", cv=5).mean())
+print("Scaled logistic regression with selection:", mean_log_loss(pipe1))
+print("Scaled logistic regression:", mean_log_loss(pipe2))
 ```
+
+Here selection still lowers the mean log loss, from about 0.156 to 0.135. Scaling alone did not help. On other datasets, discarding features may make performance worse.
 
 ### Grid search
-Finally, we get to the most reliable method, which is also the most computationally complex: trivial grid search. Train a model on a subset of features, store results, repeat for different subsets, and compare the quality of models to identify the best feature set. This approach is called [Exhaustive Feature Selection](http://rasbt.github.io/mlxtend/user_guide/feature_selection/ExhaustiveFeatureSelector/).
 
-Searching all combinations usually takes too long, so you can try to reduce the search space. Fix a small number N, iterate through all combinations of N features, choose the best combination, and then iterate through the combinations of (N + 1) features so that the previous best combination of features is fixed and only a single new feature is considered. It is possible to iterate until we hit a maximum number of characteristics or until the quality of the model ceases to increase significantly. This algorithm is called [Sequential Feature Selection](http://rasbt.github.io/mlxtend/user_guide/feature_selection/SequentialFeatureSelector/).
+[Exhaustive feature selection](https://rasbt.github.io/mlxtend/user_guide/feature_selection/ExhaustiveFeatureSelector/) evaluates every candidate subset using the same validation scheme. With $p$ features there are $2^p-1$ nonempty subsets. The best validation score need not generalize: searching many subsets increases the chance of finding one that looks good by accident.
 
-This algorithm can be reversed: start with the complete feature space and remove features one by one until it does not impair the quality of the model or until the desired number of features is reached.
+[Sequential feature selection](https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.SequentialFeatureSelector.html) reduces the search cost. *Forward selection* starts with no features and adds the feature that gives the best score at each step. *Backward selection* starts with all features and removes the feature whose removal gives the best score. Stop at a chosen number of features or when improvement falls below a specified tolerance. These greedy searches can miss the best subset because they don't revisit earlier choices.
 
+Let's use backward selection to retain three features. The result lists zero-based column indices. The selector uses five-fold cross-validation to compare candidate subsets; this is not an independent estimate of the final model's performance.
 
 ```{code-cell} ipython3
-# # Install mlxtend
-# from mlxtend.feature_selection import SequentialFeatureSelector
+from sklearn.feature_selection import SequentialFeatureSelector
 
-# selector = SequentialFeatureSelector(
-#     logit, scoring="neg_log_loss", verbose=2, k_features=3, forward=False, n_jobs=-1
-# )
-
-# selector.fit(x_data, y_data)
+selector = SequentialFeatureSelector(
+    logit, n_features_to_select=3, direction="backward", scoring="neg_log_loss", cv=5
+)
+selector.fit(x_data_generated, y_data_generated)
+selector.get_support(indices=True)
 ```
 
-Take a look how this approach was done in one [simple yet elegant Kaggle kernel](https://www.kaggle.com/arsenyinfo/easy-feature-selection-pipeline-0-55-at-lb).
+To estimate performance, reserve a test set before selection or put the entire selection procedure inside an outer cross-validation loop. For another practical example, see this [Kaggle Notebook](https://www.kaggle.com/code/arsenyinfo/easy-feature-selection-pipeline-0-55-at-lb).
